@@ -97,6 +97,10 @@ def get_pending(db: Session, email: str) -> NewUsers | None:
     return db.execute(select(NewUsers).where(_email_is(NewUsers.email, email))).scalars().first()
 
 
+def get_pending_by_id(db: Session, pending_id: int) -> NewUsers | None:
+    return db.execute(select(NewUsers).where(NewUsers.id == pending_id)).scalars().first()
+
+
 def email_pending(db: Session, email: str) -> bool:
     return db.execute(select(NewUsers.id).where(_email_is(NewUsers.email, email))).first() is not None
 

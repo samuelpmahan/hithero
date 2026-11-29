@@ -53,19 +53,29 @@ app.redoc_url = None
 app.mount("/pages", StaticFiles(directory="pages"), name="pages")
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
+def _api_v1(request: Request) -> bool:
+    """/api/v1 callers get JSON errors; everything else gets the site's error pages."""
+    return request.url.path.startswith("/api/v1/")
+
+
+def _error_page(name: str, status_code: int) -> HTMLResponse:
+    with open(os.path.join("pages/", name), "r", encoding="utf-8") as file:
+        return HTMLResponse(content=file.read(), status_code=status_code)
+
+
 # Custom 404 error handler
 @app.exception_handler(404)
 async def not_found(request: Request, exc: HTTPException):
-    with open(os.path.join("pages/", "404.html"), "r", encoding="utf-8") as file:
-        content = file.read()
-    return HTMLResponse(content=content, status_code=404)
+    if _api_v1(request):
+        return JSONResponse(status_code=404, content={"detail": getattr(exc, "detail", "Not Found")})
+    return _error_page("404.html", 404)
 
 # Custom 403 error handler
 @app.exception_handler(403)
 async def forbidden(request: Request, exc: HTTPException):
-    with open(os.path.join("pages/", "403.html"), "r", encoding="utf-8") as file:
-        content = file.read()
-    return HTMLResponse(content=content, status_code=403)
+    if _api_v1(request):
+        return JSONResponse(status_code=403, content={"detail": getattr(exc, "detail", "Forbidden")})
+    return _error_page("403.html", 403)
 
 # The one catch-all. Routes don't wrap their bodies in try/except Exception any
 # more: anything unexpected lands here, is logged with the request path and the
@@ -76,8 +86,8 @@ async def server_error(request: Request, exc: Exception):
     logger.error(f"Internal Server Error on {request.method} {request.url.path}: {exc!r}", exc_info=exc)
     return JSONResponse(status_code=500, content={"detail": "Internal Server Error"})
 
-# Router order matters: promo holds the catch-all /{token} route, so it MUST stay last.
-# (site holds /ads.txt and /sitemap.xml, which the catch-all would otherwise swallow.)
+# There is no catch-all route any more (partner links moved to /partners/<slug>),
+# so the order below doesn't matter.
 app.include_router(site.router)
 app.include_router(internal.router)
 app.include_router(auth.router)

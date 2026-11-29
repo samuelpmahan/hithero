@@ -1,7 +1,7 @@
 """Teacher pages (teacher_list)."""
 import datetime
 
-from sqlalchemy import String, cast, delete, desc, func, insert, select, update
+from sqlalchemy import String, case, cast, delete, desc, func, insert, select, update
 from sqlalchemy.orm import Session
 
 from app.models import TeacherList
@@ -134,3 +134,11 @@ def report_rows(db: Session, state, county=None, district=None, school=None):
         select(TeacherList.name, TeacherList.school, TeacherList.regUserID), state, county, district, school
     )
     return db.execute(query).fetchall()
+
+
+def cards(db: Session, state, county=None, district=None, school=None):
+    """Rows for a teacher list: url_id, name, location and has_image, without loading the photos."""
+    has_image = case((TeacherList.image_data.isnot(None), 1), else_=0).label("has_image")
+    query = select(TeacherList.url_id, TeacherList.name, TeacherList.state, TeacherList.county,
+                   TeacherList.district, TeacherList.school, has_image)
+    return db.execute(_filtered(query, state, county, district, school)).fetchall()
