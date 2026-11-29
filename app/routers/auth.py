@@ -14,7 +14,7 @@ from app.database import get_db
 from app.dependencies import get_current_id, get_current_role, get_current_email
 from app.limiter import limiter
 from app.models import NewUsers, RegisteredUsers, PasswordResetToken
-from app.services.emailer import render_email_template, send_email, send_registration_email
+from app.services.emailer import send_password_reset_email, send_registration_email
 from app.utils import verify_recaptcha
 from app.config import settings
 
@@ -130,18 +130,7 @@ async def forgot_password(request: Request, email: str = Form(...), db: Session 
         db.commit()
         # Send email with link instead of temp password
         reset_link = f"{settings.base_url}/pages/reset_password.html?token={token}"
-        template_data = {
-            'recipient_name': email,
-            'message_body': (
-                f"We received a request to reset your password. "
-                f"Click the link below to reset it (expires in 1 hour):\n\n"
-                f"{reset_link}\n\n"
-                f"If you did not request this, you can ignore this email."
-            )
-        }
-        html_message = render_email_template('static/email_template.html', template_data)
-        plain_message = f"Dear {email},\n\nReset your password here: {reset_link}\n\nExpires in 1 hour."
-        send_email(email, 'Password Reset Request', html_message, plain_message)
+        send_password_reset_email(email, reset_link)
     else:
         time.sleep(1)
     return JSONResponse(content={"message": "If an account exists, a reset link will be sent to your email."})
