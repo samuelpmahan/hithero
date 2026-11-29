@@ -64,3 +64,9 @@ def test_queries_live_in_repositories():
         and query_code.search(p.read_text(encoding="utf-8"))
     )
     assert offenders == []
+
+
+def test_importing_the_models_needs_no_database():
+    """BE2-5: tables are created at startup (main.py's lifespan), not when models.py is imported."""
+    assert "create_all" not in (APP / "models.py").read_text(encoding="utf-8")
+    assert "create_all" in (APP / "main.py").read_text(encoding="utf-8")

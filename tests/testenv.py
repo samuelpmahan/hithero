@@ -50,9 +50,9 @@ def configure(force_database: bool = False) -> None:
         # Driver 18 rejects by default.
         os.environ.setdefault("DATABASE_OPTIONS", '{"TrustServerCertificate": "yes"}')
 
-    # Stop app.py's import-time create_all. Without a database it would try
-    # to connect; with one, the tables come from tests/seed.py instead
-    # (see the note there on why create_all cannot build them as-is).
+    # Stop the startup create_all (main.py's lifespan). The test tables come
+    # from tests/seed.py instead (see the note there on why create_all
+    # cannot build them as-is).
     import sqlalchemy.sql.schema
 
     global real_create_all

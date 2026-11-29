@@ -2,6 +2,8 @@
 registers the error pages, and plugs in every router."""
 import logging
 import os
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,13 +14,25 @@ from slowapi.errors import RateLimitExceeded
 
 # config must be imported first: it reads every setting and fails fast if one is missing
 from app.config import settings
+from app.database import engine
 from app.limiter import limiter
-from app import models  # noqa: F401  makes sure every table is defined (and created) at startup
+from app import models
 from app.routers import site, internal, auth, validation, teachers, locations, forum, admin, promo
 
 logger = logging.getLogger(__name__)
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Creates any table that doesn't exist yet (password_reset_tokens, on a
+    # database that predates it). It never changes a table that exists.
+    # This used to run when models.py was imported, so merely importing the
+    # app needed a database.
+    models.Base.metadata.create_all(bind=engine)
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
 app.add_middleware(SessionMiddleware, secret_key=settings.secret_key, https_only=True)
 app.add_middleware(
     CORSMiddleware,

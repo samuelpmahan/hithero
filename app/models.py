@@ -1,7 +1,7 @@
 """SQLAlchemy table definitions."""
 from sqlalchemy import Column, Integer, String, LargeBinary, DateTime, ForeignKey, UniqueConstraint, func
 
-from app.database import Base, engine
+from app.database import Base
 
 # Define SQLAlchemy models
 class School(Base):
@@ -110,6 +110,3 @@ class PasswordResetToken(Base):
     token = Column(String, nullable=False, unique=True)
     expires_at = Column(DateTime, nullable=False)
     used = Column(Integer, default=0)
-
-# Create database tables
-Base.metadata.create_all(bind=engine)
