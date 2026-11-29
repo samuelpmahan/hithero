@@ -13,19 +13,19 @@ router = APIRouter()
 
 # 1. Route for ads.txt (media_type='text/plain')
 @router.get("/ads.txt", include_in_schema=False)
-async def get_ads_txt():
+def get_ads_txt():
     """Serves ads.txt from the static folder at the root URL."""
     return FileResponse(ADS_TXT_PATH, media_type='text/plain')
 
 # 2. Route for sitemap.xml (media_type='application/xml')
 @router.get("/sitemap.xml", include_in_schema=False)
-async def get_sitemap_xml():
+def get_sitemap_xml():
     """Serves sitemap.xml from the static folder at the root URL."""
     return FileResponse(SITEMAP_XML_PATH, media_type='application/xml')
 
 ## api used to send contact us email from /contact.html
 @router.post('/api/contact_us/')
-async def contact_us(name: str = Form(...), email: str = Form(...), subject: str = Form(...), message: str = Form(...), recaptcha_response: str = Form(...)):
+def contact_us(name: str = Form(...), email: str = Form(...), subject: str = Form(...), message: str = Form(...), recaptcha_response: str = Form(...)):
 
     # reCAPTCHA verification
     is_valid = verify_recaptcha(recaptcha_response)

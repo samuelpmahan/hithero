@@ -22,7 +22,7 @@ router = APIRouter()
 
 ##this api allows a logged in user to create an item in the table teacher_list in the hithero database if they have not created a user already
 @router.post("/profile/create_teacher_profile/")
-async def create_teacher_profile(request: Request, name: str = Form(...), state: str = Form(...), county: str = Form(...), district: str = Form(...), school: str = Form(...), aboutMe: str = Form(...), wishlist: str = Form(...), user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+def create_teacher_profile(request: Request, name: str = Form(...), state: str = Form(...), county: str = Form(...), district: str = Form(...), school: str = Form(...), aboutMe: str = Form(...), wishlist: str = Form(...), user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
     id, role = user.id, user.role
     query = select(RegisteredUsers.createCount).where(RegisteredUsers.id == id)
     result = db.execute(query)
@@ -59,7 +59,7 @@ async def create_teacher_profile(request: Request, name: str = Form(...), state:
 ##api gets a random teacher from the list teacher_list in the hithero data base
 
 @router.get("/api/random_teacher/")
-async def get_random_teacher(request: Request, db: Session = Depends(get_db)):
+def get_random_teacher(request: Request, db: Session = Depends(get_db)):
     teacher = fetch_random_teacher(db)
     if not teacher:
         raise HTTPException(status_code=404, detail="No teachers found in the database")
@@ -85,7 +85,7 @@ async def get_random_teacher(request: Request, db: Session = Depends(get_db)):
 
 ###api gets a teacher data from teacher_list table
 @router.get("/api/get_teacher_info/")
-async def get_teacher_info(request: Request, db: Session = Depends(get_db)):
+def get_teacher_info(request: Request, db: Session = Depends(get_db)):
     state = get_index_cookie('state', request)
     county = get_index_cookie('county', request)
     district = get_index_cookie('district', request)
@@ -121,7 +121,7 @@ async def get_teacher_info(request: Request, db: Session = Depends(get_db)):
 
 ##api that updates about me info
 @router.post("/profile/update_info/")
-async def update_info(request: Request, aboutMe: str = Form(...), user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+def update_info(request: Request, aboutMe: str = Form(...), user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
     id = user.id
     update_query = update(TeacherList).where(TeacherList.regUserID == id).values(about_me=aboutMe)
     db.execute(update_query)
@@ -130,7 +130,7 @@ async def update_info(request: Request, aboutMe: str = Form(...), user: CurrentU
 
 ##api that updates school
 @router.post("/profile/update_teacher_school/")
-async def update_teacher_school(
+def update_teacher_school(
     request: Request,
     state: str = Form(...),
     county: str = Form(...),
@@ -151,7 +151,7 @@ async def update_teacher_school(
 
 ##api that updates name
 @router.post("/profile/update_teacher_name/")
-async def update_teacher_name(request: Request, teacher: str = Form(...), user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+def update_teacher_name(request: Request, teacher: str = Form(...), user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
     id = user.id
     update_query = update(TeacherList).where(TeacherList.regUserID == id).values(name=teacher)
     db.execute(update_query)
@@ -160,7 +160,7 @@ async def update_teacher_name(request: Request, teacher: str = Form(...), user: 
 
 ##api to update wishlist
 @router.post("/profile/update_wishlist/")
-async def update_wishlist(request: Request, wishlist: str = Form(...), user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+def update_wishlist(request: Request, wishlist: str = Form(...), user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
     id = user.id
     aa_link = wishlist + "&tag=h0mer00mher0-20"
     update_query = update(TeacherList).where(TeacherList.regUserID == id).values(wishlist_url=aa_link)
@@ -170,7 +170,7 @@ async def update_wishlist(request: Request, wishlist: str = Form(...), user: Cur
 
 #api that update the url of a teachers page
 @router.post("/profile/update_url_id/")
-async def update_url_id(request: Request, url_id: str = Form(...), user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+def update_url_id(request: Request, url_id: str = Form(...), user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
     id = user.id
     if not re.match(r'^[a-zA-Z0-9_-]{3,50}$', url_id):
         raise HTTPException(status_code=400, detail="URL ID may only contain letters, numbers, hyphens, and underscores (3–50 characters).")
@@ -184,13 +184,13 @@ async def update_url_id(request: Request, url_id: str = Form(...), user: Current
 
 ###api used to update the logged in users teacher page image
 @router.post("/profile/update_teacher_image/")
-async def edit_teacher_image(request: Request, image: UploadFile = Form(...), user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+def edit_teacher_image(request: Request, image: UploadFile = Form(...), user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
     id = user.id
     if image.size > MAX_FILE_SIZE:
         raise HTTPException(status_code=400, detail="File size exceeds the allowed limit")
     
     # Read bytes once, then use for both magic check and DB storage
-    image_bytes = await image.read()
+    image_bytes = image.file.read()
     
     # Validate by actual file signature, not client-supplied content_type
     ALLOWED_MIME_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
@@ -216,7 +216,7 @@ async def edit_teacher_image(request: Request, image: UploadFile = Form(...), us
 
 ##api gets your page based on the id in reg_users and and regUserID in teacher_list
 @router.get("/profile/myinfo/")
-async def get_myinfo(request: Request, id: int = Depends(get_current_id), db: Session = Depends(get_db)):
+def get_myinfo(request: Request, id: int = Depends(get_current_id), db: Session = Depends(get_db)):
     query = select(TeacherList).where(TeacherList.regUserID == id)
     result = db.execute(query)
     teacher_data = result.fetchone()
@@ -237,7 +237,7 @@ async def get_myinfo(request: Request, id: int = Depends(get_current_id), db: Se
 
 #api to check if a user has edit acces to teacher page
 @router.get("/api/check_access_teacher/")
-async def check_access_teacher(request: Request, user: CurrentUser = Depends(require_role("teacher")), db: Session = Depends(get_db)):
+def check_access_teacher(request: Request, user: CurrentUser = Depends(require_role("teacher")), db: Session = Depends(get_db)):
     state = get_index_cookie('state', request)
     county = get_index_cookie('county', request)
     district = get_index_cookie('district', request)
@@ -258,7 +258,7 @@ async def check_access_teacher(request: Request, user: CurrentUser = Depends(req
 
 #api that gets today's Teacher of the Day (whoever has the most recent last_TOD)
 @router.get("/api/teacher_of_the_day")
-async def get_teacher_of_the_day(request: Request, db: Session = Depends(get_db)):
+def get_teacher_of_the_day(request: Request, db: Session = Depends(get_db)):
     query = (
         select(TeacherList)
         .where(TeacherList.last_TOD.isnot(None))
@@ -295,7 +295,7 @@ async def get_teacher_of_the_day(request: Request, db: Session = Depends(get_db)
 
 ###api to get a link for the url to your page to share
 @router.get("/api/teacher_url/")
-async def get_teacher_url(request: Request, db: Session = Depends(get_db)):
+def get_teacher_url(request: Request, db: Session = Depends(get_db)):
     state = get_index_cookie('state', request)
     county = get_index_cookie('county', request)
     district = get_index_cookie('district', request)
@@ -317,7 +317,7 @@ async def get_teacher_url(request: Request, db: Session = Depends(get_db)):
 
 ##this api gets the token, gets the data, sets the data, then redirects
 @router.get("/teacher/{url_id}")
-async def open_teacher_page(url_id: str, request: Request, db: Session = Depends(get_db)):
+def open_teacher_page(url_id: str, request: Request, db: Session = Depends(get_db)):
     query = select(TeacherList).where(cast(TeacherList.url_id, String) == url_id)
     result = db.execute(query)
     teacher_info = result.fetchone()

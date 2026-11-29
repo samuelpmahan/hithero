@@ -11,13 +11,13 @@ router = APIRouter()
 
 #api gets a list of states from statecoutny table
 @router.get("/api/get_states/")
-async def get_states(db: Session = Depends(get_db)):
+def get_states(db: Session = Depends(get_db)):
     states = db.query(School.state).distinct().all()
     return sorted([state[0] for state in states])
 
 #api gets the names of the counties in the desired state
 @router.get("/api/get_counties/{state}")
-async def get_counties(state: str, db: Session = Depends(get_db)):
+def get_counties(state: str, db: Session = Depends(get_db)):
     query = select(School.county).distinct().where(School.state == state)
     result = db.execute(query)
     counties = result.fetchall()
@@ -29,7 +29,7 @@ async def get_counties(state: str, db: Session = Depends(get_db)):
 
 #api gets the names of the school districts in the desired county and state
 @router.get("/api/get_districts/{state}/{county}")
-async def get_districts(state: str, county: str, db: Session = Depends(get_db)):
+def get_districts(state: str, county: str, db: Session = Depends(get_db)):
     query = select(School.district).distinct().where((School.state == state) & (School.county == county))
     result = db.execute(query)
     districts = result.fetchall()
@@ -41,7 +41,7 @@ async def get_districts(state: str, county: str, db: Session = Depends(get_db)):
 
 #api gets the names of the school in the desired district, coutny, and state
 @router.get("/api/get_schools/{state}/{county}/{district}")
-async def get_schools(state: str, county: str, district: str, db: Session = Depends(get_db)):
+def get_schools(state: str, county: str, district: str, db: Session = Depends(get_db)):
     query = select(School.school_name).distinct().where((School.state == state) & (School.county == county) & (School.district == district))
     result = db.execute(query)
     schools = result.fetchall()
@@ -53,13 +53,13 @@ async def get_schools(state: str, county: str, district: str, db: Session = Depe
 
 #api gets a list of states from statecoutny table
 @router.get("/api/index_states/")
-async def index_states(db: Session = Depends(get_db)):
+def index_states(db: Session = Depends(get_db)):
     states = db.query(cast(TeacherList.state, String)).distinct().all()
     return sorted([state[0] for state in states])
 
 #api gets the names of the counties in the desired state
 @router.get("/api/index_counties/{state}")
-async def index_counties(state: str, db: Session = Depends(get_db)):
+def index_counties(state: str, db: Session = Depends(get_db)):
     query = select(cast(TeacherList.county, String)).distinct().where(cast(TeacherList.state, String) == state)
     result = db.execute(query)
     counties = result.fetchall()
@@ -71,7 +71,7 @@ async def index_counties(state: str, db: Session = Depends(get_db)):
 
 #api gets the names of the school districts in the desired county and state
 @router.get("/api/index_districts/{state}/{county}")
-async def index_districts(state: str, county: str, db: Session = Depends(get_db)):
+def index_districts(state: str, county: str, db: Session = Depends(get_db)):
     query = select(cast(TeacherList.district, String)).distinct().where((cast(TeacherList.state, String) == state) & (cast(TeacherList.county, String) == county))
     result = db.execute(query)
     districts = result.fetchall()
@@ -83,7 +83,7 @@ async def index_districts(state: str, county: str, db: Session = Depends(get_db)
 
 #api gets the names of the school in the desired district, coutny, and state
 @router.get("/api/index_schools/{state}/{county}/{district}")
-async def index_schools(state: str, county: str, district: str, db: Session = Depends(get_db)):
+def index_schools(state: str, county: str, district: str, db: Session = Depends(get_db)):
     query = select(cast(TeacherList.school, String)).distinct().where((cast(TeacherList.state, String) == state) & (cast(TeacherList.county, String) == county) & (cast(TeacherList.district, String) == district))       
     result = db.execute(query)
     schools = result.fetchall()
@@ -95,7 +95,7 @@ async def index_schools(state: str, county: str, district: str, db: Session = De
 
 ###api gets the teachers and their url_id for the index
 @router.post("/api/index_teachers/")
-async def index_teachers(state: str = Form(...),county: str = Form(None),district: str = Form(None),school: str = Form(None), db: Session = Depends(get_db)):
+def index_teachers(state: str = Form(...),county: str = Form(None),district: str = Form(None),school: str = Form(None), db: Session = Depends(get_db)):
     query = select(TeacherList.name, TeacherList.url_id).where(
         (cast(TeacherList.state, String) == state)
     )

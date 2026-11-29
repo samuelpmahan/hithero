@@ -244,7 +244,7 @@ def delete_comment(comment_id: int, user: CurrentUser = Depends(require_admin), 
     return {"detail": f"Comment ID {comment_id} successfully deleted."}
 
 @router.patch("/forum/post/{post_id}/update")
-async def update_post(post_id: int, post_data: PostUpdate, id: int = Depends(get_current_id), db: Session = Depends(get_db)):
+def update_post(post_id: int, post_data: PostUpdate, id: int = Depends(get_current_id), db: Session = Depends(get_db)):
     """
     Allows the author of a post to update its title and content.
     """
@@ -280,7 +280,7 @@ async def update_post(post_id: int, post_data: PostUpdate, id: int = Depends(get
     return existing_post
 
 @router.patch("/forum/comment/{comment_id}/update")
-async def update_comment(comment_id: int, content: str = Form(...), user: int = Depends(get_current_id), db: Session = Depends(get_db)):
+def update_comment(comment_id: int, content: str = Form(...), user: int = Depends(get_current_id), db: Session = Depends(get_db)):
     """
     Allows the author of a comment to update its content.
     """

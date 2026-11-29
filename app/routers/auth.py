@@ -24,7 +24,7 @@ router = APIRouter()
 ###api used to register a new user (and only a new user) into the new_user list
 @router.post("/profile/register/")
 @limiter.limit("5/minute")
-async def register_user(request: Request, name: str = Form(...), email: str = Form(...), phone_number: str = Form(...), password: str = Form(...), confirm_password: str = Form(...), state: str = Form(...),county: str = Form(...),district: str = Form(...), school: str = Form(...), recaptcha_response: str = Form(...), db: Session = Depends(get_db)):
+def register_user(request: Request, name: str = Form(...), email: str = Form(...), phone_number: str = Form(...), password: str = Form(...), confirm_password: str = Form(...), state: str = Form(...),county: str = Form(...),district: str = Form(...), school: str = Form(...), recaptcha_response: str = Form(...), db: Session = Depends(get_db)):
     # Verify reCAPTCHA
     if not verify_recaptcha(recaptcha_response):
         raise HTTPException(status_code=400, detail="reCAPTCHA verification failed. Please try again.")
@@ -56,7 +56,7 @@ async def register_user(request: Request, name: str = Form(...), email: str = Fo
 ###api used to create cookie based session via authentication with registered_user table
 @router.post("/profile/login/")
 @limiter.limit("5/minute")
-async def login_user(request: Request, email: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
+def login_user(request: Request, email: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
     query = select(RegisteredUsers).where(cast(RegisteredUsers.email, String) == cast(email, String))
     result = db.execute(query)
     user = result.fetchone()
@@ -76,7 +76,7 @@ async def login_user(request: Request, email: str = Form(...), password: str = F
 
 ##end cookie session
 @router.post("/profile/logout/")
-async def logout_user(request: Request):
+def logout_user(request: Request):
     if "user_id" in request.session:
         del request.session["user_id"]
         del request.session["user_role"]
@@ -85,7 +85,7 @@ async def logout_user(request: Request):
 
 ###api gets the current session info of the logged in user
 @router.get("/api/profile/")
-async def get_user_profile(email: str = Depends(get_current_email), role: str = Depends(get_current_role), id: str = Depends(get_current_id)):
+def get_user_profile(email: str = Depends(get_current_email), role: str = Depends(get_current_role), id: str = Depends(get_current_id)):
     if email:
         user_info = {
             "user_id": id,
@@ -98,7 +98,7 @@ async def get_user_profile(email: str = Depends(get_current_email), role: str = 
 
 ##api lets the logged in user update their password
 @router.post("/profile/update_password/")
-async def update_password(request: Request, id: int = Depends(get_current_id), old_password: str = Form(...), new_password: str = Form(...), new_password_confirmed: str = Form(...), db: Session = Depends(get_db)):
+def update_password(request: Request, id: int = Depends(get_current_id), old_password: str = Form(...), new_password: str = Form(...), new_password_confirmed: str = Form(...), db: Session = Depends(get_db)):
     if new_password == new_password_confirmed:
         query = select(RegisteredUsers.password).where(RegisteredUsers.id == id)
         result = db.execute(query)
@@ -116,7 +116,7 @@ async def update_password(request: Request, id: int = Depends(get_current_id), o
 
 @router.post("/profile/forgot_password/")
 @limiter.limit("5/minute")
-async def forgot_password(request: Request, email: str = Form(...), db: Session = Depends(get_db)):
+def forgot_password(request: Request, email: str = Form(...), db: Session = Depends(get_db)):
     query = select(RegisteredUsers.id).where(cast(RegisteredUsers.email, String) == cast(email, String))
     result = db.execute(query)
     user = result.fetchone()
@@ -136,7 +136,7 @@ async def forgot_password(request: Request, email: str = Form(...), db: Session 
     return JSONResponse(content={"message": "If an account exists, a reset link will be sent to your email."})
 
 @router.post("/profile/reset_password/")
-async def reset_password(token: str = Form(...), new_password: str = Form(...), confirm_password: str = Form(...), db: Session = Depends(get_db)):
+def reset_password(token: str = Form(...), new_password: str = Form(...), confirm_password: str = Form(...), db: Session = Depends(get_db)):
     if new_password != confirm_password:
         raise HTTPException(status_code=400, detail="Passwords do not match.")
     # Look up the token

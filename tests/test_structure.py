@@ -33,3 +33,20 @@ def test_no_per_route_catch_alls():
         for p in (APP / "routers").glob("*.py")
     }
     assert {f: n for f, n in counts.items() if n} == {"app/routers/auth.py": 1}
+
+
+def test_async_routes_await_something():
+    """BE5-4: a route that calls the database synchronously must be a plain def.
+
+    FastAPI runs plain def routes in a thread pool. An async def route that
+    never awaits runs on the event loop, so one slow query freezes every
+    other request on that worker.
+    """
+    import ast
+
+    offenders = []
+    for path in (APP / "routers").glob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.AsyncFunctionDef) and not any(isinstance(n, ast.Await) for n in ast.walk(node)):
+                offenders.append(f"{path.name}:{node.name}")
+    assert offenders == []

@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 @router.post("/admin/generate_teacher_report/")
-async def generate_teacher_report(state: str = Form(...), county: str = Form(None), district: str = Form(None), school: str = Form(None), caller: CurrentUser = Depends(require_admin), db: Session = Depends(get_db)):
+def generate_teacher_report(state: str = Form(...), county: str = Form(None), district: str = Form(None), school: str = Form(None), caller: CurrentUser = Depends(require_admin), db: Session = Depends(get_db)):
     # Step 1: Dynamically filter TeacherList based on provided fields (excluding regUserID)
     query = select(
         TeacherList.name, TeacherList.school, TeacherList.regUserID
@@ -90,7 +90,7 @@ async def generate_teacher_report(state: str = Form(...), county: str = Form(Non
     )
 
 @router.post("/profile/delete/")
-async def admin_delete_user_account(target_email: str = Form(...), admin_secret_input: str = Form(...), user: CurrentUser = Depends(require_admin), db: Session = Depends(get_db)):
+def admin_delete_user_account(target_email: str = Form(...), admin_secret_input: str = Form(...), user: CurrentUser = Depends(require_admin), db: Session = Depends(get_db)):
     """
     Allows an authenticated 'admin' user to delete *any* user account 
     by providing the target user's email and a secret key via form submission.
@@ -133,7 +133,7 @@ async def admin_delete_user_account(target_email: str = Form(...), admin_secret_
 
 @router.post("/admin/create_admin/")
 @limiter.limit("5/minute")
-async def create_admin_account(
+def create_admin_account(
     request: Request,
     email: str = Form(...),
     password: str = Form(...),

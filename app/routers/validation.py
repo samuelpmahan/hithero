@@ -15,7 +15,7 @@ router = APIRouter()
 
 # Endpoint to move a user from new_users to registered_users and delete item in new_users
 @router.post("/validation/validate_user/{user_email}")
-async def move_user(user_email: str, caller: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+def move_user(user_email: str, caller: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
     query = select(NewUsers).where(cast(NewUsers.email, String) == cast(user_email, String))
     result = db.execute(query)
     user = result.fetchone()
@@ -42,7 +42,7 @@ async def move_user(user_email: str, caller: CurrentUser = Depends(require_membe
 
 #gets a list of unverified users to validate based on the role of the user
 @router.get("/api/validation_list/")
-async def validation_page(request: Request, caller: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+def validation_page(request: Request, caller: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
     role, id = caller.role, caller.id
     if role == "admin":
         query = select(NewUsers)
@@ -65,7 +65,7 @@ async def validation_page(request: Request, caller: CurrentUser = Depends(requir
 
 # Endpoint to  users
 @router.post("/validation/delete_user/{user_email}")
-async def delete_user(user_email: str, caller: CurrentUser = Depends(require_admin), db: Session = Depends(get_db)):
+def delete_user(user_email: str, caller: CurrentUser = Depends(require_admin), db: Session = Depends(get_db)):
     query = select(NewUsers).where(cast(NewUsers.email, String) == cast(user_email, String))
     result = db.execute(query)
     user = result.fetchone()
@@ -78,7 +78,7 @@ async def delete_user(user_email: str, caller: CurrentUser = Depends(require_adm
 
 # Function to report a user in validation
 @router.post("/validation/report_user/{user_email}")
-async def report_user(user_email: str, user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+def report_user(user_email: str, user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
     update_query = update(NewUsers).where(cast(NewUsers.email, String) == cast(user_email, String)).values(report=1)
     db.execute(update_query)
     db.commit()
@@ -86,7 +86,7 @@ async def report_user(user_email: str, user: CurrentUser = Depends(require_membe
 
 # Endpoint to mark that a new users has been emailed
 @router.post("/validation/emailed_user/{user_email}")
-async def emailed_user(user_email: str, user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+def emailed_user(user_email: str, user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
     update_query = update(NewUsers).where(cast(NewUsers.email, String) == cast(user_email, String)).values(emailed=1)
     db.execute(update_query)
     db.commit()
