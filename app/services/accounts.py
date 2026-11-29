@@ -7,9 +7,9 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.passwords import hash_password, verify_password
-from app.repositories import teachers, users
+from app.repositories import forum, teachers, users
 from app.services.emailer import send_password_reset_email, send_registration_email
-from app.services.errors import Forbidden, Invalid, NotFound
+from app.services.errors import Conflict, Forbidden, Invalid, NotFound
 from app.utils import site_url
 
 RESET_TOKEN_LIFETIME = datetime.timedelta(hours=1)
@@ -84,6 +84,10 @@ def delete_account(db: Session, email: str) -> None:
     target = users.get_by_email(db, email)
     if not target:
         raise NotFound(f"User account linked to '{email}' not found.")
+    if forum.user_has_activity(db, target.id):
+        # Deleting would break the forum's foreign keys (it used to answer 500).
+        # Whether to delete or anonymise their forum rows is a product decision.
+        raise Conflict("This user has forum posts, comments or votes, so the account can't be deleted yet.")
     teachers.delete_for_user(db, target.id)
     users.delete_by_email(db, email)
     db.commit()

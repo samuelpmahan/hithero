@@ -71,7 +71,10 @@ CASES = [
     ("forum_comments_missing", None, ["/forum/comments/999/"]),
     ("promo_info_empty", None, ["/promo/get_promo_info/"]),
     ("promo_token", None, ["/seattlewolf"]),
-    ("promo_info_after_token", None, ["/seattlewolf", "/promo/get_promo_info/"]),
+    ("promo_info_after_token", None, ["/partners/seattlewolf", "/promo/get_promo_info/"]),
+    ("partner_link", None, ["/partners/seattlewolf"]),
+    ("partner_link_unknown", None, ["/partners/nope"]),
+    ("robots_txt", None, ["/robots.txt"]),
     ("promo_unknown_token", None, ["/notapartner"]),
     ("profile_logged_out", None, ["/api/profile/"]),
     ("profile_teacher", ALICE, ["/api/profile/"]),
@@ -86,6 +89,38 @@ CASES = [
     ("validation_list_logged_out", None, ["/api/validation_list/"]),
     ("validation_list_teacher", ALICE, ["/api/validation_list/"]),
     ("validation_list_admin", ADMIN, ["/api/validation_list/"]),
+    # /api/v1 (S-1): no session browsing state; errors are JSON.
+    ("v1_states", None, ["/api/v1/locations/states"]),
+    ("v1_states_with_teachers", None, ["/api/v1/locations/states?has_teachers=true"]),
+    ("v1_counties", None, ["/api/v1/locations/counties?state=Illinois"]),
+    ("v1_counties_none", None, ["/api/v1/locations/counties?state=Nowhere"]),
+    ("v1_districts", None, ["/api/v1/locations/districts?state=Illinois&county=Sangamon"]),
+    ("v1_schools", None, ["/api/v1/locations/schools?state=Illinois&county=Sangamon&district=Springfield District"]),
+    ("v1_schools_with_teachers", None,
+     ["/api/v1/locations/schools?state=Illinois&county=Sangamon&district=Springfield District&has_teachers=true"]),
+    ("v1_teachers_in_school", None,
+     ["/api/v1/teachers?state=Illinois&county=Sangamon&district=Springfield District&school=Lincoln Elementary"]),
+    ("v1_teachers_none", None, ["/api/v1/teachers?state=Nowhere"]),
+    ("v1_featured", None, ["/api/v1/teachers/featured"]),
+    ("v1_random", None, ["/api/v1/teachers/random"]),
+    ("v1_teacher", None, ["/api/v1/teachers/alice1234"]),
+    ("v1_teacher_own", ALICE, ["/api/v1/teachers/alice1234"]),
+    ("v1_teacher_other", ALICE, ["/api/v1/teachers/bob5678"]),
+    ("v1_teacher_missing", None, ["/api/v1/teachers/nobody"]),
+    ("v1_teacher_image_none", None, ["/api/v1/teachers/alice1234/image"]),
+    ("v1_me_logged_out", None, ["/api/v1/me"]),
+    ("v1_me_teacher", ALICE, ["/api/v1/me"]),
+    ("v1_my_profile_teacher", ALICE, ["/api/v1/me/teacher-profile"]),
+    ("v1_my_profile_admin", ADMIN, ["/api/v1/me/teacher-profile"]),
+    ("v1_pending_logged_out", None, ["/api/v1/pending-teachers"]),
+    ("v1_pending_teacher", ALICE, ["/api/v1/pending-teachers"]),
+    ("v1_pending_admin", ADMIN, ["/api/v1/pending-teachers"]),
+    ("v1_partner", None, ["/api/v1/partners/seattlewolf"]),
+    ("v1_partner_unknown", None, ["/api/v1/partners/nope"]),
+    ("v1_forum_posts", None, ["/api/v1/forum/posts"]),
+    ("v1_forum_post", None, ["/api/v1/forum/posts/1"]),
+    ("v1_forum_post_missing", None, ["/api/v1/forum/posts/999"]),
+    ("v1_forum_comments", None, ["/api/v1/forum/posts/1/comments"]),
 ]
 
 
@@ -121,6 +156,9 @@ def normalize(name: str, result: dict) -> dict:
             if key in result["session"] or key == "name":
                 session_key = "teacher" if key == "name" else key
                 result["session"][session_key] = f"<random teacher {key}>"
+    if name == "v1_random" and result["status"] == 200:
+        assert result["body"]["name"] in SEEDED_TEACHERS
+        result["body"] = {key: f"<random teacher {key}>" for key in result["body"]}
     return result
 
 
@@ -157,10 +195,21 @@ def test_every_get_route_has_a_case():
         "/api/get_teacher_info/": "teacher_info", "/api/teacher_url/": "teacher_url",
         "/forum/get_posts": "forum_posts", "/forum/get_post": "forum_post",
         "/forum/comments/{post_id}/": "forum_comments",
-        "/promo/get_promo_info/": "promo_info_empty", "/{token}": "promo_token",
+        "/promo/get_promo_info/": "promo_info_empty",
+        # The four old partner slugs are one loop in promo.py; seattlewolf stands for all.
+        "/seattlewolf": "promo_token", "/livefree": "promo_token", "/basecamp": "promo_token",
+        "/coastal": "promo_token", "/partners/{slug}": "partner_link", "/robots.txt": "robots_txt",
         "/api/profile/": "profile_teacher", "/profile/myinfo/": "myinfo_teacher",
         "/api/check_access_teacher/": "check_access_own_page",
         "/api/validation_list/": "validation_list_admin",
+        "/api/v1/locations/states": "v1_states", "/api/v1/locations/counties": "v1_counties",
+        "/api/v1/locations/districts": "v1_districts", "/api/v1/locations/schools": "v1_schools",
+        "/api/v1/teachers": "v1_teachers_in_school", "/api/v1/teachers/featured": "v1_featured",
+        "/api/v1/teachers/random": "v1_random", "/api/v1/teachers/{url_id}": "v1_teacher",
+        "/api/v1/teachers/{url_id}/image": "v1_teacher_image_none", "/api/v1/me": "v1_me_teacher",
+        "/api/v1/me/teacher-profile": "v1_my_profile_teacher", "/api/v1/pending-teachers": "v1_pending_admin",
+        "/api/v1/partners/{slug}": "v1_partner", "/api/v1/forum/posts": "v1_forum_posts",
+        "/api/v1/forum/posts/{post_id}": "v1_forum_post", "/api/v1/forum/posts/{post_id}/comments": "v1_forum_comments",
     }
     case_names = {c[0] for c in CASES}
     assert get_routes == set(covered), sorted(get_routes ^ set(covered))

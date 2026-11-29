@@ -3,20 +3,33 @@
 from sqlalchemy.orm import Session
 
 from app.dependencies import CurrentUser
+from app.models import NewUsers
 from app.services.emailer import send_validation_email
 from app.repositories import teachers, users
 from app.services.errors import Forbidden, NotFound
 
 
+def get_pending(db: Session, pending_id: int) -> NewUsers:
+    pending = users.get_pending_by_id(db, pending_id)
+    if not pending:
+        raise NotFound("User not found in new_users")
+    return pending
+
+
 def validate(db: Session, caller: CurrentUser, email: str) -> None:
+    """Old path: validate by email (see approve)."""
+    pending = users.get_pending(db, email)
+    if not pending:
+        raise NotFound("User not found in new_users")
+    approve(db, caller, pending)
+
+
+def approve(db: Session, caller: CurrentUser, pending: NewUsers) -> None:
     """Move a pending user into registered_users and email them.
 
     Admins may validate anyone; teachers only people in their own
     state, county and district.
     """
-    pending = users.get_pending(db, email)
-    if not pending:
-        raise NotFound("User not found in new_users")
     if caller.role == "teacher":
         own = teachers.get_by_user_id(db, caller.id)
         if not own or (pending.state, pending.county, pending.district) != (own.state, own.county, own.district):
@@ -40,6 +53,27 @@ def pending_for(db: Session, role: str, state=None, county=None, district=None) 
     if role == "teacher":
         return [_as_dict(u) for u in users.list_pending_in_district(db, state, county, district)]
     return []
+
+
+def visible_to(db: Session, caller: CurrentUser) -> list[NewUsers]:
+    """Pending users the caller may see: everyone for admins; for a teacher,
+    those in the district of their own teacher page (from the database, not
+    the session)."""
+    if caller.role == "admin":
+        return users.list_pending(db)
+    own = teachers.get_by_user_id(db, caller.id)
+    if not own:
+        raise NotFound("Your account does not have a database listing")
+    return users.list_pending_in_district(db, own.state, own.county, own.district)
+
+
+def check_can_act_on(db: Session, caller: CurrentUser, pending: NewUsers) -> None:
+    """Teachers may report or mark people in their own district only."""
+    if caller.role == "admin":
+        return
+    own = teachers.get_by_user_id(db, caller.id)
+    if not own or (pending.state, pending.county, pending.district) != (own.state, own.county, own.district):
+        raise Forbidden("You can only act on teachers in your own district.")
 
 
 def delete(db: Session, email: str) -> None:

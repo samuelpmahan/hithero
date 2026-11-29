@@ -2,7 +2,7 @@
 import logging
 import secrets
 from dataclasses import dataclass
-from fastapi import HTTPException, Request, status
+from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -86,3 +86,18 @@ def require_role(*roles: str):
 
 require_admin = require_role("admin")
 require_member = require_role("admin", "teacher")
+
+
+# --- Old API paths (S-1) ------------------------------------------------------
+old_api_logger = logging.getLogger("app.old_api")
+
+
+def log_old_api_path(request: Request):
+    """Marks a route from before /api/v1. Every call is logged, so we can see
+    when the pages have stopped using it; delete the route once the log stays
+    empty for two weeks."""
+    route = request.scope.get("route")
+    old_api_logger.info("Old API path used: %s %s", request.method, route.path if route else request.url.path)
+
+
+OLD_PATH = Depends(log_old_api_path)

@@ -5,15 +5,17 @@ services/profiles.py and the queries in repositories/teachers.py.
 """
 import base64
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile, status
 from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import CurrentUser, get_current_email, get_current_id, get_index_cookie, require_member, require_role
+from app.dependencies import OLD_PATH, CurrentUser, get_current_email, get_current_id, get_index_cookie, require_member, require_role
 from app.models import TeacherList
 from app.repositories import teachers
+from app.schemas import Message, NewTeacherProfile, Teacher, TeacherCard, TeacherProfileChanges
 from app.services import profiles
+from app.services.errors import Conflict
 from app.services.teachers import fetch_random_teacher
 from app.utils import teacher_url
 
@@ -46,7 +48,7 @@ def _teacher_in_session(request: Request, db: Session) -> TeacherList | None:
 
 
 ##this api allows a logged in user to create an item in the table teacher_list in the hithero database if they have not created a user already
-@router.post("/profile/create_teacher_profile/")
+@router.post("/profile/create_teacher_profile/", dependencies=[OLD_PATH])
 def create_teacher_profile(request: Request, name: str = Form(...), state: str = Form(...), county: str = Form(...), district: str = Form(...), school: str = Form(...), aboutMe: str = Form(...), wishlist: str = Form(...), user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
     created = profiles.create(db, user, get_current_email(request), name=name, state=state, county=county,
                               district=district, school=school, about_me=aboutMe, wishlist=wishlist)
@@ -55,7 +57,7 @@ def create_teacher_profile(request: Request, name: str = Form(...), state: str =
     return {"message": "Teacher created successfully", "role": user.role}
 
 ##api gets a random teacher from the list teacher_list in the hithero data base
-@router.get("/api/random_teacher/")
+@router.get("/api/random_teacher/", dependencies=[OLD_PATH])
 def get_random_teacher(request: Request, db: Session = Depends(get_db)):
     teacher = fetch_random_teacher(db)
     if not teacher:
@@ -71,7 +73,7 @@ def get_random_teacher(request: Request, db: Session = Depends(get_db)):
     }
 
 ###api gets a teacher data from teacher_list table
-@router.get("/api/get_teacher_info/")
+@router.get("/api/get_teacher_info/", dependencies=[OLD_PATH])
 def get_teacher_info(request: Request, db: Session = Depends(get_db)):
     teacher = _teacher_in_session(request, db)
     if not teacher:
@@ -88,13 +90,13 @@ def get_teacher_info(request: Request, db: Session = Depends(get_db)):
     }
 
 ##api that updates about me info
-@router.post("/profile/update_info/")
+@router.post("/profile/update_info/", dependencies=[OLD_PATH])
 def update_info(request: Request, aboutMe: str = Form(...), user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
     profiles.update(db, user.id, about_me=aboutMe)
     return {"message": "Info updated."}
 
 ##api that updates school
-@router.post("/profile/update_teacher_school/")
+@router.post("/profile/update_teacher_school/", dependencies=[OLD_PATH])
 def update_teacher_school(
     request: Request,
     state: str = Form(...),
@@ -107,32 +109,32 @@ def update_teacher_school(
     return JSONResponse(content={"message": "School information updated successfully."})
 
 ##api that updates name
-@router.post("/profile/update_teacher_name/")
+@router.post("/profile/update_teacher_name/", dependencies=[OLD_PATH])
 def update_teacher_name(request: Request, teacher: str = Form(...), user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
     profiles.update(db, user.id, name=teacher)
     return {"message": "Name updated."}
 
 ##api to update wishlist
-@router.post("/profile/update_wishlist/")
+@router.post("/profile/update_wishlist/", dependencies=[OLD_PATH])
 def update_wishlist(request: Request, wishlist: str = Form(...), user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
     profiles.set_wishlist(db, user.id, wishlist)
     return {"message": "Wishlist updated."}
 
 #api that update the url of a teachers page
-@router.post("/profile/update_url_id/")
+@router.post("/profile/update_url_id/", dependencies=[OLD_PATH])
 def update_url_id(request: Request, url_id: str = Form(...), user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
     profiles.set_url_id(db, user.id, url_id)
     return {"message": "URL ID updated successfully."}
 
 ###api used to update the logged in users teacher page image
-@router.post("/profile/update_teacher_image/")
+@router.post("/profile/update_teacher_image/", dependencies=[OLD_PATH])
 def edit_teacher_image(request: Request, image: UploadFile = Form(...), user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
     profiles.check_image_size(image.size)
     profiles.set_image(db, user.id, image.file.read())
     return {"message": "Information updated."}
 
 ##api gets your page based on the id in reg_users and and regUserID in teacher_list
-@router.get("/profile/myinfo/")
+@router.get("/profile/myinfo/", dependencies=[OLD_PATH])
 def get_myinfo(request: Request, id: int = Depends(get_current_id), db: Session = Depends(get_db)):
     teacher = teachers.get_by_user_id(db, id)
     if not teacher:
@@ -142,7 +144,7 @@ def get_myinfo(request: Request, id: int = Depends(get_current_id), db: Session 
             "school": teacher.school, "teacher": teacher.name}
 
 #api to check if a user has edit acces to teacher page
-@router.get("/api/check_access_teacher/")
+@router.get("/api/check_access_teacher/", dependencies=[OLD_PATH])
 def check_access_teacher(request: Request, user: CurrentUser = Depends(require_role("teacher")), db: Session = Depends(get_db)):
     teacher = _teacher_in_session(request, db)
     if teacher is not None and teacher.regUserID == user.id:
@@ -150,7 +152,7 @@ def check_access_teacher(request: Request, user: CurrentUser = Depends(require_r
     raise HTTPException(status_code=403, detail="No access")
 
 #api that gets today's Teacher of the Day (whoever has the most recent last_TOD)
-@router.get("/api/teacher_of_the_day")
+@router.get("/api/teacher_of_the_day", dependencies=[OLD_PATH])
 def get_teacher_of_the_day(request: Request, db: Session = Depends(get_db)):
     data = teachers.latest_teacher_of_the_day(db)
     if not data:
@@ -173,7 +175,7 @@ def get_teacher_of_the_day(request: Request, db: Session = Depends(get_db)):
     }
 
 ###api to get a link for the url to your page to share
-@router.get("/api/teacher_url/")
+@router.get("/api/teacher_url/", dependencies=[OLD_PATH])
 def get_teacher_url(request: Request, db: Session = Depends(get_db)):
     teacher = _teacher_in_session(request, db)
     if not teacher:
@@ -188,3 +190,107 @@ def open_teacher_page(url_id: str, request: Request, db: Session = Depends(get_d
         return RedirectResponse(url="/pages/404.html")
     _remember_page(request, teacher)
     return RedirectResponse(url="/pages/teacher.html")
+
+
+# --- /api/v1 (S-1, BE4-2, S-4) -------------------------------------------------
+# A teacher is addressed by url_id, never by what the session last looked at.
+# Photos are not inlined: each teacher carries image_url, which the browser
+# loads (and caches) on its own.
+
+PHOTO_CACHE = "public, max-age=3600"
+
+
+def _card(teacher, has_image: bool | None = None) -> dict:
+    if has_image is None:
+        has_image = bool(teacher.image_data)
+    return {
+        "url_id": teacher.url_id,
+        "name": teacher.name,
+        "state": teacher.state,
+        "county": teacher.county,
+        "district": teacher.district,
+        "school": teacher.school,
+        "image_url": f"/api/v1/teachers/{teacher.url_id}/image" if has_image else None,
+    }
+
+
+def _page(teacher: TeacherList, viewer_id: int | None) -> dict:
+    return {
+        **_card(teacher),
+        "about_me": teacher.about_me,
+        "wishlist_url": teacher.wishlist_url,
+        "share_url": teacher_url(teacher.url_id),
+        "can_edit": viewer_id is not None and teacher.regUserID == viewer_id,
+    }
+
+
+@router.get("/api/v1/teachers", response_model=list[TeacherCard])
+def list_teachers(state: str, county: str | None = None, district: str | None = None, school: str | None = None, db: Session = Depends(get_db)):
+    """Teachers with a page in this state (and county, district, school if given). Empty list if none."""
+    return [_card(t, has_image=bool(t.has_image)) for t in teachers.cards(db, state, county, district, school)]
+
+
+@router.get("/api/v1/teachers/featured", response_model=TeacherCard)
+def featured_teacher(db: Session = Depends(get_db)):
+    """Today's Teacher of the Day."""
+    teacher = teachers.latest_teacher_of_the_day(db)
+    if not teacher:
+        raise HTTPException(status_code=404, detail="Teacher of the Day not found")
+    return _card(teacher)
+
+
+@router.get("/api/v1/teachers/random", response_model=TeacherCard)
+def random_teacher(db: Session = Depends(get_db)):
+    teacher = fetch_random_teacher(db)
+    if not teacher:
+        raise HTTPException(status_code=404, detail="No teachers found in the database")
+    return _card(teacher)
+
+
+@router.get("/api/v1/teachers/{url_id}", response_model=Teacher)
+def get_teacher(url_id: str, id: int | None = Depends(get_current_id), db: Session = Depends(get_db)):
+    """One teacher's page. can_edit is true when it belongs to the logged-in user."""
+    teacher = teachers.get_by_url_id(db, url_id)
+    if not teacher:
+        raise HTTPException(status_code=404, detail="Teacher not found")
+    return _page(teacher, id)
+
+
+@router.get("/api/v1/teachers/{url_id}/image")
+def get_teacher_image(url_id: str, request: Request, db: Session = Depends(get_db)):
+    """The photo itself. Browsers cache it for an hour, then revalidate with the ETag (304 if unchanged)."""
+    data, media_type, etag = profiles.photo(db, url_id)
+    headers = {"ETag": etag, "Cache-Control": PHOTO_CACHE}
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers=headers)
+    return Response(content=data, media_type=media_type, headers=headers)
+
+
+@router.get("/api/v1/me/teacher-profile", response_model=Teacher)
+def my_teacher_profile(user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+    return _page(profiles.get_own(db, user.id), user.id)
+
+
+@router.post("/api/v1/me/teacher-profile", response_model=Teacher, status_code=status.HTTP_201_CREATED)
+def create_my_teacher_profile(body: NewTeacherProfile, user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+    """One page per user (admins may make more). 409 if you already have one."""
+    created = profiles.create(db, user, user.email, name=body.name, state=body.state, county=body.county,
+                              district=body.district, school=body.school, about_me=body.about_me, wishlist=body.wishlist)
+    if not created:
+        raise Conflict("Profile already created.")
+    return _page(profiles.get_own(db, user.id), user.id)
+
+
+@router.patch("/api/v1/me/teacher-profile", response_model=Teacher)
+def change_my_teacher_profile(body: TeacherProfileChanges, user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+    """Send only the fields to change. 409 if the new url_id is taken."""
+    profiles.change(db, user.id, body.model_dump(exclude_unset=True))
+    return _page(profiles.get_own(db, user.id), user.id)
+
+
+@router.put("/api/v1/me/teacher-profile/image", response_model=Message)
+def replace_my_photo(image: UploadFile = File(...), user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+    profiles.get_own(db, user.id)
+    profiles.check_image_size(image.size)
+    profiles.set_image(db, user.id, image.file.read())
+    return {"message": "Photo updated."}

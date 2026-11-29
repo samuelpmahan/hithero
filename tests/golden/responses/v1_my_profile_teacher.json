@@ -1,0 +1,23 @@
+{
+  "body": {
+    "about_me": "I teach 3rd grade.",
+    "can_edit": true,
+    "county": "Sangamon",
+    "district": "Springfield District",
+    "image_url": null,
+    "name": "Alice Adams",
+    "school": "Lincoln Elementary",
+    "share_url": "https://www.helpteachers.net/teacher/alice1234",
+    "state": "Illinois",
+    "url_id": "alice1234",
+    "wishlist_url": "https://www.amazon.com/hz/wishlist/ls/ALICE1234&tag=h0mer00mher0-20"
+  },
+  "content_type": "application/json",
+  "location": null,
+  "session": {
+    "user_email": "alice@example.com",
+    "user_id": 2,
+    "user_role": "teacher"
+  },
+  "status": 200
+}

@@ -1,0 +1,9 @@
+{
+  "body": {
+    "detail": "No partner with that link."
+  },
+  "content_type": "application/json",
+  "location": null,
+  "session": {},
+  "status": 404
+}

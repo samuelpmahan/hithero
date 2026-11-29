@@ -1,5 +1,6 @@
 """Teacher profiles: creating one, and the rules for each field a teacher edits."""
 
+import hashlib
 import re
 import secrets
 
@@ -9,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.config import MAX_FILE_SIZE
 from app.dependencies import CurrentUser
 from app.repositories import teachers, users
-from app.services.errors import Conflict, Invalid
+from app.services.errors import Conflict, Invalid, NotFound
 
 AMAZON_TAG = "&tag=h0mer00mher0-20"
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
@@ -81,3 +82,39 @@ def set_image(db: Session, user_id: int, image_bytes: bytes) -> None:
     if (results[0].mime_type if results else None) not in IMAGE_TYPES:
         raise Invalid("Invalid file type. Only JPEG, PNG, GIF, and WebP are allowed.")
     update(db, user_id, image_data=image_bytes)
+
+
+def get_own(db: Session, user_id: int):
+    teacher = teachers.get_by_user_id(db, user_id)
+    if not teacher:
+        raise NotFound("Your account does not have a teacher page yet.")
+    return teacher
+
+
+def change(db: Session, user_id: int, changes: dict) -> None:
+    """Apply the fields that were sent (PATCH /api/v1/me/teacher-profile).
+
+    wishlist gets the associate tag; url_id is checked for format and clashes.
+    """
+    get_own(db, user_id)
+    changes = {k: v for k, v in changes.items() if v is not None}
+    if "url_id" in changes:
+        set_url_id(db, user_id, changes.pop("url_id"))
+    if "wishlist" in changes:
+        changes["wishlist_url"] = wishlist_link(changes.pop("wishlist"))
+    if changes:
+        update(db, user_id, **changes)
+
+
+def photo(db: Session, url_id: str) -> tuple[bytes, str, str]:
+    """(image bytes, media type, ETag) for a teacher's photo; 404 if none."""
+    teacher = teachers.get_by_url_id(db, url_id)
+    if not teacher or not teacher.image_data:
+        raise NotFound("No photo for this teacher.")
+    data = teacher.image_data
+    try:
+        found = puremagic.magic_string(data)
+        media_type = found[0].mime_type if found and found[0].mime_type in IMAGE_TYPES else "application/octet-stream"
+    except (puremagic.PureError, ValueError):
+        media_type = "application/octet-stream"
+    return data, media_type, '"' + hashlib.sha256(data).hexdigest()[:32] + '"'

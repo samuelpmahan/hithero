@@ -28,7 +28,7 @@ services/          the rules; call repositories, commit when a unit of work is d
   emailer.py       send_email (Azure), send_templated_email, and all 8 email types
   errors.py        Invalid (400), Forbidden (403), NotFound (404), Conflict (409)
 routers/           read the request, call a service, shape the answer
-  site.py          ads.txt, sitemap, "/", contact_us
+  site.py          ads.txt, robots.txt, sitemap, "/", contact
   internal.py      POST /api/v1/internal/jobs/{name} for the cron service (old run-*-job paths still work)
   auth.py          register, login, logout, passwords, /api/profile
   validation.py    validate, list, delete, report, emailed
@@ -36,7 +36,15 @@ routers/           read the request, call a service, shape the answer
   locations.py     state/county/district/school lookups
   forum.py         posts, comments, votes
   admin.py         report PDF, delete user, create admin
-  promo.py         /{token} and promo info, registered last
+  promo.py         /partners/{slug} (old slugs 301 there) and promo info
+
+The API:
+  /api/v1/...      the current API (resource-style paths, JSON bodies, response models
+                   in schemas.py, JSON errors). The plan's "API schema" tab lists every path.
+  everything else  the old paths. Still working, unchanged, and each call is logged
+                   ("Old API path used: ...", logger app.old_api) via dependencies=[OLD_PATH].
+                   Delete them once that log stays empty for two weeks.
+  New routes go under /api/v1 only.
 
 How a route is written now:
   def my_route(..., user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):

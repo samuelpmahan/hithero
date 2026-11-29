@@ -1,48 +1,59 @@
-"""Promo routes. Includes the catch-all /{token} route, so this router must be registered LAST."""
-import os
-from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+"""Partner promo links (S-3).
 
-from app.config import BASE_STATIC_DIR, PROMO_IMAGE_MAPPING
+A partner shares www.helpteachers.net/partners/<slug>; the homepage then shows
+their banner. The slugs and images are PROMO_IMAGE_MAPPING in config.py.
+
+Partner links used to be a catch-all /{token} at the site root, which swallowed
+every unknown one-segment path (robots.txt among them). The four existing
+slugs still work as 301 redirects to /partners/<slug>.
+"""
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import JSONResponse, RedirectResponse
+
+from app.config import PROMO_IMAGE_MAPPING
+from app.dependencies import OLD_PATH
+from app.schemas import PartnerPromo
 
 router = APIRouter()
 
-# --- Modified API Endpoint for Promotional Items ---
-@router.get("/{token}", response_class=HTMLResponse)
-def get_promotional_page_with_hero(request: Request, token: str):
-    """
-    Sets a session variable with the promo token and redirects to the homepage.
-    The homepage's JavaScript will then pick up this token and display the promo hero.
-    """
-    lookup_token = token.lower()
-    relative_image_path = PROMO_IMAGE_MAPPING.get(lookup_token)
+PROMO_TITLE = "Working together to serve our communities!"
 
-    if not relative_image_path:
-        relative_image_path = PROMO_IMAGE_MAPPING.get("default")
-        if not relative_image_path:
-            raise HTTPException(status_code=404, detail="Promotional image not found and no default image available in mapping.")
 
-    full_filesystem_path = os.path.join(BASE_STATIC_DIR, relative_image_path)
-    if not os.path.exists(full_filesystem_path):
-        if token != "default":
-            default_relative_path = PROMO_IMAGE_MAPPING.get("default")
-            if default_relative_path and os.path.exists(os.path.join(BASE_STATIC_DIR, default_relative_path)):
-                relative_image_path = default_relative_path
-            else:
-                raise HTTPException(status_code=404, detail=f"Image for token '{token}' not found and default image file is also missing.")
-        else:
-            raise HTTPException(status_code=404, detail="Default promotional image file not found.")
+def _promo(slug: str) -> dict:
+    image = PROMO_IMAGE_MAPPING.get(slug.lower())
+    if not image:
+        raise HTTPException(status_code=404, detail="No partner with that link.")
+    return {"slug": slug.lower(), "image_url": f"/static/{image}", "title": PROMO_TITLE}
 
-    # Store the actual static URL of the image in the session
-    promo_image_url = f"/static/{relative_image_path}"
-    request.session["promo_image_url"] = promo_image_url
-    request.session["promo_title"] = "Working together to serve our communities!" # Example title
 
-    # Redirect to the homepage
+@router.get("/partners/{slug}")
+def partner_link(slug: str, request: Request):
+    """Open the homepage with this partner's banner."""
+    promo = _promo(slug)
+    # The homepage still reads the banner from the session (get_promo_info);
+    # with the homepage template it will come from the URL instead.
+    request.session["promo_image_url"] = promo["image_url"]
+    request.session["promo_title"] = promo["title"]
     return RedirectResponse(url="/pages/homepage.html")
 
+
+@router.get("/api/v1/partners/{slug}", response_model=PartnerPromo)
+def partner(slug: str):
+    return _promo(slug)
+
+
+def _old_partner_link(slug: str):
+    def old_partner_link():
+        return RedirectResponse(url=f"/partners/{slug}", status_code=301)
+    return old_partner_link
+
+
+for _slug in PROMO_IMAGE_MAPPING:
+    router.add_api_route(f"/{_slug}", _old_partner_link(_slug), methods=["GET"], include_in_schema=False)
+
+
 # --- API to get promo info (called by JavaScript) ---
-@router.get("/promo/get_promo_info/")
+@router.get("/promo/get_promo_info/", dependencies=[OLD_PATH])
 def get_promo_info(request: Request):
     promo_info = {
         "promo_image_url": request.session.pop("promo_image_url", None), # Pop to clear after use
