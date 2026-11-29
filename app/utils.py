@@ -1,4 +1,4 @@
-"""Small general-purpose helpers: reCAPTCHA verification and model serialization."""
+"""Small general-purpose helpers: links to the site, reCAPTCHA verification and model serialization."""
 import logging
 
 import requests
@@ -6,6 +6,17 @@ import requests
 from app.config import settings
 
 logger = logging.getLogger(__name__)
+
+
+def site_url(path: str) -> str:
+    """Full https link to a page on the site, e.g. site_url("/pages/login.html")."""
+    return f"{settings.base_url}{path}"
+
+
+def teacher_url(url_id: str) -> str:
+    """The public, shareable link to a teacher's page."""
+    return site_url(f"/teacher/{url_id}")
+
 
 # Seconds to wait for Google before giving up. Without a timeout a slow answer
 # from Google held the register or contact request open indefinitely.

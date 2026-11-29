@@ -12,11 +12,11 @@ from sqlalchemy import String
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import select, cast, delete
 
+from app.config import settings
 from app.database import get_db
 from app.dependencies import CurrentUser, require_admin
 from app.limiter import limiter
 from app.models import NewUsers, RegisteredUsers, TeacherList
-from app.config import settings
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -120,14 +120,14 @@ def admin_delete_user_account(target_email: str = Form(...), admin_secret_input:
     delete_teacher_query = delete(TeacherList).where(
         TeacherList.regUserID == target_user_id
     )
-    teacher_result = db.execute(delete_teacher_query)
+    db.execute(delete_teacher_query)
 
     # 5. DELETE FROM registered_users
     # Delete the user account itself using the email.
     delete_user_query = delete(RegisteredUsers).where(
         cast(RegisteredUsers.email, String) == cast(target_email, String)
     )
-    user_result = db.execute(delete_user_query)
+    db.execute(delete_user_query)
     db.commit()
     return {"message": f"Successfully deleted account and associated data for target user: {target_email}."}
 

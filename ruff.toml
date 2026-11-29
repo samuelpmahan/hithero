@@ -1,6 +1,12 @@
-# Start with checks that catch real breakage only: syntax errors and
-# undefined names. Widen the rule set as the refactor cleans up app.py.
+# Checks that catch real breakage: syntax errors and undefined names (E9,
+# F63, F7, F82), plus every other pyflakes check (F), which flags dead code
+# such as unused imports and variables (BE5-5). Widen the rule set as the
+# refactor continues.
 target-version = "py312"
 
 [lint]
-select = ["E9", "F63", "F7", "F82"]
+select = ["E9", "F63", "F7", "F82", "F"]
+
+[lint.per-file-ignores]
+# Tests import pytest fixtures by name and then take them as arguments.
+"tests/*" = ["F811"]

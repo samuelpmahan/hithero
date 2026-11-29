@@ -15,8 +15,7 @@ from app.dependencies import get_current_id, get_current_role, get_current_email
 from app.limiter import limiter
 from app.models import NewUsers, RegisteredUsers, PasswordResetToken
 from app.services.emailer import send_password_reset_email, send_registration_email
-from app.utils import verify_recaptcha
-from app.config import settings
+from app.utils import site_url, verify_recaptcha
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -129,7 +128,7 @@ def forgot_password(request: Request, email: str = Form(...), db: Session = Depe
         db.add(reset_token)
         db.commit()
         # Send email with link instead of temp password
-        reset_link = f"{settings.base_url}/pages/reset_password.html?token={token}"
+        reset_link = site_url(f"/pages/reset_password.html?token={token}")
         send_password_reset_email(email, reset_link)
     else:
         time.sleep(1)

@@ -39,9 +39,8 @@ class Settings(BaseSettings):
     admin_secret: str | None = None
 
     # Public site
+    # Every link the app writes (emails, share links) starts with this; see utils.site_url
     base_url: str = "https://www.helpteachers.net"
-    # How the site's address is written in email and share-link text
-    display_host: str = "www.HelpTeachers.net"
     cors_origins: list[str] = ["https://www.helpteachers.net", "https://helpteachers.net"]
 
 

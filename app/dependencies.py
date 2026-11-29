@@ -5,8 +5,8 @@ from fastapi import HTTPException, Request, status
 from sqlalchemy.sql import select
 from sqlalchemy.orm import Session
 
-from app.models import TeacherList
 from app.config import settings
+from app.models import TeacherList
 
 logger = logging.getLogger(__name__)
 

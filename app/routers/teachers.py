@@ -15,7 +15,7 @@ from app.database import get_db
 from app.dependencies import CurrentUser, get_current_email, get_current_id, get_index_cookie, require_member, require_role
 from app.models import RegisteredUsers, TeacherList
 from app.services.teachers import fetch_random_teacher
-from app.config import settings
+from app.utils import teacher_url
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -312,7 +312,7 @@ def get_teacher_url(request: Request, db: Session = Depends(get_db)):
     token = result.fetchone()
     if not token:
         raise HTTPException(status_code=404, detail="No matching teacher found")
-    url = f"{settings.display_host}/teacher/" + token[0]
+    url = teacher_url(token[0])
     return {"url": url}  # Return as JSON
 
 ##this api gets the token, gets the data, sets the data, then redirects

@@ -13,7 +13,7 @@ from slowapi.errors import RateLimitExceeded
 # config must be imported first: it reads every setting and fails fast if one is missing
 from app.config import settings
 from app.limiter import limiter
-from app import models  # makes sure every table is defined (and created) at startup
+from app import models  # noqa: F401  makes sure every table is defined (and created) at startup
 from app.routers import site, internal, auth, validation, teachers, locations, forum, admin, promo
 
 logger = logging.getLogger(__name__)

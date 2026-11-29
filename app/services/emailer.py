@@ -16,6 +16,7 @@ from jinja2 import Environment, FileSystemLoader
 from markupsafe import Markup
 
 from app.config import settings
+from app.utils import site_url, teacher_url
 
 logger = logging.getLogger(__name__)
 
@@ -88,8 +89,8 @@ def send_teacher_of_the_day_email(recipient_email: str, recipient_name: str, url
         "Congratulations! You've been chosen as today's 'Teacher of the Day' at Homeroom Heroes! "
         "Your profile is now featured on our homepage, giving you extra visibility. "
         "Remember to share your unique page with your community. "
-        "{host}/teacher/{url_id}",
-        host=settings.display_host, url_id=url_id,
+        "{link}",
+        link=teacher_url(url_id),
     )
 
 
@@ -99,8 +100,8 @@ def send_profile_reminder_email(recipient_email: str):
         "You're almost there! Your registration with us has been "
         "successfully validated, but you haven't created your profile yet. "
         "Please log in and complete your profile to start receiving support from our community.\n"
-        "{host}/pages/login.html",
-        closing=QUESTIONS + SIGN_OFF, host=settings.display_host,
+        "{link}",
+        closing=QUESTIONS + SIGN_OFF, link=site_url("/pages/login.html"),
     )
 
 
