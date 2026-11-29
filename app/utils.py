@@ -1,15 +1,31 @@
 """Small general-purpose helpers: reCAPTCHA verification and model serialization."""
+import logging
+
 import requests
 
 from app.config import settings
 
-def verify_recaptcha(recaptcha_response: str):
-    """Verifies the reCAPTCHA response with Google's servers."""
+logger = logging.getLogger(__name__)
+
+# Seconds to wait for Google before giving up. Without a timeout a slow answer
+# from Google held the register or contact request open indefinitely.
+RECAPTCHA_TIMEOUT = 5
+
+def verify_recaptcha(recaptcha_response: str) -> bool:
+    """Verifies the reCAPTCHA response with Google's servers.
+
+    If Google can't be reached in time (or answers with something unexpected),
+    this logs why and returns False, so the form gets its usual
+    "reCAPTCHA verification failed, please try again" answer instead of a 500.
+    """
     url = "https://www.google.com/recaptcha/api/siteverify"
     params = {"secret": settings.server_key_captcha, "response": recaptcha_response}
-    response = requests.post(url, params=params)
-    data = response.json()
-    return data["success"]
+    try:
+        response = requests.post(url, params=params, timeout=RECAPTCHA_TIMEOUT)
+        return bool(response.json()["success"])
+    except (requests.RequestException, ValueError, KeyError) as e:
+        logger.warning(f"reCAPTCHA check could not complete: {e!r}")
+        return False
 
 def model_to_dict(model):
     """Converts a SQLAlchemy model instance to a dictionary, handling dates for JSON serialization."""
