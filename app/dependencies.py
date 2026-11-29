@@ -23,22 +23,18 @@ def get_index_cookie(index: str, request: Request):
     return request.session.get(index, None)
 
 def store_my_cookies(request: Request, id: int, db: Session):
-    try:
-        query = select(TeacherList).where(TeacherList.regUserID == id)
-        result = db.execute(query)
-        teacher_data = result.fetchone()
-        if teacher_data:
-            name, state, county, district, school = teacher_data[0].name, teacher_data[0].state, teacher_data[0].county, teacher_data[0].district, teacher_data[0].school
-            request.session["state"] = state
-            request.session["county"] = county
-            request.session["district"] = district
-            request.session["school"] = school
-            request.session["teacher"] = name
-        else:
-            raise HTTPException(status_code=404, detail="Your account does not have a database listing")
-    except Exception as e:
-        logger.error(f"Internal Server Error: {str(e)}") 
-        raise HTTPException(status_code=500, detail="Internal Server Error")
+    query = select(TeacherList).where(TeacherList.regUserID == id)
+    result = db.execute(query)
+    teacher_data = result.fetchone()
+    if teacher_data:
+        name, state, county, district, school = teacher_data[0].name, teacher_data[0].state, teacher_data[0].county, teacher_data[0].district, teacher_data[0].school
+        request.session["state"] = state
+        request.session["county"] = county
+        request.session["district"] = district
+        request.session["school"] = school
+        request.session["teacher"] = name
+    else:
+        raise HTTPException(status_code=404, detail="Your account does not have a database listing")
 
 def verify_cronjob_request(request: Request):
     secret = request.headers.get("x-secret-key")

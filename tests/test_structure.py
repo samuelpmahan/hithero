@@ -18,3 +18,18 @@ def _files_containing(text, allowed=()):
 def test_sessions_come_from_get_db():
     """BE2-4: request handlers take db = Depends(get_db); only the jobs open their own."""
     assert _files_containing("SessionLocal()", allowed=("app/database.py", "app/services/jobs.py")) == []
+
+
+def test_no_per_route_catch_alls():
+    """BE3-4: routes let unexpected errors reach the one handler in main.py.
+
+    register keeps its catch-all on purpose: the page shows its
+    "Registration unsuccessful" message.
+    """
+    import re
+
+    counts = {
+        str(p.relative_to(ROOT)): len(re.findall(r"except Exception", p.read_text(encoding="utf-8")))
+        for p in (APP / "routers").glob("*.py")
+    }
+    assert {f: n for f, n in counts.items() if n} == {"app/routers/auth.py": 1}

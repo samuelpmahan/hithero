@@ -57,26 +57,22 @@ async def register_user(request: Request, name: str = Form(...), email: str = Fo
 @router.post("/profile/login/")
 @limiter.limit("5/minute")
 async def login_user(request: Request, email: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
-    try:
-        query = select(RegisteredUsers).where(cast(RegisteredUsers.email, String) == cast(email, String))
-        result = db.execute(query)
-        user = result.fetchone()
-        if user:
-            hashed_password = user[0].password
-            if sha256_crypt.verify(password, hashed_password):
-                message = "Login successful as " + user[0].role
-                request.session["user_email"] = email
-                request.session["user_role"] = user[0].role
-                request.session["user_id"] = user[0].id
-                return JSONResponse(content={"message": message, "createCount": user[0].createCount, "role": user[0].role})
-            else:
-                message = "Invalid login credentials."
+    query = select(RegisteredUsers).where(cast(RegisteredUsers.email, String) == cast(email, String))
+    result = db.execute(query)
+    user = result.fetchone()
+    if user:
+        hashed_password = user[0].password
+        if sha256_crypt.verify(password, hashed_password):
+            message = "Login successful as " + user[0].role
+            request.session["user_email"] = email
+            request.session["user_role"] = user[0].role
+            request.session["user_id"] = user[0].id
+            return JSONResponse(content={"message": message, "createCount": user[0].createCount, "role": user[0].role})
         else:
             message = "Invalid login credentials."
-        return JSONResponse(content={"message": message})
-    except Exception as e:
-        logger.error(f"Internal Server Error: {str(e)}") 
-        raise HTTPException(status_code=500, detail="Internal Server Error")
+    else:
+        message = "Invalid login credentials."
+    return JSONResponse(content={"message": message})
 
 ##end cookie session
 @router.post("/profile/logout/")
@@ -103,87 +99,71 @@ async def get_user_profile(email: str = Depends(get_current_email), role: str = 
 ##api lets the logged in user update their password
 @router.post("/profile/update_password/")
 async def update_password(request: Request, id: int = Depends(get_current_id), old_password: str = Form(...), new_password: str = Form(...), new_password_confirmed: str = Form(...), db: Session = Depends(get_db)):
-    try:
-        if new_password == new_password_confirmed:
-            query = select(RegisteredUsers.password).where(RegisteredUsers.id == id)
-            result = db.execute(query)
-            old_pass = result.scalar()
-            if old_pass and sha256_crypt.verify(old_password, old_pass):
-                hashed_new_password = sha256_crypt.hash(new_password)
-                update_query = update(RegisteredUsers).where(RegisteredUsers.id == id).values(password=hashed_new_password)
-                db.execute(update_query)
-                db.commit()
-                return {"status": "success", "message": "Password updated successfully"}
-            else:
-                return {"message": "Invalid old password"}
+    if new_password == new_password_confirmed:
+        query = select(RegisteredUsers.password).where(RegisteredUsers.id == id)
+        result = db.execute(query)
+        old_pass = result.scalar()
+        if old_pass and sha256_crypt.verify(old_password, old_pass):
+            hashed_new_password = sha256_crypt.hash(new_password)
+            update_query = update(RegisteredUsers).where(RegisteredUsers.id == id).values(password=hashed_new_password)
+            db.execute(update_query)
+            db.commit()
+            return {"status": "success", "message": "Password updated successfully"}
         else:
-            return {"message": "New passwords do not match."}
-    except Exception as e:
-        logger.error(f"Internal Server Error: {str(e)}") 
-        raise HTTPException(status_code=500, detail="Internal Server Error")
+            return {"message": "Invalid old password"}
+    else:
+        return {"message": "New passwords do not match."}
 
 @router.post("/profile/forgot_password/")
 @limiter.limit("5/minute")
 async def forgot_password(request: Request, email: str = Form(...), db: Session = Depends(get_db)):
-    try:
-        query = select(RegisteredUsers.id).where(cast(RegisteredUsers.email, String) == cast(email, String))
-        result = db.execute(query)
-        user = result.fetchone()
-        if user:
-            # Generate a secure token
-            token = secrets.token_urlsafe(32)
-            expires_at = datetime.datetime.utcnow() + datetime.timedelta(hours=1)
-            # Store the token
-            reset_token = PasswordResetToken(email=email, token=token, expires_at=expires_at)
-            db.add(reset_token)
-            db.commit()
-            # Send email with link instead of temp password
-            reset_link = f"{settings.base_url}/pages/reset_password.html?token={token}"
-            template_data = {
-                'recipient_name': email,
-                'message_body': (
-                    f"We received a request to reset your password. "
-                    f"Click the link below to reset it (expires in 1 hour):\n\n"
-                    f"{reset_link}\n\n"
-                    f"If you did not request this, you can ignore this email."
-                )
-            }
-            html_message = render_email_template('static/email_template.html', template_data)
-            plain_message = f"Dear {email},\n\nReset your password here: {reset_link}\n\nExpires in 1 hour."
-            send_email(email, 'Password Reset Request', html_message, plain_message)
-        else:
-            time.sleep(1)
-        return JSONResponse(content={"message": "If an account exists, a reset link will be sent to your email."})
-    except Exception as e:
-        db.rollback()
-        logger.error(f"Internal Server Error: {str(e)}") 
-        raise HTTPException(status_code=500, detail="Internal Server Error")
+    query = select(RegisteredUsers.id).where(cast(RegisteredUsers.email, String) == cast(email, String))
+    result = db.execute(query)
+    user = result.fetchone()
+    if user:
+        # Generate a secure token
+        token = secrets.token_urlsafe(32)
+        expires_at = datetime.datetime.utcnow() + datetime.timedelta(hours=1)
+        # Store the token
+        reset_token = PasswordResetToken(email=email, token=token, expires_at=expires_at)
+        db.add(reset_token)
+        db.commit()
+        # Send email with link instead of temp password
+        reset_link = f"{settings.base_url}/pages/reset_password.html?token={token}"
+        template_data = {
+            'recipient_name': email,
+            'message_body': (
+                f"We received a request to reset your password. "
+                f"Click the link below to reset it (expires in 1 hour):\n\n"
+                f"{reset_link}\n\n"
+                f"If you did not request this, you can ignore this email."
+            )
+        }
+        html_message = render_email_template('static/email_template.html', template_data)
+        plain_message = f"Dear {email},\n\nReset your password here: {reset_link}\n\nExpires in 1 hour."
+        send_email(email, 'Password Reset Request', html_message, plain_message)
+    else:
+        time.sleep(1)
+    return JSONResponse(content={"message": "If an account exists, a reset link will be sent to your email."})
 
 @router.post("/profile/reset_password/")
 async def reset_password(token: str = Form(...), new_password: str = Form(...), confirm_password: str = Form(...), db: Session = Depends(get_db)):
-    try:
-        if new_password != confirm_password:
-            raise HTTPException(status_code=400, detail="Passwords do not match.")
-        # Look up the token
-        reset = db.query(PasswordResetToken).filter(
-            PasswordResetToken.token == token,
-            PasswordResetToken.used == 0,
-            PasswordResetToken.expires_at > datetime.datetime.utcnow()
-        ).first()
-        if not reset:
-            raise HTTPException(status_code=400, detail="Invalid or expired reset token.")
-        # Update the password
-        hashed = sha256_crypt.hash(new_password)
-        db.execute(update(RegisteredUsers).where(
-            cast(RegisteredUsers.email, String) == cast(reset.email, String)
-        ).values(password=hashed))
-        # Mark token as used
-        reset.used = 1
-        db.commit()
-        return JSONResponse(content={"message": "Password reset successfully. You can now log in."})
-    except HTTPException:
-        raise
-    except Exception as e:
-        db.rollback()
-        logger.error(f"Internal Server Error: {str(e)}") 
-        raise HTTPException(status_code=500, detail="Internal Server Error")
+    if new_password != confirm_password:
+        raise HTTPException(status_code=400, detail="Passwords do not match.")
+    # Look up the token
+    reset = db.query(PasswordResetToken).filter(
+        PasswordResetToken.token == token,
+        PasswordResetToken.used == 0,
+        PasswordResetToken.expires_at > datetime.datetime.utcnow()
+    ).first()
+    if not reset:
+        raise HTTPException(status_code=400, detail="Invalid or expired reset token.")
+    # Update the password
+    hashed = sha256_crypt.hash(new_password)
+    db.execute(update(RegisteredUsers).where(
+        cast(RegisteredUsers.email, String) == cast(reset.email, String)
+    ).values(password=hashed))
+    # Mark token as used
+    reset.used = 1
+    db.commit()
+    return JSONResponse(content={"message": "Password reset successfully. You can now log in."})
