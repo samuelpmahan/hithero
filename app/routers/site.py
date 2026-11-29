@@ -1,10 +1,13 @@
-"""Site-level routes: ads.txt, robots.txt, sitemap.xml, the homepage redirect, and the contact form."""
+"""Site-level routes: ads.txt, robots.txt, sitemap.xml, and the contact form. (The pages are in pages.py.)"""
 import bleach
-from fastapi import APIRouter, Form, HTTPException
-from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse
+from fastapi import APIRouter, Depends, Form, HTTPException
+from fastapi.responses import FileResponse, PlainTextResponse, Response
+from sqlalchemy.orm import Session
 
-from app.config import ADS_TXT_PATH, SITEMAP_XML_PATH
+from app.config import ADS_TXT_PATH
+from app.database import get_db
 from app.dependencies import OLD_PATH
+from app.services import sitemap
 from app.schemas import ContactMessage, Message
 from app.services.emailer import send_contact_email
 from app.utils import site_url, verify_recaptcha
@@ -14,16 +17,12 @@ router = APIRouter()
 # Pages search engines should leave out: private, or not useful on their own.
 ROBOTS_DISALLOW = [
     "/internal/",
-    "/pages/admin.html",
-    "/pages/validation.html",
-    "/pages/edit_teacher.html",
-    "/pages/create.html",
-    "/pages/create_post.html",
-    "/pages/update_password.html",
-    "/pages/reset_password.html",
-    "/pages/sgo_admin.html",
-    "/pages/403.html",
-    "/pages/404.html",
+    "/account/",
+    "/admin",
+    "/validation",
+    "/forum/new",
+    "/reset-password",
+    "/pages/",
 ]
 
 # 1. Route for ads.txt (media_type='text/plain')
@@ -35,15 +34,14 @@ def get_ads_txt():
 @router.get("/robots.txt", include_in_schema=False)
 def get_robots_txt():
     """Used to fall into the partner catch-all and 404. /api/ stays crawlable:
-    pages still load their content from it until they are server-rendered."""
+    teacher photos are served from /api/v1/teachers/<url_id>/image."""
     lines = ["User-agent: *", *(f"Disallow: {path}" for path in ROBOTS_DISALLOW), "", f"Sitemap: {site_url('/sitemap.xml')}"]
     return PlainTextResponse("\n".join(lines) + "\n")
 
-# 2. Route for sitemap.xml (media_type='application/xml')
 @router.get("/sitemap.xml", include_in_schema=False)
-def get_sitemap_xml():
-    """Serves sitemap.xml from the static folder at the root URL."""
-    return FileResponse(SITEMAP_XML_PATH, media_type='application/xml')
+def get_sitemap_xml(db: Session = Depends(get_db)):
+    """S-2: built from the database (services/sitemap.py)."""
+    return Response(sitemap.build(db), media_type="application/xml")
 
 
 def _send_contact(name: str, email: str, subject: str, message: str, recaptcha_response: str) -> None:
@@ -63,8 +61,3 @@ def contact_us(name: str = Form(...), email: str = Form(...), subject: str = For
 def contact(body: ContactMessage):
     _send_contact(body.name, body.email, body.subject, body.message, body.recaptcha_response)
     return {"message": "Email sent successfully!"}
-
-#homepage get
-@router.get("/")
-def read_root():
-    return RedirectResponse("/pages/homepage.html")

@@ -9,6 +9,10 @@ def list_posts(db: Session) -> list[ForumPost]:
     return db.query(ForumPost).order_by(ForumPost.created_at.desc()).all()
 
 
+def post_ids(db: Session) -> list[int]:
+    return [post_id for (post_id,) in db.query(ForumPost.id).order_by(ForumPost.id)]
+
+
 def get_post(db: Session, post_id: int) -> ForumPost | None:
     return db.query(ForumPost).filter(ForumPost.id == post_id).first()
 

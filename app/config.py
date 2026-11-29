@@ -53,7 +53,6 @@ ALLOWED_ATTRS = {"a": ["href"]}
 BASE_STATIC_DIR = "static"
 
 ADS_TXT_PATH = f"{BASE_STATIC_DIR}/ads.txt"
-SITEMAP_XML_PATH = f"{BASE_STATIC_DIR}/sitemap.xml"
 
 # --- Configuration for Promotional Images Mapping ---
 PROMO_IMAGE_MAPPING = {

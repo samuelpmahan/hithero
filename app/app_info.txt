@@ -10,8 +10,10 @@ dependencies.py    who is calling (CurrentUser, require_login, require_role,
                    require_admin, require_member), session getters, cron-secret check
 utils.py           site_url/teacher_url links, verify_recaptcha (5s timeout), model_to_dict
 __init__.py        ...it inits...what did you expect (also lets `uvicorn app:app` work)
-templates/
-  emails/base.html the HTML email template (Jinja2)
+templates/         Jinja2, rendered by this same app (no Node, no second server)
+  base.html        the one page layout: head, nav (chosen on the server from the login), footer
+  pages/<name>.html one per page; each extends base.html
+  emails/base.html the HTML email template
 repositories/      every database query, one small function each; never commits
   users.py         new_users, registered_users, password reset tokens
   teachers.py      teacher_list (lookups, search, Teacher of the Day)
@@ -23,16 +25,18 @@ services/          the rules; call repositories, commit when a unit of work is d
   validation.py    who may validate whom
   forum.py         HTML cleaning, vote counting, who may edit what
   reports.py       the admin teacher report PDF
-  teachers.py      random / teacher-of-the-day picking
+  teachers.py      random / teacher-of-the-day picking, region image by state
+  sitemap.py       /sitemap.xml, built from the database
   jobs.py          the 4 scheduled jobs (JOBS) and run_job, which logs each run
   emailer.py       send_email (Azure), send_templated_email, and all 8 email types
   errors.py        Invalid (400), Forbidden (403), NotFound (404), Conflict (409)
 routers/           read the request, call a service, shape the answer
-  site.py          ads.txt, robots.txt, sitemap, "/", contact
+  pages.py         every page (templates/pages), login/role guards, old /pages/*.html redirects
+  site.py          ads.txt, robots.txt, sitemap, contact
   internal.py      POST /api/v1/internal/jobs/{name} for the cron service (old run-*-job paths still work)
   auth.py          register, login, logout, passwords, /api/profile
   validation.py    validate, list, delete, report, emailed
-  teachers.py      profile edits, image, TOD, teacher pages
+  teachers.py      profile edits, image, TOD
   locations.py     state/county/district/school lookups
   forum.py         posts, comments, votes
   admin.py         report PDF, delete user, create admin
@@ -66,3 +70,24 @@ Adding a feature, e.g. "teachers can hide their page":
 Adding a scheduled job:
   write def my_job(db) -> str in services/jobs.py, add it to JOBS, and point the
   cron service at POST /api/v1/internal/jobs/my-job with the x-secret-key header.
+
+The pages (FE3):
+  A page is a route in routers/pages.py + templates/pages/<name>.html + (if it
+  needs one) static/js/pages/<name>.js. The server draws what can be drawn
+  (the nav, the teacher page, Teacher of the Day); the script does the rest
+  through /api/v1.
+  static/js/api.js            api.get/post/put/patch/delete: the only place that calls fetch()
+  static/js/common.js         toggleMenu, logout, modals, setText/escapeHtml
+  static/js/location-picker.js the state > county > district > school dropdowns
+  window.currentUser          {id, role, email} or null, written into every page by base.html
+  Pages that need a login send visitors to /login?next=...; old /pages/x.html
+  addresses answer 301. The SGO pages (pages/sgo_*.html) are not templates yet.
+  Styles: Tailwind classes, built into static/css/site.css by the deploy workflow
+  (tailwind.config.js); without that file, base.html uses the Tailwind CDN script.
+
+Adding a page, e.g. "/thank-you":
+  1. templates/pages/thank_you.html   {% extends "base.html" %} {% block content %}...{% endblock %}
+  2. routers/pages.py                 @router.get("/thank-you") def thank_you(request, user=Depends(current_user)):
+                                          return render(request, "thank_you", user)
+     (or _guarded(request, "thank_you", user, roles=("admin",)) for a logged-in page)
+  3. a golden case in tests/test_responses.py and a line in tests/e2e/test_pages.py
