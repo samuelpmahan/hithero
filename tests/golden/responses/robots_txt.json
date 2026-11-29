@@ -1,0 +1,7 @@
+{
+  "body": "User-agent: *\nDisallow: /internal/\nDisallow: /pages/admin.html\nDisallow: /pages/validation.html\nDisallow: /pages/edit_teacher.html\nDisallow: /pages/create.html\nDisallow: /pages/create_post.html\nDisallow: /pages/update_password.html\nDisallow: /pages/reset_password.html\nDisallow: /pages/sgo_admin.html\nDisallow: /pages/403.html\nDisallow: /pages/404.html\n\nSitemap: https://www.helpteachers.net/sitemap.xml\n",
+  "content_type": "text/plain; charset=utf-8",
+  "location": null,
+  "session": {},
+  "status": 200
+}
