@@ -1,0 +1,6 @@
+/* FE3-7: input for the Tailwind build; the output is static/css/site.css
+   (not committed, built by the deploy workflow). Site-specific styles
+   stay in static/style.css. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
