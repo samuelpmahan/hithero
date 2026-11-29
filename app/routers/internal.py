@@ -1,6 +1,6 @@
 """Internal endpoint that a cron service calls to start a scheduled job.
 
-    POST /internal/jobs/{name}     header  x-secret-key: <INTERNAL_JOB_SECRET>
+    POST /api/v1/internal/jobs/{name}     header  x-secret-key: <INTERNAL_JOB_SECRET>
 
 name is one of the keys of services.jobs.JOBS. The job runs after the
 response is sent, so the cron service gets its answer straight away; how
@@ -18,7 +18,7 @@ from app.services.jobs import JOBS, run_job
 router = APIRouter(dependencies=[Depends(verify_cronjob_request)])
 
 
-@router.post("/internal/jobs/{name}")
+@router.post("/api/v1/internal/jobs/{name}")
 def start_job(name: str, background: BackgroundTasks):
     if name not in JOBS:
         raise HTTPException(status_code=404, detail=f"No job named {name!r}")
@@ -26,11 +26,11 @@ def start_job(name: str, background: BackgroundTasks):
     return {"status": f"{name} job started"}
 
 
-# Old paths, kept until the cron-job.org schedules are moved to /internal/jobs/{name}.
+# Old paths, kept until the cron-job.org schedules are moved to /api/v1/internal/jobs/{name}.
 OLD_PATHS = {
     "daily": "teacher-of-the-day",
     "tuesday": "profile-reminders",
-    "wednesday": "pending-validations",
+    "wednesday": "district-validation-digest",
     "thursday": "validation-reminders",
 }
 

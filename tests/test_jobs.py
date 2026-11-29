@@ -12,19 +12,19 @@ SECRET = {"x-secret-key": "test-job-secret"}
 @pytest.mark.parametrize("headers", [{}, {"x-secret-key": "wrong"}])
 def test_jobs_need_the_secret(headers):
     c = helpers.client()
-    assert c.post("/internal/jobs/profile-reminders", headers=headers).status_code == 403
+    assert c.post("/api/v1/internal/jobs/profile-reminders", headers=headers).status_code == 403
     assert c.post("/internal/run-tuesday-job", headers=headers).status_code == 403
 
 
 def test_unknown_job_is_404():
-    assert helpers.client().post("/internal/jobs/nope", headers=SECRET).status_code == 404
+    assert helpers.client().post("/api/v1/internal/jobs/nope", headers=SECRET).status_code == 404
 
 
 @requires_db
 def test_job_runs_after_the_answer_and_logs_its_outcome(fresh_db, caplog):
     outbox = fresh_db
     caplog.set_level(logging.INFO, logger="app.services.jobs")
-    r = helpers.client().post("/internal/jobs/profile-reminders", headers=SECRET)
+    r = helpers.client().post("/api/v1/internal/jobs/profile-reminders", headers=SECRET)
     assert r.json() == {"status": "profile-reminders job started"}
     assert outbox.sent  # the TestClient runs background tasks before returning
     assert "Job profile-reminders started" in caplog.text

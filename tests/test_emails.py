@@ -82,7 +82,7 @@ def test_pending_validation_email(outbox):
     """Wednesday job: tells teachers in a district who is waiting."""
     from app.services import jobs
 
-    jobs.run_job("pending-validations")
+    jobs.run_job("district-validation-digest")
     outbox.sent.sort(key=lambda m: m["recipients"]["to"][0]["address"])
     check_golden("pending_validation", outbox.sent)
 

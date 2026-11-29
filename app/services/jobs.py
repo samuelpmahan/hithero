@@ -5,7 +5,7 @@ summary. run_job(name) opens the session, logs when the job starts and how
 it ended, and never raises, so a failed job shows up in the log instead of
 vanishing in a background thread.
 
-A cron service starts them through POST /internal/jobs/{name} (see
+A cron service starts them through POST /api/v1/internal/jobs/{name} (see
 routers/internal.py). The job names are the keys of JOBS.
 """
 import datetime
@@ -41,7 +41,7 @@ def teacher_of_the_day(db: Session) -> str:
     return f"picked teacher {chosen.id}; email sent"
 
 
-def pending_validations(db: Session) -> str:
+def district_validation_digest(db: Session) -> str:
     """Wednesday: tell validated teachers in each district who is waiting there."""
     sent = skipped = 0
     for state, county, district in users.pending_districts(db):
@@ -76,7 +76,7 @@ def validation_reminders(db: Session) -> str:
 
 JOBS = {
     "teacher-of-the-day": teacher_of_the_day,
-    "pending-validations": pending_validations,
+    "district-validation-digest": district_validation_digest,
     "profile-reminders": profile_reminders,
     "validation-reminders": validation_reminders,
 }
