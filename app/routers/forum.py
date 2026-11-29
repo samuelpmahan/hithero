@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.config import ALLOWED_ATTRS, ALLOWED_TAGS
 from app.database import get_db
-from app.dependencies import get_current_id, get_current_role
+from app.dependencies import CurrentUser, get_current_id, require_admin, require_login
 from app.limiter import limiter
 from app.models import ForumComment, ForumPost, PostVote
 from app.schemas import PostUpdate, VoteInput
@@ -17,9 +17,8 @@ router = APIRouter()
 
 @router.post("/forum/create_post")
 @limiter.limit("5/minute")
-def create_post(request: Request, title: str = Form(...), content: str = Form(...), user_id: int = Depends(get_current_id), db: Session = Depends(get_db)):
-    if not user_id:
-        raise HTTPException(status_code=401, detail="You must be logged in to post.")
+def create_post(request: Request, title: str = Form(...), content: str = Form(...), user: CurrentUser = Depends(require_login), db: Session = Depends(get_db)):
+    user_id = user.id
     # 1. Create a new ForumPost instance
     new_post = ForumPost(
         title=bleach.clean(title, tags=ALLOWED_TAGS, attributes=ALLOWED_ATTRS, strip=True),
@@ -98,9 +97,8 @@ def get_post(post_id: int, db: Session = Depends(get_db)):
         )
 
 @router.post("/forum/posts/{post_id}/vote")
-def handle_post_vote(post_id: int, vote_data: VoteInput, user_id: int = Depends(get_current_id), db: Session = Depends(get_db)):
-    if not user_id:
-        raise HTTPException(status_code=401, detail="You must be logged in to post.")
+def handle_post_vote(post_id: int, vote_data: VoteInput, user: CurrentUser = Depends(require_login), db: Session = Depends(get_db)):
+    user_id = user.id
 
     vote_type = vote_data.vote_type
 
@@ -166,9 +164,8 @@ def handle_post_vote(post_id: int, vote_data: VoteInput, user_id: int = Depends(
 
 @router.post("/forum/posts/{post_id}/comment", summary="Add a new comment to a specific post")
 @limiter.limit("5/minute")
-def add_comment_to_post(request: Request, post_id: int, content: str = Form(...), parent_comment_id: Optional[int] = Form(None), user_id: int = Depends(get_current_id), db: Session = Depends(get_db)):
-    if not user_id:
-        raise HTTPException(status_code=401, detail="You must be logged in to post.")
+def add_comment_to_post(request: Request, post_id: int, content: str = Form(...), parent_comment_id: Optional[int] = Form(None), user: CurrentUser = Depends(require_login), db: Session = Depends(get_db)):
+    user_id = user.id
 
     # 1. Check if the parent post exists
     post = db.query(ForumPost).filter(ForumPost.id == post_id).first()
@@ -248,18 +245,10 @@ def get_comments_for_post(post_id: int = Path(..., gt=0), db: Session = Depends(
         )
 
 @router.delete("/forum/post/{post_id}/delete")
-def delete_post(post_id: int, role: str = Depends(get_current_role), db: Session = Depends(get_db)):
+def delete_post(post_id: int, user: CurrentUser = Depends(require_admin), db: Session = Depends(get_db)):
     """
     Deletes a post. Only allowed for role = 'admin'.
     """
-    # 1. Authorization Check (Admin Only)
-    if role != 'admin':
-        print(f"User attempted unauthorized post deletion.")
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, 
-            detail="Access denied: Only administrators can delete posts."
-        )
-
     # 2. Find the post
     post = db.query(ForumPost).filter(ForumPost.id == post_id).first()
     if not post:
@@ -273,7 +262,7 @@ def delete_post(post_id: int, role: str = Depends(get_current_role), db: Session
     return
 
 @router.delete("/forum/comment/{comment_id}/delete")
-def delete_comment(comment_id: int, current_user_id: int = Depends(get_current_id),role: str = Depends(get_current_role), db: Session = Depends(get_db)):
+def delete_comment(comment_id: int, user: CurrentUser = Depends(require_admin), db: Session = Depends(get_db)):
     """
     Deletes a comment. Only allowed for admin OR the comment's author (not yet but can be if you uncomment below)
     """
@@ -286,15 +275,8 @@ def delete_comment(comment_id: int, current_user_id: int = Depends(get_current_i
             detail="Comment not found"
         )
     
-    # 2. Authorization Check (Admin OR Author)
-    is_admin = (role == 'admin')
-    #is_author = (comment.user_id == current_user_id)
-    
-    if not (is_admin): # or is_author):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, 
-            detail="Access denied: You can only delete your own comments or be an administrator."
-        )
+    # Admins only. To let authors delete their own comments, switch the
+    # dependency to require_login and check comment.user_id == user.id.
 
     # 3. Denormalization: Decrement the parent post's comment count
     post = db.query(ForumPost).filter(ForumPost.id == comment.post_id).first()
@@ -350,7 +332,9 @@ async def update_post(post_id: int, post_data: PostUpdate, id: int = Depends(get
         # Note: We use response_model=PostUpdate for simplicity, 
         # but in a real app, you might use your full Post schema if it includes more fields.
         return existing_post
-        
+
+    except HTTPException:
+        raise
     except Exception as e:
         db.rollback() # Rollback the transaction on any error
         # In a production environment, log the error 'e' here
@@ -386,7 +370,9 @@ async def update_comment(comment_id: int, content: str = Form(...), user: int = 
         
         # Return the updated object (FastAPI handles JSON conversion)
         return existing_comment
-        
+
+    except HTTPException:
+        raise
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail="Internal server error during comment update.")

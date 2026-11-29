@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.sql import select, cast, delete
 
 from app.database import get_db
-from app.dependencies import get_current_role
+from app.dependencies import CurrentUser, require_admin
 from app.limiter import limiter
 from app.models import NewUsers, RegisteredUsers, TeacherList
 from app.config import settings
@@ -22,9 +22,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 @router.post("/admin/generate_teacher_report/")
-async def generate_teacher_report(state: str = Form(...), county: str = Form(None), district: str = Form(None), school: str = Form(None), role: str = Depends(get_current_role), db: Session = Depends(get_db)):
-    if role != 'admin':
-        raise HTTPException(status_code=403, detail="Access denied: Only administrators can generate reports.")
+async def generate_teacher_report(state: str = Form(...), county: str = Form(None), district: str = Form(None), school: str = Form(None), caller: CurrentUser = Depends(require_admin), db: Session = Depends(get_db)):
     try:
         # Step 1: Dynamically filter TeacherList based on provided fields (excluding regUserID)
         query = select(
@@ -99,17 +97,13 @@ async def generate_teacher_report(state: str = Form(...), county: str = Form(Non
         raise HTTPException(status_code=500, detail="Internal Server Error")
 
 @router.post("/profile/delete/")
-async def admin_delete_user_account(target_email: str = Form(...), admin_secret_input: str = Form(...),current_role: str = Depends(get_current_role), db: Session = Depends(get_db)):
+async def admin_delete_user_account(target_email: str = Form(...), admin_secret_input: str = Form(...), user: CurrentUser = Depends(require_admin), db: Session = Depends(get_db)):
     """
     Allows an authenticated 'admin' user to delete *any* user account 
     by providing the target user's email and a secret key via form submission.
     Deletes the associated teacher entry and the registered user account.
     """
     
-    # 1. ROLE CHECK: Ensure the current user is an admin
-    if not current_role or current_role != 'admin':
-        raise HTTPException(status_code=403, detail="Forbidden. Only administrators can delete user accounts.")
-
     # 2. SECRET CHECK: Ensure the provided secret matches the server configuration
     ADMIN_SECRET = settings.admin_secret
     
@@ -161,16 +155,13 @@ async def create_admin_account(
     password: str = Form(...),
     confirm_password: str = Form(...),
     admin_secret_input: str = Form(...),
-    current_role: str = Depends(get_current_role), db: Session = Depends(get_db)
+    user: CurrentUser = Depends(require_admin), db: Session = Depends(get_db)
 ):
     """
     Allows an authenticated 'admin' user, who also supplies the server's admin
     secret, to create a brand new admin account directly in registered_users.
     Only email, password, and role are stored; id is auto-assigned by the DB.
     """
-    # 1. ROLE CHECK: Only an existing admin may create another admin
-    if not current_role or current_role != 'admin':
-        raise HTTPException(status_code=403, detail="Forbidden. Only administrators can create admin accounts.")
 
     # 2. SECRET CHECK: Same server secret used for other sensitive admin actions
     ADMIN_SECRET = settings.admin_secret

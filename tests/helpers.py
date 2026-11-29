@@ -127,3 +127,15 @@ def fresh_db(outbox):
         yield outbox
     finally:
         limiter.enabled = True
+
+
+@pytest.fixture
+def no_rate_limits(outbox):
+    """Turn off rate limits (and fake email) for a test that doesn't write."""
+    from app.limiter import limiter
+
+    limiter.enabled = False
+    try:
+        yield outbox
+    finally:
+        limiter.enabled = True
