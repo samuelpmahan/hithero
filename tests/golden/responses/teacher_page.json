@@ -1,13 +1,7 @@
 {
-  "body": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "content_type": "",
-  "location": "/pages/teacher.html",
-  "session": {
-    "county": "Sangamon",
-    "district": "Springfield District",
-    "school": "Lincoln Elementary",
-    "state": "Illinois",
-    "teacher": "Alice Adams"
-  },
-  "status": 307
+  "body": "sha256:23f0f5438e542d709f63b564b75326bfe33cf2f9ed75bd7a411b0271f66c0eb1",
+  "content_type": "text/html; charset=utf-8",
+  "location": null,
+  "session": {},
+  "status": 200
 }

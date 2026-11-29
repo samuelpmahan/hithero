@@ -13,6 +13,15 @@ from tests import testenv
 testenv.configure()
 
 
+def pytest_configure(config):
+    """Pages link the built stylesheet when static/css/site.css exists (it is
+    built in CI before the tests run) and the Tailwind CDN script otherwise.
+    Pin it so saved page responses are the same on every machine."""
+    from app.routers import pages
+
+    pages.templates.env.globals["tailwind_built"] = True
+
+
 def update_golden() -> bool:
     """True when the run should rewrite golden files instead of comparing."""
     return testenv.update_golden()

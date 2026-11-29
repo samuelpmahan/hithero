@@ -1,0 +1,11 @@
+{
+  "body": "sha256:602197d2c5847ed6a2d2fdc733d314e0e071d6e30f08b921f4d0d033695b4826",
+  "content_type": "text/html; charset=utf-8",
+  "location": null,
+  "session": {
+    "user_email": "alice@example.com",
+    "user_id": 2,
+    "user_role": "teacher"
+  },
+  "status": 200
+}

@@ -116,13 +116,10 @@ def test_create_profile_and_open_teacher_page(fresh_db):
     db.close()
     assert re.fullmatch(r"erin\d{1,4}", url_id)
 
-    visitor = helpers.client()
-    r = visitor.get(f"/teacher/{url_id}")
-    assert r.status_code == 307
-    assert r.headers["location"] == "/pages/teacher.html"
-    r = visitor.get("/api/get_teacher_info/")
-    assert r.json()["name"] == "Erin Evans"
-    assert r.json()["wishlist_url"] == "https://www.amazon.com/hz/wishlist/ls/ERIN&tag=h0mer00mher0-20"
+    # FE3-2: the page is drawn from the url_id alone; no session, no redirect.
+    r = helpers.client().get(f"/teacher/{url_id}")
+    assert r.status_code == 200 and "Erin Evans" in r.text
+    assert "https://www.amazon.com/hz/wishlist/ls/ERIN&amp;tag=h0mer00mher0-20" in r.text
 
     r = erin.get("/api/check_access_teacher/")
     assert r.json() == {"status": "success", "message": "Access granted"}

@@ -70,3 +70,54 @@ def test_importing_the_models_needs_no_database():
     """BE2-5: tables are created at startup (main.py's lifespan), not when models.py is imported."""
     assert "create_all" not in (APP / "models.py").read_text(encoding="utf-8")
     assert "create_all" in (APP / "main.py").read_text(encoding="utf-8")
+
+
+TEMPLATES = APP / "templates"
+PAGE_JS = ROOT / "static" / "js"
+
+
+def test_one_layout_and_one_stylesheet():
+    """FE3-1 / FE3-7: every page extends base.html, and only base.html loads
+    Tailwind (the built site.css, or the CDN script on an unbuilt laptop)."""
+    pages = sorted((TEMPLATES / "pages").glob("*.html"))
+    assert pages
+    assert [p.name for p in pages if not p.read_text().startswith('{% extends "base.html" %}')] == []
+    with_cdn = [str(p.relative_to(ROOT)) for p in TEMPLATES.rglob("*.html") if "cdn.tailwindcss.com" in p.read_text()]
+    assert with_cdn == ["app/templates/base.html"]
+
+
+def test_page_scripts_use_the_api_wrapper():
+    """FE1-2: page scripts call /api/v1 through api.js, never fetch() or an old path."""
+    scripts = sorted(PAGE_JS.rglob("*.js"))
+    offenders = []
+    for p in scripts:
+        text = p.read_text()
+        if p.name != "api.js" and "fetch(" in text:
+            offenders.append(f"{p.name}: fetch(")
+        for old in ("/profile/", "/api/get_", "/api/index_", "/validation/", "/forum/get_", "/pages/"):
+            if old in text:
+                offenders.append(f"{p.name}: {old}")
+    assert offenders == []
+
+
+def test_inline_handlers_name_functions_that_exist():
+    """FE1-1: onclick="f()" in a template must name a function in common.js or the page's script."""
+    import re
+
+    common = "".join(p.read_text() for p in PAGE_JS.glob("*.js"))
+    missing = []
+    for template in (TEMPLATES / "pages").glob("*.html"):
+        page_js = PAGE_JS / "pages" / f"{template.stem}.js"
+        available = common + (page_js.read_text() if page_js.exists() else "")
+        base = (TEMPLATES / "base.html").read_text()
+        for name in set(re.findall(r'on\w+="(\w+)\(', template.read_text() + base)):
+            if f"function {name}(" not in available:
+                missing.append(f"{template.name}: {name}")
+    assert sorted(missing) == []
+
+
+def test_pages_using_the_location_picker_load_it():
+    """FE1-3: location-picker.js is loaded only by the pages that call it."""
+    calls = {p.stem for p in (PAGE_JS / "pages").glob("*.js") if "initLocationPicker(" in p.read_text()}
+    loads = {p.stem for p in (TEMPLATES / "pages").glob("*.html") if "/static/js/location-picker.js" in p.read_text()}
+    assert calls == loads

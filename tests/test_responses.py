@@ -121,7 +121,47 @@ CASES = [
     ("v1_forum_post", None, ["/api/v1/forum/posts/1"]),
     ("v1_forum_post_missing", None, ["/api/v1/forum/posts/999"]),
     ("v1_forum_comments", None, ["/api/v1/forum/posts/1/comments"]),
+    # Pages (FE3): drawn by the server. A page that needs a login sends
+    # visitors to /login?next=...; one for another role answers 403.
+    ("page_donate", None, ["/donate"]),
+    ("page_about", None, ["/about"]),
+    ("page_contact", None, ["/contact"]),
+    ("page_partners", None, ["/partners"]),
+    ("page_terms", None, ["/terms"]),
+    ("page_wishlist_setup", None, ["/wishlist-setup"]),
+    ("page_login", None, ["/login"]),
+    ("page_register", None, ["/register"]),
+    ("page_forgot_password", None, ["/forgot-password"]),
+    ("page_reset_password", None, ["/reset-password?token=abc"]),
+    ("page_forum", None, ["/forum"]),
+    ("page_forum_post", None, ["/forum/posts/1"]),
+    ("page_forum_post_missing", None, ["/forum/posts/999"]),
+    ("page_root_teacher", ALICE, ["/"]),
+    ("page_root_admin", ADMIN, ["/"]),
+    ("page_root_partner", None, ["/?partner=seattlewolf"]),
+    ("page_teacher_own", ALICE, ["/teacher/alice1234"]),
+    ("page_my_page_logged_out", None, ["/account/my-page"]),
+    ("page_my_page_teacher", ALICE, ["/account/my-page"]),
+    ("page_my_page_admin", ADMIN, ["/account/my-page"]),
+    ("page_password", ALICE, ["/account/password"]),
+    ("page_new_page", ALICE, ["/account/new-page"]),
+    ("page_edit_page", ALICE, ["/account/edit-page"]),
+    ("page_edit_page_logged_out", None, ["/account/edit-page"]),
+    ("page_forum_new", ALICE, ["/forum/new"]),
+    ("page_validation_teacher", ALICE, ["/validation"]),
+    ("page_admin_teacher", ALICE, ["/admin"]),
+    ("page_admin_admin", ADMIN, ["/admin"]),
+    # Old addresses answer 301 and keep the query string.
+    ("old_page", None, ["/pages/reset_password.html?token=abc"]),
+    ("old_post_page", None, ["/pages/post.html?id=1"]),
+    ("old_teacher_page", ALICE_PAGE, ["/pages/teacher.html"]),
+    ("old_teacher_page_no_session", None, ["/pages/teacher.html"]),
 ]
+
+# Every /pages/<name>.html redirect is one loop in pages.py; old_page stands for all.
+OLD_PAGE_NAMES = ["homepage", "index", "about", "contact", "partners", "terms_conditions", "wishlist_setup",
+                  "login", "register", "forgot", "reset_password", "update_password", "create", "edit_teacher",
+                  "validation", "admin", "forum", "create_post", "404", "403"]
 
 
 def _digest(data: bytes) -> str:
@@ -210,6 +250,15 @@ def test_every_get_route_has_a_case():
         "/api/v1/me/teacher-profile": "v1_my_profile_teacher", "/api/v1/pending-teachers": "v1_pending_admin",
         "/api/v1/partners/{slug}": "v1_partner", "/api/v1/forum/posts": "v1_forum_posts",
         "/api/v1/forum/posts/{post_id}": "v1_forum_post", "/api/v1/forum/posts/{post_id}/comments": "v1_forum_comments",
+        "/donate": "page_donate", "/about": "page_about", "/contact": "page_contact", "/partners": "page_partners",
+        "/terms": "page_terms", "/wishlist-setup": "page_wishlist_setup", "/login": "page_login",
+        "/register": "page_register", "/forgot-password": "page_forgot_password",
+        "/reset-password": "page_reset_password", "/forum": "page_forum", "/forum/posts/{post_id}": "page_forum_post",
+        "/account/my-page": "page_my_page_teacher", "/account/password": "page_password",
+        "/account/new-page": "page_new_page", "/account/edit-page": "page_edit_page", "/forum/new": "page_forum_new",
+        "/validation": "page_validation_teacher", "/admin": "page_admin_admin",
+        "/pages/post.html": "old_post_page", "/pages/teacher.html": "old_teacher_page",
+        **{f"/pages/{name}.html": "old_page" for name in OLD_PAGE_NAMES},
     }
     case_names = {c[0] for c in CASES}
     assert get_routes == set(covered), sorted(get_routes ^ set(covered))
