@@ -109,9 +109,10 @@ def test_validation_reminder_email(outbox):
 def test_password_reset_email(outbox, monkeypatch):
     from app import database
     from app import models
-    from app.routers import auth
+    from app.passwords import hash_reset_token
+    from app.services import accounts
 
-    monkeypatch.setattr(auth.secrets, "token_urlsafe", lambda n: FIXED_TOKEN)
+    monkeypatch.setattr(accounts.secrets, "token_urlsafe", lambda n: FIXED_TOKEN)
     c = helpers.client()
     response = c.post("/profile/forgot_password/", data={"email": "bob@example.com"})
     assert response.status_code == 200
@@ -120,7 +121,8 @@ def test_password_reset_email(outbox, monkeypatch):
     finally:
         # Leave the seeded database as it was for other tests.
         db = database.SessionLocal()
-        db.query(models.PasswordResetToken).filter(models.PasswordResetToken.token == FIXED_TOKEN).delete()
+        db.query(models.PasswordResetToken).filter(
+            models.PasswordResetToken.token == hash_reset_token(FIXED_TOKEN)).delete()
         db.commit()
         db.close()
 

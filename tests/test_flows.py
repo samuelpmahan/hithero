@@ -137,6 +137,13 @@ def test_forgot_and_reset_password(fresh_db, monkeypatch):
     assert r.json() == {"message": "If an account exists, a reset link will be sent to your email."}
     token = re.search(r"token=([\w-]+)", outbox.sent[-1]["content"]["plainText"]).group(1)
 
+    # BE2-11: the table holds only the token's hash, never the mailed token.
+    from app import database, models
+    from app.passwords import hash_reset_token
+    with database.SessionLocal() as db:
+        stored = [t.token for t in db.query(models.PasswordResetToken).all()]
+    assert token not in stored and hash_reset_token(token) in stored
+
     # Unknown address: same answer, no email.
     monkeypatch.setattr(auth.time, "sleep", lambda s: None)
     sent_before = len(outbox.sent)

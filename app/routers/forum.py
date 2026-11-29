@@ -1,16 +1,19 @@
-"""Forum routes: posts, comments, voting, editing, and moderation."""
+"""Forum routes: posts, comments, voting, editing, and moderation.
+
+The rules (HTML cleaning, vote counting, who may edit what) live in
+services/forum.py; the queries in repositories/forum.py.
+"""
 from typing import List, Optional
-import bleach
-from fastapi import APIRouter, Depends, Form, HTTPException, Path, Request, status
-from sqlalchemy import desc
+
+from fastapi import APIRouter, Depends, Form, Path, Request
 from sqlalchemy.orm import Session
 
-from app.config import ALLOWED_ATTRS, ALLOWED_TAGS
 from app.database import get_db
 from app.dependencies import CurrentUser, get_current_id, require_admin, require_login
 from app.limiter import limiter
-from app.models import ForumComment, ForumPost, PostVote
+from app.repositories import forum as forum_repo
 from app.schemas import PostUpdate, VoteInput
+from app.services import forum
 from app.utils import model_to_dict
 
 router = APIRouter()
@@ -18,293 +21,56 @@ router = APIRouter()
 @router.post("/forum/create_post")
 @limiter.limit("5/minute")
 def create_post(request: Request, title: str = Form(...), content: str = Form(...), user: CurrentUser = Depends(require_login), db: Session = Depends(get_db)):
-    user_id = user.id
-    # 1. Create a new ForumPost instance
-    new_post = ForumPost(
-        title=bleach.clean(title, tags=ALLOWED_TAGS, attributes=ALLOWED_ATTRS, strip=True),
-        content=bleach.clean(content, tags=ALLOWED_TAGS, attributes=ALLOWED_ATTRS, strip=True),
-        user_id=user_id
-    )
-    # 2. Add to session and commit
-    db.add(new_post)
-    db.commit()
-    # 3. Refresh to get the auto-generated ID and created_at timestamp
-    db.refresh(new_post)
-    # 4. Return the new post data
-    return new_post
+    return forum.create_post(db, user.id, title, content)
 
 @router.get("/forum/get_posts")
 def get_posts(db: Session = Depends(get_db)):
-    """
-    Retrieves a list of all forum posts.
-
-    The resulting list is ordered by creation date (newest first).
-    If you implement an upvote mechanism, you can modify the order_by clause
-    to use upvotes first:
-    .order_by(ForumPost.upvotes.desc(), ForumPost.created_at.desc())
-    """
-   
-    # Query all posts and order them by the 'created_at' column descending.
-    # This returns the newest posts first, which is a good default for a feed.
-    posts = db.query(ForumPost).order_by(ForumPost.created_at.desc()).all()
-    return posts
+    """All forum posts, newest first."""
+    return forum_repo.list_posts(db)
 
 @router.get("/forum/get_post")
 def get_post(post_id: int, db: Session = Depends(get_db)):
-    """
-    Retrieves a single forum post using its unique ID.
-    
-    Raises HTTPException 404 if the post is not found.
-    """
-    
-    # Query the database for a single post matching the provided ID
-    post = db.query(ForumPost).filter(ForumPost.id == post_id).first()
-    
-    # Check if the post was found
-    if post is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Post with ID {post_id} not found."
-        )
-        
-    return post
+    """One post by its ID; 404 if there is none."""
+    return forum.get_post(db, post_id)
 
 @router.post("/forum/posts/{post_id}/vote")
 def handle_post_vote(post_id: int, vote_data: VoteInput, user: CurrentUser = Depends(require_login), db: Session = Depends(get_db)):
-    user_id = user.id
-
-    vote_type = vote_data.vote_type
-
-    # 1. Input validation
-    if vote_type not in (1, -1):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid vote type. Must be 1 (upvote) or -1 (downvote)."
-        )
-
-    # 2. Check if the post exists
-    post = db.query(ForumPost).filter(ForumPost.id == post_id).first()
-    if not post:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Post with ID {post_id} not found.")
-
-    # 3. Check for an existing vote by this user
-    existing_vote = db.query(PostVote).filter(
-        PostVote.post_id == post_id,
-        PostVote.user_id == user_id
-    ).first()
-
-    if existing_vote:
-        if existing_vote.vote_type == vote_type:
-            # Case 1: Retract vote (User clicks the same button again)
-            db.delete(existing_vote)
-            # Subtract the existing vote type from the post's count
-            post.upvote_count -= vote_type
-            
-        else:
-            # Case 2: Change vote (e.g., upvote to downvote or vice versa)
-            old_vote_value = existing_vote.vote_type
-            
-            # Update the vote record with the new type
-            existing_vote.vote_type = vote_type
-            
-            # Calculate net change and update the post's cached count
-            # Net Change = (New Value) - (Old Value). This handles +/-2 changes.
-            net_change = vote_type - old_vote_value
-            post.upvote_count += net_change
-
-    else:
-        # Case 3: New vote
-        new_vote = PostVote(post_id=post_id, user_id=user_id, vote_type=vote_type)
-        db.add(new_vote)
-        # Add the new vote type to the post's cached count
-        post.upvote_count += vote_type
-
-    # 4. Commit all changes to PostVote and ForumPost
-    db.commit()
-    db.refresh(post)
-
-    # 5. Return the updated post data
-    return post
+    forum.check_vote_type(vote_data.vote_type)
+    post = forum.get_post(db, post_id)
+    return forum.vote(db, post, user.id, vote_data.vote_type)
 
 @router.post("/forum/posts/{post_id}/comment", summary="Add a new comment to a specific post")
 @limiter.limit("5/minute")
 def add_comment_to_post(request: Request, post_id: int, content: str = Form(...), parent_comment_id: Optional[int] = Form(None), user: CurrentUser = Depends(require_login), db: Session = Depends(get_db)):
-    user_id = user.id
-
-    # 1. Check if the parent post exists
-    post = db.query(ForumPost).filter(ForumPost.id == post_id).first()
-    if not post:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, 
-            detail=f"Post with ID {post_id} not found."
-        )
-
-    # 2. Check if a parent comment exists (if parent_comment_id is provided, for nesting)
-    if parent_comment_id:
-        parent_comment = db.query(ForumComment).filter(ForumComment.id == parent_comment_id).first()
-        if not parent_comment:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, 
-                detail=f"Parent comment with ID {parent_comment_id} not found."
-            )
-
-    # 3. Create a new ForumComment instance
-    new_comment = ForumComment(
-        post_id=post_id,
-        user_id=user_id,
-        content=bleach.clean(content, tags=ALLOWED_TAGS, attributes=ALLOWED_ATTRS, strip=True),
-        parent_comment_id=parent_comment_id
-    )
-    # 4. Add to session
-    db.add(new_comment)
-    
-    # 5. Update the comment_count on the parent post (Denormalization)
-    post.comment_count += 1 
-    
-    db.commit()
-    db.refresh(new_comment)
-
-    # 6. Return the new comment data
-    # Assuming the API returns the comment object, which includes 'user_id' and 'created_at'
-    return new_comment
+    post = forum.get_post(db, post_id)
+    forum.check_parent_comment(db, parent_comment_id)
+    return forum.add_comment(db, post, user.id, content, parent_comment_id)
 
 @router.get("/forum/comments/{post_id}/")
 def get_comments_for_post(post_id: int = Path(..., gt=0), db: Session = Depends(get_db)) -> List[dict]:
-    """
-    Fetches all comments associated with a specific post, ordered by creation date (newest first).
-    """
-    
-    # 1. Check if the parent post exists (Optional, but good practice)
-    post = db.query(ForumPost).filter(ForumPost.id == post_id).first()
-    if not post:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, 
-            detail=f"Post with ID {post_id} not found."
-        )
-
-    # 2. Query all comments for that post ID
-    comments = db.query(ForumComment)\
-                 .filter(ForumComment.post_id == post_id)\
-                 .order_by(desc(ForumComment.created_at))\
-                 .all()
-
-    # 3. FIX APPLIED HERE: Convert list of SQLAlchemy model objects to list of dictionaries
-    return [model_to_dict(comment) for comment in comments] 
+    """A post's comments, newest first."""
+    forum.get_post(db, post_id)
+    return [model_to_dict(comment) for comment in forum_repo.list_comments(db, post_id)]
 
 @router.delete("/forum/post/{post_id}/delete")
 def delete_post(post_id: int, user: CurrentUser = Depends(require_admin), db: Session = Depends(get_db)):
-    """
-    Deletes a post. Only allowed for role = 'admin'.
-    """
-    # 2. Find the post
-    post = db.query(ForumPost).filter(ForumPost.id == post_id).first()
-    if not post:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
-
-    # 3. Delete the post
-    db.delete(post)
-    db.commit()
-    
-    # Due to CASCADE ON DELETE in the schema, votes and comments are automatically deleted.
+    """Admins only."""
+    forum.delete_post(db, post_id)
     return
 
 @router.delete("/forum/comment/{comment_id}/delete")
 def delete_comment(comment_id: int, user: CurrentUser = Depends(require_admin), db: Session = Depends(get_db)):
-    """
-    Deletes a comment. Only allowed for admin OR the comment's author (not yet but can be if you uncomment below)
-    """
-    # 1. Find the comment
-    comment = db.query(ForumComment).filter(ForumComment.id == comment_id).first()
-    
-    if not comment:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, 
-            detail="Comment not found"
-        )
-    
-    # Admins only. To let authors delete their own comments, switch the
-    # dependency to require_login and check comment.user_id == user.id.
-
-    # 3. Denormalization: Decrement the parent post's comment count
-    post = db.query(ForumPost).filter(ForumPost.id == comment.post_id).first()
-    
-    if post and post.comment_count > 0:
-        post.comment_count -= 1
-        # No need for db.add(post) if using SQLAlchemy and it's tracked by the session, 
-        # but calling db.commit() below will save the change.
-    
-    # 4. Delete the comment
-    db.delete(comment)
-    db.commit()
-    
-    # Note on nested comments: If you need to handle deletion of child comments 
-    # (i.e., comments that had replies) this would be handled automatically if 
-    # you set up CASCADE DELETE on the parent_comment_id foreign key in your DDL.
-    
+    """Admins only. To let authors delete their own comments, switch the
+    dependency to require_login and check comment.user_id == user.id in the service."""
+    forum.delete_comment(db, comment_id)
     return {"detail": f"Comment ID {comment_id} successfully deleted."}
 
 @router.patch("/forum/post/{post_id}/update")
 def update_post(post_id: int, post_data: PostUpdate, id: int = Depends(get_current_id), db: Session = Depends(get_db)):
-    """
-    Allows the author of a post to update its title and content.
-    """
-    
-    
-    # 1. Fetch the existing post
-    existing_post = db.query(ForumPost).filter(ForumPost.id == post_id).first()
-    
-    if existing_post is None:
-        raise HTTPException(status_code=404, detail=f"Post with ID {post_id} not found.")
-        
-    # 2. Authorization Check: Must be the original author
-    # 'user' is the dictionary returned by get_current_active_user, containing the authenticated user's details
-    if existing_post.user_id != id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, 
-            detail="Not authorized to edit this post. You must be the author."
-        )
-        
-    # 3. Update the post data in the SQLAlchemy model
-    existing_post.title = bleach.clean(post_data.title, tags=ALLOWED_TAGS, attributes=ALLOWED_ATTRS, strip=True)
-    existing_post.content = bleach.clean(post_data.content, tags=ALLOWED_TAGS, attributes=ALLOWED_ATTRS, strip=True)
-    
-    # 4. Commit the changes to the database
-    db.commit()
-    
-    # 5. Refresh the object to get any auto-updated fields (like a 'last_edited' timestamp if applicable)
-    db.refresh(existing_post)
-    
-    # 6. Return the updated post
-    # Note: We use response_model=PostUpdate for simplicity, 
-    # but in a real app, you might use your full Post schema if it includes more fields.
-    return existing_post
+    """Only the post's author may edit it."""
+    return forum.edit_post(db, post_id, id, post_data.title, post_data.content)
 
 @router.patch("/forum/comment/{comment_id}/update")
 def update_comment(comment_id: int, content: str = Form(...), user: int = Depends(get_current_id), db: Session = Depends(get_db)):
-    """
-    Allows the author of a comment to update its content.
-    """
-    
-    # 1. Fetch the existing comment
-    existing_comment = db.query(ForumComment).filter(ForumComment.id == comment_id).first()
-    
-    if existing_comment is None:
-        raise HTTPException(status_code=404, detail=f"Comment with ID {comment_id} not found.")
-        
-    # 2. Authorization Check: Must be the original author
-    if existing_comment.user_id != user:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, 
-            detail="Not authorized to edit this comment. You must be the author."
-        )
-        
-    # 3. Update the content
-    existing_comment.content = bleach.clean(content, tags=ALLOWED_TAGS, attributes=ALLOWED_ATTRS, strip=True)
-    
-    
-    # 4. Commit and Refresh
-    db.commit()
-    db.refresh(existing_comment)
-    
-    # Return the updated object (FastAPI handles JSON conversion)
-    return existing_comment
+    """Only the comment's author may edit it."""
+    return forum.edit_comment(db, comment_id, user, content)
