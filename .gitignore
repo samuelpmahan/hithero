@@ -9,3 +9,6 @@ __pycache__/
 sql_query/
 .vscode/
 venv/
+
+# Built by the deploy workflow from static/css/tailwind.input.css (FE3-7)
+static/css/site.css

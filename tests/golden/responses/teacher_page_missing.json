@@ -1,7 +1,7 @@
 {
-  "body": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "content_type": "",
-  "location": "/pages/404.html",
+  "body": "sha256:1d038b45f131bd5cfc10ebe9a66ec467e87909129eceb6f6af82676df47c760a",
+  "content_type": "text/html; charset=utf-8",
+  "location": null,
   "session": {},
-  "status": 307
+  "status": 404
 }

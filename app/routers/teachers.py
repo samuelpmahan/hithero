@@ -6,7 +6,7 @@ services/profiles.py and the queries in repositories/teachers.py.
 import base64
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile, status
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -181,15 +181,6 @@ def get_teacher_url(request: Request, db: Session = Depends(get_db)):
     if not teacher:
         raise HTTPException(status_code=404, detail="No matching teacher found")
     return {"url": teacher_url(teacher.url_id)}
-
-##this api gets the token, gets the data, sets the data, then redirects
-@router.get("/teacher/{url_id}")
-def open_teacher_page(url_id: str, request: Request, db: Session = Depends(get_db)):
-    teacher = teachers.get_by_url_id(db, url_id)
-    if not teacher:
-        return RedirectResponse(url="/pages/404.html")
-    _remember_page(request, teacher)
-    return RedirectResponse(url="/pages/teacher.html")
 
 
 # --- /api/v1 (S-1, BE4-2, S-4) -------------------------------------------------

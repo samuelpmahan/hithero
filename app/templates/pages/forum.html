@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Homeroom Heroes - Forum Discussions{% endblock %}
+{% block content %}
+<main class="container mx-auto px-4 py-8">
+        <section class="max-w-4xl mx-auto">
+            <h2 class="text-4xl font-extrabold text-white mb-8 border-b border-green-700 pb-4">The Teachers' Lounge</h2>
+            
+            <div class="mb-6 flex items-center space-x-4">
+                <input type="text" id="post-search-input" 
+                    placeholder="Search posts by keyword..."
+                    class="flex-grow p-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-green-500 focus:border-green-500"
+                    onkeyup="handleSearchFilter(event)">
+                
+                <button onclick="clearSearchFilter()" 
+                        class="p-3 bg-gray-600 text-white rounded-lg hover:bg-gray-500 transition duration-200">
+                    Clear
+                </button>
+            </div>
+            
+            <div class="flex items-center justify-between mb-6 p-4 bg-gray-700 rounded-lg shadow-inner">
+                <p class="text-lg font-semibold text-green-300 mr-4 md:mr-0">Sort By:</p>
+                
+                <div class="flex flex-wrap sm:space-x-3 gap-2"> 
+                    
+                    <button id="sort-date-newest" class="sort-btn bg-green-600 active-sort hover:bg-green-500 text-sm py-2 px-3 md:text-base md:py-2 md:px-4" data-sort="date-newest">
+                        Date (Newest)
+                    </button>
+                    
+                    <button id="sort-date-oldest" class="sort-btn bg-gray-600 hover:bg-gray-500 text-sm py-2 px-3 md:text-base md:py-2 md:px-4" data-sort="date-oldest">
+                        Date (Oldest)
+                    </button>
+                    
+                    <button id="sort-upvotes" class="sort-btn bg-gray-600 hover:bg-gray-500 text-sm py-2 px-3 md:text-base md:py-2 md:px-4" data-sort="upvotes">
+                        Upvotes
+                    </button>
+                    
+                    <button id="create-post-btn" class="sort-btn bg-indigo-600 hover:bg-indigo-700 text-sm py-2 px-3 md:text-base md:py-2 md:px-4" onclick="redirectTo('/forum/new')">
+                        + New Post
+                    </button>
+                </div>
+            </div>
+
+            <div id="status-box" class="p-4 mb-6 rounded-lg text-center bg-blue-900 text-blue-100 hidden">
+                Loading posts...
+            </div>
+
+            <div id="posts-container" class="space-y-6">
+            </div>
+            
+            <div id="no-search-results" class="hidden p-10 mt-6 bg-gray-700 rounded-lg text-center text-xl text-red-300">
+                😔 No discussions found matching your search. Try a different keyword!
+            </div>
+
+            <div id="load-more-container" class="mt-8 text-center">
+                <button id="load-more-btn" onclick="loadMorePosts()" 
+                        class="hidden px-8 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition duration-300">
+                    Load 10 More Discussions
+                </button>
+            </div>
+        </section>
+    </main>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/pages/forum.js"></script>
+{% endblock %}

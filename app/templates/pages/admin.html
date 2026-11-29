@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Homeroom Heroes - Admin Panel{% endblock %}
+{% block content %}
+<main class="container mx-auto px-4 py-8">
+        
+        <section class="bg-white p-8 rounded-lg shadow-md text-gray-800">
+            <h2 class="text-3xl font-bold text-green-800 mb-6 text-center">Get Teacher Contact Info</h2>
+            <form id="teacher-contact-form" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="state" class="block text-lg font-medium text-gray-700 mb-2">State:</label>
+                        <select id="state" name="state" required
+                                class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
+                            <option value="" disabled selected>Choose state</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="county" class="block text-lg font-medium text-gray-700 mb-2">County:</label>
+                        <select id="county" name="county"
+                                class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
+                            <option value="" disabled selected>Choose county</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="district" class="block text-lg font-medium text-gray-700 mb-2">School District:</label>
+                        <select id="district" name="district"
+                                class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
+                            <option value="" disabled selected>Choose district</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="school" class="block text-lg font-medium text-gray-700 mb-2">School:</label>
+                        <select id="school" name="school"
+                                class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
+                            <option value="" disabled selected>Choose school</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button id="submitButton" type="submit"
+                        class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md mt-6">
+                    Get Info
+                </button>
+            </form>
+        </section>
+
+        <section class="bg-white p-8 rounded-lg shadow-xl text-gray-800 mt-8">
+            <h2 class="text-3xl font-bold text-red-700 mb-6 text-center">Delete User Account (Admin)</h2>
+            <form id="delete-user-form" class="space-y-6">
+                <div>
+                    <label for="delete-email" class="block text-lg font-medium text-gray-700 mb-2">Target User Email:</label>
+                    <input type="email" id="delete-email" name="target_email" required
+                           class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-base bg-gray-50 text-gray-900"
+                           placeholder="user.to.delete@example.com">
+                </div>
+                <div>
+                    <label for="admin-secret" class="block text-lg font-medium text-gray-700 mb-2">Admin Secret Key:</label>
+                    <input type="password" id="admin-secret" name="admin_secret_input" required
+                           class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-base bg-gray-50 text-gray-900"
+                           placeholder="Enter DATABASE_SERVER secret">
+                </div>
+
+                <button type="submit"
+                        class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md mt-6">
+                    Permanently Delete Account
+                </button>
+            </form>
+        </section>
+
+        <section class="bg-white p-8 rounded-lg shadow-xl text-gray-800 mt-8">
+            <h2 class="text-3xl font-bold text-green-800 mb-6 text-center">Create Admin Account</h2>
+            <form id="create-admin-form" class="space-y-6">
+                <div>
+                    <label for="new-admin-email" class="block text-lg font-medium text-gray-700 mb-2">Email:</label>
+                    <input type="email" id="new-admin-email" name="email" required
+                           class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900"
+                           placeholder="new.admin@example.com">
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="new-admin-password" class="block text-lg font-medium text-gray-700 mb-2">Password:</label>
+                        <input type="password" id="new-admin-password" name="password" required minlength="8"
+                               class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
+                    </div>
+                    <div>
+                        <label for="new-admin-confirm-password" class="block text-lg font-medium text-gray-700 mb-2">Confirm Password:</label>
+                        <input type="password" id="new-admin-confirm-password" name="confirm_password" required minlength="8"
+                               class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
+                    </div>
+                </div>
+                <div>
+                    <label for="new-admin-secret" class="block text-lg font-medium text-gray-700 mb-2">Admin Secret Key:</label>
+                    <input type="password" id="new-admin-secret" name="admin_secret_input" required
+                           class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900"
+                           placeholder="Enter admin secret">
+                </div>
+
+                <button type="submit"
+                        class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md mt-6">
+                    Create Admin Account
+                </button>
+            </form>
+        </section>
+
+    </main>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/location-picker.js"></script>
+<script src="/static/js/pages/admin.js"></script>
+{% endblock %}

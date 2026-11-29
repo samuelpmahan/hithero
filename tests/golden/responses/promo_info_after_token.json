@@ -1,7 +1,7 @@
 {
   "body": {
-    "promo_image_url": "/static/images/partners/1007TheWolf.png",
-    "promo_title": "Working together to serve our communities!"
+    "promo_image_url": null,
+    "promo_title": null
   },
   "content_type": "application/json",
   "location": null,

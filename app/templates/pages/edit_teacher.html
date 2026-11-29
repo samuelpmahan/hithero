@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Edit Teacher Profile - Homeroom Heroes{% endblock %}
+{% block content %}
+<main class="container mx-auto px-4 py-8">
+        <section class="bg-white p-8 rounded-lg shadow-md text-gray-800 max-w-2xl mx-auto">
+            <h2 class="text-3xl font-bold text-green-800 mb-6 text-center">Edit Teacher Profile</h2>
+            
+            <form id="update-name-form" method="post" class="mb-8 space-y-4">
+                <h3 class="text-2xl font-semibold text-green-700">Update Name</h3>
+                <div>
+                    <label for="teacherName" class="block text-lg font-medium text-gray-700 mb-2">Name:</label>
+                    <input type="text" id="teacherName" name="teacher" required
+                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
+                </div>
+                <button type="button" id="submitNameButton"
+                        class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
+                    Update Name
+                </button>
+            </form>
+            <hr class="my-8 border-gray-300">
+
+            <form id="update-school-form" method="post" class="mb-8 space-y-4">
+                <h3 class="text-2xl font-semibold text-green-700">Update School</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="state" class="block text-lg font-medium text-gray-700 mb-2">State:</label>
+                        <select id="state" name="state" required
+                                class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
+                            <option value="" disabled selected>Choose state</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="county" class="block text-lg font-medium text-gray-700 mb-2">County:</label>
+                        <select id="county" name="county" required
+                                class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
+                            <option value="" disabled selected>Choose county</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="district" class="block text-lg font-medium text-gray-700 mb-2">School District:</label>
+                        <select id="district" name="district" required
+                                class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
+                            <option value="" disabled selected>Choose district</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="school" class="block text-lg font-medium text-gray-700 mb-2">School:</label>
+                        <select id="school" name="school" required
+                                class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
+                            <option value="" disabled selected>Choose school</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="button" id="submitSchoolButton"
+                        class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
+                    Update School
+                </button>
+            </form>
+            
+            <hr class="my-8 border-gray-300">
+
+            <form id="update-info-form" method="post" class="mb-8 space-y-4">
+                <h3 class="text-2xl font-semibold text-green-700">Update About Me</h3>
+                <div>
+                    <label for="aboutMe" class="block text-lg font-medium text-gray-700 mb-2">About Me:</label>
+                    <textarea id="aboutMe" name="aboutMe" maxlength="500" rows="4" oninput="updateCharacterCount()" required
+                                class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900 resize-y"></textarea>
+                    <div id="charCount" class="text-sm text-gray-500 mt-1">500 characters remaining</div>
+                </div>
+                <button type="button" id="submitInfoButton"
+                        class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
+                    Update About Me
+                </button>
+            </form>
+
+            <hr class="my-8 border-gray-300">
+
+            <form id="update-wishlist-form" method="post" class="mb-8 space-y-4">
+                <h3 class="2xl font-semibold text-green-700">Update Wishlist</h3>
+                <div>
+                    <label for="wishlist" class="block text-lg font-medium text-gray-700 mb-2">Amazon Wishlist URL:</label>
+                    <p class="text-sm text-gray-600 mb-2">If you need help, please follow our directions below to ensure that your link works. Registry links do not work.</p>
+                    <button id="wishlistButton" type="button" onclick="openWishlistSetup()"
+                                class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md mb-4">
+                        How to Get Link
+                    </button>
+                    <input type="text" id="wishlist" name="wishlist" required
+                                class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
+                </div>
+                <button type="submit" id="submitWishlistButton"
+                        class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
+                    Update Wishlist
+                </button>
+            </form>
+
+            <hr class="my-8 border-gray-300">
+
+            <form id="update-urlid-form" method="post" class="space-y-4">
+                <h3 class="text-2xl font-semibold text-green-700">Update URL ID</h3>
+                <p class="text-sm text-gray-600">The URL ID is your unique marker for your page when using the <button id="shareButton" type="button" class="inline-flex items-center px-2.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-blue-500 hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">Share</button> button.</p>
+                <p class="text-sm text-gray-600">The format is: <span class="font-mono text-gray-800">www.HelpTeachers.net/teacher/{url id}</span></p>
+                <div>
+                    <label for="url_id" class="block text-lg font-medium text-gray-700 mb-2">URL ID:</label>
+                    <input type="text" id="url_id" name="url_id" required
+                                class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-base bg-gray-50 text-gray-900">
+                </div>
+                <button type="button" id="submitUrlIdButton"
+                        class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
+                    Update URL ID
+                </button>
+            </form>
+        </section>
+    </main>
+
+    <div id="wishlistModal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close" onclick="closeWishlistSetup()">&times;</span>
+            <iframe src="/wishlist-setup" width="100%" height="500px" class="border-none"></iframe>
+        </div>
+    </div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/location-picker.js"></script>
+<script src="/static/js/pages/edit_teacher.js"></script>
+{% endblock %}

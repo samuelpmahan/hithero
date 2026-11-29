@@ -1,11 +1,10 @@
 """Application entry point: creates the app, adds middleware, mounts static files,
 registers the error pages, and plugs in every router."""
 import logging
-import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
@@ -15,9 +14,10 @@ from slowapi.errors import RateLimitExceeded
 # config must be imported first: it reads every setting and fails fast if one is missing
 from app.config import settings
 from app.database import engine
+from app.dependencies import current_user
 from app.limiter import limiter
 from app import models
-from app.routers import site, internal, auth, validation, teachers, locations, forum, admin, promo
+from app.routers import site, internal, auth, validation, teachers, locations, forum, admin, promo, pages
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +38,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["*"],
 )
 
@@ -49,7 +49,9 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.openapi_url = None
 app.redoc_url = None
 
-# Determine the path to the directory
+# Pages come first: their old /pages/*.html redirects must win over the /pages
+# mount, which now only serves the SGO pages that aren't templates yet.
+app.include_router(pages.router)
 app.mount("/pages", StaticFiles(directory="pages"), name="pages")
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
@@ -58,9 +60,8 @@ def _api_v1(request: Request) -> bool:
     return request.url.path.startswith("/api/v1/")
 
 
-def _error_page(name: str, status_code: int) -> HTMLResponse:
-    with open(os.path.join("pages/", name), "r", encoding="utf-8") as file:
-        return HTMLResponse(content=file.read(), status_code=status_code)
+def _error_page(request: Request, page: str, status_code: int):
+    return pages.render(request, page, current_user(request), status_code=status_code)
 
 
 # Custom 404 error handler
@@ -68,14 +69,14 @@ def _error_page(name: str, status_code: int) -> HTMLResponse:
 async def not_found(request: Request, exc: HTTPException):
     if _api_v1(request):
         return JSONResponse(status_code=404, content={"detail": getattr(exc, "detail", "Not Found")})
-    return _error_page("404.html", 404)
+    return _error_page(request, "404", 404)
 
 # Custom 403 error handler
 @app.exception_handler(403)
 async def forbidden(request: Request, exc: HTTPException):
     if _api_v1(request):
         return JSONResponse(status_code=403, content={"detail": getattr(exc, "detail", "Forbidden")})
-    return _error_page("403.html", 403)
+    return _error_page(request, "403", 403)
 
 # The one catch-all. Routes don't wrap their bodies in try/except Exception any
 # more: anything unexpected lands here, is logged with the request path and the

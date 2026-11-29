@@ -17,6 +17,12 @@ def get_by_url_id(db: Session, url_id: str) -> TeacherList | None:
     ).scalars().first()
 
 
+def all_url_ids(db: Session) -> list[str]:
+    """Every teacher page's url_id, for the sitemap."""
+    rows = db.execute(select(TeacherList.url_id).where(TeacherList.url_id.is_not(None)).order_by(TeacherList.id))
+    return [str(url_id) for (url_id,) in rows]
+
+
 def url_id_taken(db: Session, url_id: str) -> bool:
     query = select(TeacherList.id).where(cast(TeacherList.url_id, String) == cast(url_id, String))
     return db.execute(query).first() is not None

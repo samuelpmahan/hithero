@@ -27,14 +27,9 @@ def _promo(slug: str) -> dict:
 
 
 @router.get("/partners/{slug}")
-def partner_link(slug: str, request: Request):
-    """Open the homepage with this partner's banner."""
-    promo = _promo(slug)
-    # The homepage still reads the banner from the session (get_promo_info);
-    # with the homepage template it will come from the URL instead.
-    request.session["promo_image_url"] = promo["image_url"]
-    request.session["promo_title"] = promo["title"]
-    return RedirectResponse(url="/pages/homepage.html")
+def partner_link(slug: str):
+    """Open the homepage with this partner's banner (chosen from the URL, not the session)."""
+    return RedirectResponse(url=f"/?partner={_promo(slug)['slug']}")
 
 
 @router.get("/api/v1/partners/{slug}", response_model=PartnerPromo)

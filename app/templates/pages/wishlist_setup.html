@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Steps to Setup Wishlist - Homeroom Heroes{% endblock %}
+{% block head %}
+    <style>
+/* Custom list numbering for readability on darker background */
+        ol {
+            list-style-type: decimal;
+            padding-left: 1.5rem; /* Equivalent to pl-6 */
+        }
+        li {
+            margin-bottom: 1rem; /* Equivalent to mb-4 */
+        }
+        li::marker {
+            font-weight: bold;
+            color: #15803d; /* Tailwind's green-700 */
+        }
+    </style>
+{% endblock %}
+{% block body_class %}bg-gray-800 text-gray-50 flex flex-col min-h-screen{% endblock %}
+{% block footer_margin %}mt-auto{% endblock %}
+{% block content %}
+<main class="flex-grow container mx-auto px-4 py-8">
+        <section class="bg-white p-8 rounded-lg shadow-md text-gray-800 max-w-4xl mx-auto">
+            <ol class="list-decimal list-inside text-lg leading-relaxed space-y-6">
+                <li>Go to <a href="https://www.amazon.com" target="_blank" class="text-blue-600 hover:underline font-semibold">Amazon.com</a>.</li>
+                <li>Go to "Accounts & Lists"
+                    <img src="/static/images/wishlist/amazon1.JPG" alt="Accounts & Lists" class="block max-w-full h-auto mx-auto my-4 rounded-lg shadow-md border border-gray-200">
+                </li>
+                <li>Go to "Your Lists"
+                    <img src="/static/images/wishlist/amazon2.JPG" alt="Your Lists" class="block max-w-full h-auto mx-auto my-4 rounded-lg shadow-md border border-gray-200">
+                </li>
+                <li>Create a list
+                    <img src="/static/images/wishlist/amazon3.JPG" alt="Create List" class="block max-w-full h-auto mx-auto my-4 rounded-lg shadow-md border border-gray-200">
+                </li>
+                <li>Name your list and save it
+                    <img src="/static/images/wishlist/amazon4.JPG" alt="Name List" class="block max-w-full h-auto mx-auto my-4 rounded-lg shadow-md border border-gray-200">
+                </li>
+                <li>This is the fun part! Add items to your list that you need for your classroom.</li>
+                <li>Go to your list and hover over the "More" button, then click "Manage List"
+                    <img src="/static/images/wishlist/amazon5.JPG" alt="Manage List" class="block max-w-full h-auto mx-auto my-4 rounded-lg shadow-md border border-gray-200">
+                </li>
+                <li>In "Manage List," set privacy to "Shared" and your preferred shipping address. Do not share your shipping address.
+                    <img src="/static/images/wishlist/amazon6.JPG" alt="Manage List Settings" class="block max-w-full h-auto mx-auto my-4 rounded-lg shadow-md border border-gray-200">
+                </li>
+                <li>Click "Send list to others"
+                    <img src="/static/images/wishlist/amazon7.JPG" alt="Send List" class="block max-w-full h-auto mx-auto my-4 rounded-lg shadow-md border border-gray-200">
+                </li>
+                <li>Click "View only" and finally hit "Copy link"
+                    <img src="/static/images/wishlist/amazon8.JPG" alt="Copy Link" class="block max-w-full h-auto mx-auto my-4 rounded-lg shadow-md border border-gray-200">
+                </li>
+            </ol>
+        </section>
+    </main>
+{% endblock %}
