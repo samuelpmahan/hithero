@@ -6,8 +6,7 @@ from sqlalchemy.sql import select, cast, update
 from app.database import SessionLocal
 from app.models import NewUsers, RegisteredUsers, TeacherList
 from app.services.emailer import (
-    render_email_template,
-    send_email,
+    send_pending_validation_email,
     send_teacher_of_the_day_email,
     send_profile_reminder_email,
     send_validation_reminder_email,
@@ -18,7 +17,7 @@ def daily_job():
     db = SessionLocal()
     try:
         # Picks a teacher who hasn't been Teacher of the Day in the last 90 days
-        chosen_teacher = fetch_teacher_for_tod()
+        chosen_teacher = fetch_teacher_for_tod(db)
 
         if chosen_teacher:
             teacher_info = {
@@ -107,37 +106,14 @@ def wednesday_job():
             )
             if not pending_teachers:
                 continue
-            # 4. Build email body
+            # 4. Send the email
             teacher_lines = [
                 f"- {t.name} ({t.school})"
                 for t in pending_teachers
             ]
-            email_body = (
-                f"Hello,\n\n"
-                f"The following teachers in {district} are waiting to be validated:\n\n"
-                + "\n".join(teacher_lines)
-                + "\n\nPlease log in to validate them.\n\n"
-                "Thank you!"
-            )
-            # 5. Send the email
             try:
                 for email in recipient_emails:
-                    template_data = {
-                        'recipient_name': email,
-                        'message_body': email_body
-                    }
-                    html_message = render_email_template('static/email_template.html', template_data)
-                    plain_message = (
-                        f"Dear {email},\n\n"
-                        f"{email_body}\n\n"
-                        "Best regards,\nHomeroom Heroes Team\nhomeroom.heroes.contact@gmail.com"
-                    )
-                    send_email(
-                        email,
-                        f"Pending Teachers in {district} Need Validation",
-                        html_message,
-                        plain_message
-                    )
+                    send_pending_validation_email(email, district, teacher_lines)
                 print(f"Sent validation email to {district} ({len(recipient_emails)} recipients).")
             except Exception as e:
                 print(f"Failed to send email for {district}: {e}")

@@ -48,10 +48,13 @@ def decode_session(cookie: str | None) -> dict:
     return json.loads(base64.b64decode(payload))
 
 
-def client(session: dict | None = None) -> TestClient:
+def client(session: dict | None = None, raise_errors: bool = True) -> TestClient:
+    """A test client. By default a server error raises in the test; pass
+    raise_errors=False to get the 500 answer the app's error handler sends."""
     from app.main import app as fastapi_app
 
-    c = TestClient(fastapi_app, base_url="https://testserver", follow_redirects=False)
+    c = TestClient(fastapi_app, base_url="https://testserver", follow_redirects=False,
+                   raise_server_exceptions=raise_errors)
     if session:
         c.cookies.set("session", encode_session(session), domain="testserver.local")
     return c
@@ -100,16 +103,9 @@ db_dirty = False
 
 
 def reseed() -> None:
-    import gc
-
     from app.database import engine
     from tests import seed
 
-    # Many handlers open a session and never close it. Collect those now,
-    # while the database still exists, so their connections are returned
-    # cleanly instead of failing later in an unrelated test. BE2-4 (get_db)
-    # removes the need for this.
-    gc.collect()
     engine.dispose()
     seed.recreate_database()
     seed.seed()
@@ -129,6 +125,18 @@ def fresh_db(outbox):
     reseed()
     global db_dirty
     db_dirty = True
+    limiter.enabled = False
+    try:
+        yield outbox
+    finally:
+        limiter.enabled = True
+
+
+@pytest.fixture
+def no_rate_limits(outbox):
+    """Turn off rate limits (and fake email) for a test that doesn't write."""
+    from app.limiter import limiter
+
     limiter.enabled = False
     try:
         yield outbox

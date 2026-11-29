@@ -123,3 +123,15 @@ def test_password_reset_email(outbox, monkeypatch):
         db.query(models.PasswordResetToken).filter(models.PasswordResetToken.token == FIXED_TOKEN).delete()
         db.commit()
         db.close()
+
+
+def test_user_values_are_escaped_in_html_only(outbox):
+    """BE5-1: values from users are HTML-escaped; our own text and the plain text are not."""
+    from app.services import emailer
+
+    emailer.send_teacher_of_the_day_email("t@example.com", "<b>Ann</b> & Co", "ann<1>")
+    message = outbox.sent[0]["content"]
+    assert "&lt;b&gt;Ann&lt;/b&gt; &amp; Co" in message["html"]
+    assert "ann&lt;1&gt;" in message["html"]
+    assert "You've been chosen" in message["html"]  # our text goes in unescaped
+    assert message["plainText"].startswith("Dear <b>Ann</b> & Co,")

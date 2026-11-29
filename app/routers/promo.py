@@ -9,7 +9,7 @@ router = APIRouter()
 
 # --- Modified API Endpoint for Promotional Items ---
 @router.get("/{token}", response_class=HTMLResponse)
-async def get_promotional_page_with_hero(request: Request, token: str):
+def get_promotional_page_with_hero(request: Request, token: str):
     """
     Sets a session variable with the promo token and redirects to the homepage.
     The homepage's JavaScript will then pick up this token and display the promo hero.
@@ -36,14 +36,14 @@ async def get_promotional_page_with_hero(request: Request, token: str):
     # Store the actual static URL of the image in the session
     promo_image_url = f"/static/{relative_image_path}"
     request.session["promo_image_url"] = promo_image_url
-    request.session["promo_title"] = f"Working together to serve our communities!" # Example title
+    request.session["promo_title"] = "Working together to serve our communities!" # Example title
 
     # Redirect to the homepage
     return RedirectResponse(url="/pages/homepage.html")
 
 # --- API to get promo info (called by JavaScript) ---
 @router.get("/promo/get_promo_info/")
-async def get_promo_info(request: Request):
+def get_promo_info(request: Request):
     promo_info = {
         "promo_image_url": request.session.pop("promo_image_url", None), # Pop to clear after use
         "promo_title": request.session.pop("promo_title", None),
