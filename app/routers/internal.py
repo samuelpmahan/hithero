@@ -1,28 +1,46 @@
-"""Internal endpoints that a cron service calls to trigger the scheduled jobs."""
-import threading
-from fastapi import APIRouter, Depends, Request
+"""Internal endpoint that a cron service calls to start a scheduled job.
+
+    POST /internal/jobs/{name}     header  x-secret-key: <INTERNAL_JOB_SECRET>
+
+name is one of the keys of services.jobs.JOBS. The job runs after the
+response is sent, so the cron service gets its answer straight away; how
+the job went is in the app log.
+
+The four old /internal/run-*-job paths still work, so the existing
+cron-job.org schedules keep running. Point them at the new path when
+convenient; the old paths can then be removed.
+"""
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 
 from app.dependencies import verify_cronjob_request
-from app.services.jobs import wednesday_job, tuesday_job, thursday_job, daily_job
+from app.services.jobs import JOBS, run_job
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(verify_cronjob_request)])
 
-@router.post("/internal/run-wednesday-job")
-def run_wednesday_job(request: Request, _: None = Depends(verify_cronjob_request)):
-    threading.Thread(target=wednesday_job, daemon=True).start()
-    return {"status": "wednesday job started"}
 
-@router.post("/internal/run-tuesday-job")
-def run_tuesday_job(request: Request, _: None = Depends(verify_cronjob_request)):
-    threading.Thread(target=tuesday_job, daemon=True).start()
-    return {"status": "tuesday job started"}
+@router.post("/internal/jobs/{name}")
+def start_job(name: str, background: BackgroundTasks):
+    if name not in JOBS:
+        raise HTTPException(status_code=404, detail=f"No job named {name!r}")
+    background.add_task(run_job, name)
+    return {"status": f"{name} job started"}
 
-@router.post("/internal/run-thursday-job")
-def run_thursday_job(request: Request, _: None = Depends(verify_cronjob_request)):
-    threading.Thread(target=thursday_job, daemon=True).start()
-    return {"status": "thursday job started"}
 
-@router.post("/internal/run-daily-job")
-def run_daily_job(request: Request, _: None = Depends(verify_cronjob_request)):
-    threading.Thread(target=daily_job, daemon=True).start()
-    return {"status": "daily job started"}
+# Old paths, kept until the cron-job.org schedules are moved to /internal/jobs/{name}.
+OLD_PATHS = {
+    "daily": "teacher-of-the-day",
+    "tuesday": "profile-reminders",
+    "wednesday": "pending-validations",
+    "thursday": "validation-reminders",
+}
+
+
+def _old_path(day: str, name: str):
+    def start_job_old_path(background: BackgroundTasks):
+        background.add_task(run_job, name)
+        return {"status": f"{day} job started"}
+    return start_job_old_path
+
+
+for _day, _name in OLD_PATHS.items():
+    router.add_api_route(f"/internal/run-{_day}-job", _old_path(_day, _name), methods=["POST"], include_in_schema=False)

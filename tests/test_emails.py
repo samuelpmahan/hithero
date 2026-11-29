@@ -82,7 +82,7 @@ def test_pending_validation_email(outbox):
     """Wednesday job: tells teachers in a district who is waiting."""
     from app.services import jobs
 
-    jobs.wednesday_job()
+    jobs.run_job("pending-validations")
     outbox.sent.sort(key=lambda m: m["recipients"]["to"][0]["address"])
     check_golden("pending_validation", outbox.sent)
 
@@ -92,7 +92,7 @@ def test_profile_reminder_email(outbox):
     """Tuesday job: validated users who have not made a profile."""
     from app.services import jobs
 
-    jobs.tuesday_job()
+    jobs.run_job("profile-reminders")
     check_golden("profile_reminder", outbox.sent)
 
 
@@ -101,7 +101,7 @@ def test_validation_reminder_email(outbox):
     """Thursday job: registered users still waiting for validation."""
     from app.services import jobs
 
-    jobs.thursday_job()
+    jobs.run_job("validation-reminders")
     check_golden("validation_reminder", outbox.sent)
 
 

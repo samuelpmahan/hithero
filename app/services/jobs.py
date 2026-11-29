@@ -1,177 +1,100 @@
-"""Scheduled jobs (daily, Tuesday, Wednesday, Thursday) and the helpers they run."""
+"""Scheduled jobs: Teacher of the Day, and the weekly reminder emails.
+
+Each job is a function that takes a database session and returns a short
+summary. run_job(name) opens the session, logs when the job starts and how
+it ended, and never raises, so a failed job shows up in the log instead of
+vanishing in a background thread.
+
+A cron service starts them through POST /internal/jobs/{name} (see
+routers/internal.py). The job names are the keys of JOBS.
+"""
 import datetime
-from sqlalchemy import String
-from sqlalchemy.sql import select, cast, update
+import logging
+import time
+
+from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
-from app.models import NewUsers, RegisteredUsers, TeacherList
+from app.repositories import teachers, users
 from app.services.emailer import (
     send_pending_validation_email,
-    send_teacher_of_the_day_email,
     send_profile_reminder_email,
+    send_teacher_of_the_day_email,
     send_validation_reminder_email,
 )
 from app.services.teachers import fetch_teacher_for_tod
 
-def daily_job():
+logger = logging.getLogger(__name__)
+
+
+def teacher_of_the_day(db: Session) -> str:
+    """Daily: pick a teacher not featured in 90 days, stamp last_TOD, email them."""
+    chosen = fetch_teacher_for_tod(db)
+    if not chosen:
+        return "no teachers to choose from"
+    teachers.stamp_teacher_of_the_day(db, chosen.id, datetime.datetime.utcnow())
+    db.commit()
+    email = users.email_by_id(db, chosen.regUserID)
+    if not email:
+        return f"picked teacher {chosen.id}; no email on file, none sent"
+    send_teacher_of_the_day_email(recipient_email=email, recipient_name=chosen.name, url_id=chosen.url_id)
+    return f"picked teacher {chosen.id}; email sent"
+
+
+def pending_validations(db: Session) -> str:
+    """Wednesday: tell validated teachers in each district who is waiting there."""
+    sent = skipped = 0
+    for state, county, district in users.pending_districts(db):
+        recipients = users.teacher_emails_in_district(db, state, county, district)
+        if not recipients:
+            logger.info("No validated teachers in %s to tell; skipped", district)
+            skipped += 1
+            continue
+        waiting = users.list_pending_in_district(db, state, county, district)
+        teacher_lines = [f"- {t.name} ({t.school})" for t in waiting]
+        for email in recipients:
+            send_pending_validation_email(email, district, teacher_lines)
+            sent += 1
+    return f"{sent} emails sent; {skipped} districts with nobody to tell"
+
+
+def profile_reminders(db: Session) -> str:
+    """Tuesday: remind validated users who haven't made a teacher page yet."""
+    waiting = users.without_profile(db)
+    for user in waiting:
+        send_profile_reminder_email(user.email)
+    return f"{len(waiting)} reminders sent"
+
+
+def validation_reminders(db: Session) -> str:
+    """Thursday: remind people still waiting for validation."""
+    waiting = users.list_pending(db)
+    for user in waiting:
+        send_validation_reminder_email(user.email)
+    return f"{len(waiting)} reminders sent"
+
+
+JOBS = {
+    "teacher-of-the-day": teacher_of_the_day,
+    "pending-validations": pending_validations,
+    "profile-reminders": profile_reminders,
+    "validation-reminders": validation_reminders,
+}
+
+
+def run_job(name: str) -> bool:
+    """Run one job in its own session. Logs start, end and outcome; returns whether it succeeded."""
+    job = JOBS[name]
+    started = time.monotonic()
+    logger.info("Job %s started", name)
     db = SessionLocal()
     try:
-        # Picks a teacher who hasn't been Teacher of the Day in the last 90 days
-        chosen_teacher = fetch_teacher_for_tod(db)
-
-        if chosen_teacher:
-            teacher_info = {
-                "name": chosen_teacher.name,
-                "state": chosen_teacher.state,
-                "county": chosen_teacher.county,
-                "district": chosen_teacher.district,
-                "school": chosen_teacher.school,
-                "image_data": chosen_teacher.image_data,
-                "url_id": chosen_teacher.url_id
-            }
-
-            # Stamp last_TOD on the chosen teacher so they're excluded from
-            # selection for the next 90 days.
-            update_query = (
-                update(TeacherList)
-                .where(TeacherList.id == chosen_teacher.id)
-                .values(last_TOD=datetime.datetime.utcnow())
-            )
-            db.execute(update_query)
-            db.commit()
-
-            # Now, attempt to fetch the email and send the notification
-            email_query = select(RegisteredUsers.email).where(RegisteredUsers.id == chosen_teacher.regUserID)
-            teacher_email = db.execute(email_query).scalar_one_or_none()
-
-            if teacher_email:
-                # Send the email notification
-                send_teacher_of_the_day_email(
-                    recipient_email=teacher_email,
-                    recipient_name=teacher_info["name"],
-                    url_id=teacher_info["url_id"]
-                )
-            else:
-                print(f"No email found for teacher: {chosen_teacher.name}. last_TOD updated, but no email sent.")
-        else:
-            print("No eligible teacher found.")
-    except Exception as e:
+        summary = job(db)
+    except Exception:
         db.rollback()
-        print(f"Error in daily_job: {e}")
+        logger.exception("Job %s failed after %.1fs", name, time.monotonic() - started)
+        return False
     finally:
         db.close()
-
-def wednesday_job():
-    db = SessionLocal()
-    try:
-        # 1. Find all districts with pending teachers
-        pending_groups = (
-            db.query(
-                cast(NewUsers.state, String),
-                cast(NewUsers.county, String),
-                cast(NewUsers.district, String)
-            )
-            .group_by(
-                cast(NewUsers.state, String),
-                cast(NewUsers.county, String),
-                cast(NewUsers.district, String)
-            )
-            .all()
-        )
-        for state, county, district in pending_groups:
-            # 2. Find validated teachers in this district (recipients)
-            recipients = (
-                db.query(RegisteredUsers.email)
-                .join(TeacherList, TeacherList.regUserID == RegisteredUsers.id)
-                .filter(
-                    cast(TeacherList.state, String) == state,
-                    cast(TeacherList.county, String) == county,
-                    cast(TeacherList.district, String) == district
-                )
-                .all()
-            )
-            recipient_emails = [r.email for r in recipients]
-            if not recipient_emails:
-                print(f"No validated teachers found for {district}. Skipping.")
-                continue
-            # 3. Get pending teachers in this district
-            pending_teachers = (
-                db.query(NewUsers)
-                .filter(
-                    cast(NewUsers.state, String) == state,
-                    cast(NewUsers.county, String) == county,
-                    cast(NewUsers.district, String) == district
-                )
-                .all()
-            )
-            if not pending_teachers:
-                continue
-            # 4. Send the email
-            teacher_lines = [
-                f"- {t.name} ({t.school})"
-                for t in pending_teachers
-            ]
-            try:
-                for email in recipient_emails:
-                    send_pending_validation_email(email, district, teacher_lines)
-                print(f"Sent validation email to {district} ({len(recipient_emails)} recipients).")
-            except Exception as e:
-                print(f"Failed to send email for {district}: {e}")
-                continue
-    except Exception as e:
-        print(f"Error in wednesday_validation_job: {e}")
-    finally:
-        db.close()
-
-def send_profile_creation_reminders():
-    """
-    Checks the RegisteredUsers table and sends a profile creation reminder
-    email to all users who have not yet created a profile.
-    """
-    db = SessionLocal()
-    try:
-        # Query for users with createCount equal to 0
-        query = select(RegisteredUsers).where(RegisteredUsers.createCount == 0)
-        users = db.execute(query).scalars().all()
-
-        if users:
-            print(f"Found {len(users)} users who need a profile reminder.")
-            for user in users:
-                send_profile_reminder_email(user.email)
-            print("Successfully sent all profile creation reminder emails.")
-        else:
-            print("No users found with a createCount of 0.")
-    except Exception as e:
-        print(f"An error occurred while sending profile reminders: {str(e)}")
-    finally:
-        db.close()
-
-def tuesday_job():
-    send_profile_creation_reminders()
-    print("Tuesday job to send profile creation reminders has completed.")
-
-def send_validation_reminder_emails():
-    """
-    Checks the NewUsers table and sends a validation reminder
-    email to all users who have not been validated and have  been emailed yet.
-    """
-    db = SessionLocal()
-    try:
-        query = select(NewUsers)
-        users = db.execute(query).scalars().all()
-
-        if users:
-            print(f"Found {len(users)} new users who need a validation reminder.")
-            for user in users:
-                send_validation_reminder_email(user.email)
-            print("Successfully sent all new user validation reminder emails.")
-        else:
-            print("No new users found who need a validation reminder.")
-    except Exception as e:
-        print(f"An error occurred while sending new user reminders: {str(e)}")
-    finally:
-        db.close()
-
-def thursday_job():
-    send_validation_reminder_emails()
-    print("Thursday job to send new user validation reminders has completed.")
+    logger.info("Job %s finished in %.1fs: %s", name, time.monotonic() - started, summary)
+    return True

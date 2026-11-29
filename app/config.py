@@ -63,14 +63,5 @@ PROMO_IMAGE_MAPPING = {
     "coastal": "images/partners/Coastal.png"
 }
 
-###cronjob ip white list
-CRONJOB_ALLOWED_IPS = {
-    "116.203.129.16",
-    "116.203.134.67",
-    "23.88.105.37",
-    "128.140.8.200",
-    "91.99.23.109",
-}
-
 # Maximum allowed file size in bytes (e.g., 1MB)
 MAX_FILE_SIZE = 1 * 1024 * 1024

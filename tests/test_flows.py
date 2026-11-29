@@ -297,7 +297,7 @@ def test_teacher_of_the_day_when_everyone_was_featured_recently(fresh_db):
         assert picked is not None and picked.url_id == oldest
 
     outbox = fresh_db
-    jobs.daily_job()
+    assert jobs.run_job("teacher-of-the-day")
     assert len(outbox.sent) == 1
 
 

@@ -36,6 +36,7 @@ POST /api/index_teachers/
 POST /forum/create_post
 POST /forum/posts/{post_id}/comment
 POST /forum/posts/{post_id}/vote
+POST /internal/jobs/{name}
 POST /internal/run-daily-job
 POST /internal/run-thursday-job
 POST /internal/run-tuesday-job
