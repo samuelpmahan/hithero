@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.sql import select, cast, insert, update
 
 from app.config import MAX_FILE_SIZE
-from app.database import SessionLocal
+from app.database import get_db
 from app.dependencies import get_current_email, get_current_id, get_current_role, get_index_cookie
 from app.models import RegisteredUsers, TeacherList
 from app.services.teachers import fetch_random_teacher
@@ -22,8 +22,7 @@ router = APIRouter()
 
 ##this api allows a logged in user to create an item in the table teacher_list in the hithero database if they have not created a user already
 @router.post("/profile/create_teacher_profile/")
-async def create_teacher_profile(request: Request, name: str = Form(...), state: str = Form(...), county: str = Form(...), district: str = Form(...), school: str = Form(...), aboutMe: str = Form(...), wishlist: str = Form(...), id: int = Depends(get_current_id), role: str = Depends(get_current_role)):
-    db = SessionLocal()
+async def create_teacher_profile(request: Request, name: str = Form(...), state: str = Form(...), county: str = Form(...), district: str = Form(...), school: str = Form(...), aboutMe: str = Form(...), wishlist: str = Form(...), id: int = Depends(get_current_id), role: str = Depends(get_current_role), db: Session = Depends(get_db)):
     try:
         if role:
             query = select(RegisteredUsers.createCount).where(RegisteredUsers.id == id)
@@ -62,15 +61,13 @@ async def create_teacher_profile(request: Request, name: str = Form(...), state:
     except Exception as e:
         logger.error(f"Internal Server Error: {str(e)}") 
         raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
 
 ##api gets a random teacher from the list teacher_list in the hithero data base
 
 @router.get("/api/random_teacher/")
-async def get_random_teacher(request: Request):
+async def get_random_teacher(request: Request, db: Session = Depends(get_db)):
     try:
-        teacher = fetch_random_teacher()
+        teacher = fetch_random_teacher(db)
         if not teacher:
             raise HTTPException(status_code=404, detail="No teachers found in the database")
         if teacher.image_data:
@@ -98,8 +95,7 @@ async def get_random_teacher(request: Request):
 
 ###api gets a teacher data from teacher_list table
 @router.get("/api/get_teacher_info/")
-async def get_teacher_info(request: Request):
-    db = SessionLocal()
+async def get_teacher_info(request: Request, db: Session = Depends(get_db)):
     try:
         state = get_index_cookie('state', request)
         county = get_index_cookie('county', request)
@@ -136,13 +132,10 @@ async def get_teacher_info(request: Request):
     except Exception as e:
         logger.error(f"Internal Server Error: {str(e)}") 
         raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
 
 ##api that updates about me info
 @router.post("/profile/update_info/")
-async def update_info(request: Request, aboutMe: str = Form(...), id: int = Depends(get_current_id), role: str = Depends(get_current_role)):
-    db = SessionLocal()
+async def update_info(request: Request, aboutMe: str = Form(...), id: int = Depends(get_current_id), role: str = Depends(get_current_role), db: Session = Depends(get_db)):
     try:
         if role:
             update_query = update(TeacherList).where(TeacherList.regUserID == id).values(about_me=aboutMe)
@@ -154,8 +147,6 @@ async def update_info(request: Request, aboutMe: str = Form(...), id: int = Depe
     except Exception as e:
         logger.error(f"Internal Server Error: {str(e)}") 
         raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
 
 ##api that updates school
 @router.post("/profile/update_teacher_school/")
@@ -166,9 +157,8 @@ async def update_teacher_school(
     district: str = Form(...),
     school: str = Form(...),
     id: int = Depends(get_current_id),
-    role: str = Depends(get_current_role)
+    role: str = Depends(get_current_role), db: Session = Depends(get_db)
 ):
-    db: Session = SessionLocal()
     try:
         if role:
             update_query = update(TeacherList).where(TeacherList.regUserID == id).values(
@@ -186,13 +176,10 @@ async def update_teacher_school(
         db.rollback()
         logger.error(f"Internal Server Error: {str(e)}") 
         raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
 
 ##api that updates name
 @router.post("/profile/update_teacher_name/")
-async def update_teacher_name(request: Request, teacher: str = Form(...), id: int = Depends(get_current_id), role: str = Depends(get_current_role)):
-    db = SessionLocal()
+async def update_teacher_name(request: Request, teacher: str = Form(...), id: int = Depends(get_current_id), role: str = Depends(get_current_role), db: Session = Depends(get_db)):
     try:
         if role:
             update_query = update(TeacherList).where(TeacherList.regUserID == id).values(name=teacher)
@@ -205,13 +192,10 @@ async def update_teacher_name(request: Request, teacher: str = Form(...), id: in
         db.rollback()
         logger.error(f"Internal Server Error: {str(e)}") 
         raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
 
 ##api to update wishlist
 @router.post("/profile/update_wishlist/")
-async def update_wishlist(request: Request, wishlist: str = Form(...), id: int = Depends(get_current_id), role: str = Depends(get_current_role)):
-    db = SessionLocal()
+async def update_wishlist(request: Request, wishlist: str = Form(...), id: int = Depends(get_current_id), role: str = Depends(get_current_role), db: Session = Depends(get_db)):
     try:
         if role:
             aa_link = wishlist + "&tag=h0mer00mher0-20"
@@ -224,13 +208,10 @@ async def update_wishlist(request: Request, wishlist: str = Form(...), id: int =
     except Exception as e:
         logger.error(f"Internal Server Error: {str(e)}") 
         raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
 
 #api that update the url of a teachers page
 @router.post("/profile/update_url_id/")
-async def update_url_id(request: Request, url_id: str = Form(...), id: int = Depends(get_current_id), role: str = Depends(get_current_role)):
-    db = SessionLocal()
+async def update_url_id(request: Request, url_id: str = Form(...), id: int = Depends(get_current_id), role: str = Depends(get_current_role), db: Session = Depends(get_db)):
     try:
         if role:
             if not re.match(r'^[a-zA-Z0-9_-]{3,50}$', url_id):
@@ -249,13 +230,10 @@ async def update_url_id(request: Request, url_id: str = Form(...), id: int = Dep
     except Exception as e:
         logger.error(f"Internal Server Error: {str(e)}") 
         raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
 
 ###api used to update the logged in users teacher page image
 @router.post("/profile/update_teacher_image/")
-async def edit_teacher_image(request: Request, role: str = Depends(get_current_role), image: UploadFile = Form(...), id: int = Depends(get_current_id)):
-    db: Session = SessionLocal()
+async def edit_teacher_image(request: Request, role: str = Depends(get_current_role), image: UploadFile = Form(...), id: int = Depends(get_current_id), db: Session = Depends(get_db)):
     try:
         if image.size > MAX_FILE_SIZE:
             raise HTTPException(status_code=400, detail="File size exceeds the allowed limit")
@@ -292,13 +270,10 @@ async def edit_teacher_image(request: Request, role: str = Depends(get_current_r
     except Exception as e:
         logger.error(f"Internal Server Error: {str(e)}") 
         raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
 
 ##api gets your page based on the id in reg_users and and regUserID in teacher_list
 @router.get("/profile/myinfo/")
-async def get_myinfo(request: Request, id: int = Depends(get_current_id)):
-    db = SessionLocal()
+async def get_myinfo(request: Request, id: int = Depends(get_current_id), db: Session = Depends(get_db)):
     try:
         query = select(TeacherList).where(TeacherList.regUserID == id)
         result = db.execute(query)
@@ -320,13 +295,10 @@ async def get_myinfo(request: Request, id: int = Depends(get_current_id)):
     except Exception as e:
         logger.error(f"Internal Server Error: {str(e)}") 
         raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
 
 #api to check if a user has edit acces to teacher page
 @router.get("/api/check_access_teacher/")
-async def check_access_teacher(request: Request, id: int = Depends(get_current_id), role: str = Depends(get_current_role)):
-    db = SessionLocal()
+async def check_access_teacher(request: Request, id: int = Depends(get_current_id), role: str = Depends(get_current_role), db: Session = Depends(get_db)):
     try:
         if role == 'teacher':
             state = get_index_cookie('state', request)
@@ -349,13 +321,10 @@ async def check_access_teacher(request: Request, id: int = Depends(get_current_i
     except Exception as e:
         logger.error(f"Internal Server Error: {str(e)}") 
         raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
 
 #api that gets today's Teacher of the Day (whoever has the most recent last_TOD)
 @router.get("/api/teacher_of_the_day")
-async def get_teacher_of_the_day(request: Request):
-    db = SessionLocal()
+async def get_teacher_of_the_day(request: Request, db: Session = Depends(get_db)):
     try:
         query = (
             select(TeacherList)
@@ -395,13 +364,10 @@ async def get_teacher_of_the_day(request: Request):
     except Exception as e:
         logger.error(f"Internal Server Error: {str(e)}")
         raise HTTPException(status_code=500, detail="Internal server error")
-    finally:
-        db.close()
 
 ###api to get a link for the url to your page to share
 @router.get("/api/teacher_url/")
-async def get_teacher_url(request: Request):
-    db = SessionLocal()
+async def get_teacher_url(request: Request, db: Session = Depends(get_db)):
     try:
         state = get_index_cookie('state', request)
         county = get_index_cookie('county', request)
@@ -427,8 +393,7 @@ async def get_teacher_url(request: Request):
 
 ##this api gets the token, gets the data, sets the data, then redirects
 @router.get("/teacher/{url_id}")
-async def get_teacher_info(url_id: str, request: Request):
-    db = SessionLocal()
+async def get_teacher_info(url_id: str, request: Request, db: Session = Depends(get_db)):
     try:
         query = select(TeacherList).where(cast(TeacherList.url_id, String) == url_id)
         result = db.execute(query)

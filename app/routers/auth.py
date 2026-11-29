@@ -8,8 +8,9 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from passlib.hash import sha256_crypt
 from sqlalchemy import String
 from sqlalchemy.sql import select, cast, update
+from sqlalchemy.orm import Session
 
-from app.database import SessionLocal
+from app.database import get_db
 from app.dependencies import get_current_id, get_current_role, get_current_email
 from app.limiter import limiter
 from app.models import NewUsers, RegisteredUsers, PasswordResetToken
@@ -23,12 +24,11 @@ router = APIRouter()
 ###api used to register a new user (and only a new user) into the new_user list
 @router.post("/profile/register/")
 @limiter.limit("5/minute")
-async def register_user(request: Request, name: str = Form(...), email: str = Form(...), phone_number: str = Form(...), password: str = Form(...), confirm_password: str = Form(...), state: str = Form(...),county: str = Form(...),district: str = Form(...), school: str = Form(...), recaptcha_response: str = Form(...)):
+async def register_user(request: Request, name: str = Form(...), email: str = Form(...), phone_number: str = Form(...), password: str = Form(...), confirm_password: str = Form(...), state: str = Form(...),county: str = Form(...),district: str = Form(...), school: str = Form(...), recaptcha_response: str = Form(...), db: Session = Depends(get_db)):
     # Verify reCAPTCHA
     if not verify_recaptcha(recaptcha_response):
         raise HTTPException(status_code=400, detail="reCAPTCHA verification failed. Please try again.")
 
-    db = SessionLocal()
     try:
         query = select(RegisteredUsers.id).where(cast(RegisteredUsers.email, String) == cast(email, String))
         result = db.execute(query)
@@ -56,8 +56,7 @@ async def register_user(request: Request, name: str = Form(...), email: str = Fo
 ###api used to create cookie based session via authentication with registered_user table
 @router.post("/profile/login/")
 @limiter.limit("5/minute")
-async def login_user(request: Request, email: str = Form(...), password: str = Form(...)):
-    db = SessionLocal()
+async def login_user(request: Request, email: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
     try:
         query = select(RegisteredUsers).where(cast(RegisteredUsers.email, String) == cast(email, String))
         result = db.execute(query)
@@ -78,8 +77,6 @@ async def login_user(request: Request, email: str = Form(...), password: str = F
     except Exception as e:
         logger.error(f"Internal Server Error: {str(e)}") 
         raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
 
 ##end cookie session
 @router.post("/profile/logout/")
@@ -105,8 +102,7 @@ async def get_user_profile(email: str = Depends(get_current_email), role: str = 
 
 ##api lets the logged in user update their password
 @router.post("/profile/update_password/")
-async def update_password(request: Request, id: int = Depends(get_current_id), old_password: str = Form(...), new_password: str = Form(...), new_password_confirmed: str = Form(...)):
-    db = SessionLocal()
+async def update_password(request: Request, id: int = Depends(get_current_id), old_password: str = Form(...), new_password: str = Form(...), new_password_confirmed: str = Form(...), db: Session = Depends(get_db)):
     try:
         if new_password == new_password_confirmed:
             query = select(RegisteredUsers.password).where(RegisteredUsers.id == id)
@@ -125,13 +121,10 @@ async def update_password(request: Request, id: int = Depends(get_current_id), o
     except Exception as e:
         logger.error(f"Internal Server Error: {str(e)}") 
         raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
 
 @router.post("/profile/forgot_password/")
 @limiter.limit("5/minute")
-async def forgot_password(request: Request, email: str = Form(...)):
-    db = SessionLocal()
+async def forgot_password(request: Request, email: str = Form(...), db: Session = Depends(get_db)):
     try:
         query = select(RegisteredUsers.id).where(cast(RegisteredUsers.email, String) == cast(email, String))
         result = db.execute(query)
@@ -165,12 +158,9 @@ async def forgot_password(request: Request, email: str = Form(...)):
         db.rollback()
         logger.error(f"Internal Server Error: {str(e)}") 
         raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
 
 @router.post("/profile/reset_password/")
-async def reset_password(token: str = Form(...), new_password: str = Form(...), confirm_password: str = Form(...)):
-    db = SessionLocal()
+async def reset_password(token: str = Form(...), new_password: str = Form(...), confirm_password: str = Form(...), db: Session = Depends(get_db)):
     try:
         if new_password != confirm_password:
             raise HTTPException(status_code=400, detail="Passwords do not match.")
@@ -197,5 +187,3 @@ async def reset_password(token: str = Form(...), new_password: str = Form(...), 
         db.rollback()
         logger.error(f"Internal Server Error: {str(e)}") 
         raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()

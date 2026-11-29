@@ -6,7 +6,7 @@ from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
 from app.config import ALLOWED_ATTRS, ALLOWED_TAGS
-from app.database import SessionLocal
+from app.database import get_db
 from app.dependencies import get_current_id, get_current_role
 from app.limiter import limiter
 from app.models import ForumComment, ForumPost, PostVote
@@ -17,10 +17,9 @@ router = APIRouter()
 
 @router.post("/forum/create_post")
 @limiter.limit("5/minute")
-def create_post(request: Request, title: str = Form(...), content: str = Form(...), user_id: int = Depends(get_current_id)):
+def create_post(request: Request, title: str = Form(...), content: str = Form(...), user_id: int = Depends(get_current_id), db: Session = Depends(get_db)):
     if not user_id:
         raise HTTPException(status_code=401, detail="You must be logged in to post.")
-    db: Session = SessionLocal()
     # 1. Create a new ForumPost instance
     new_post = ForumPost(
         title=bleach.clean(title, tags=ALLOWED_TAGS, attributes=ALLOWED_ATTRS, strip=True),
@@ -45,7 +44,7 @@ def create_post(request: Request, title: str = Form(...), content: str = Form(..
     return new_post
 
 @router.get("/forum/get_posts")
-def get_posts():
+def get_posts(db: Session = Depends(get_db)):
     """
     Retrieves a list of all forum posts.
 
@@ -54,7 +53,6 @@ def get_posts():
     to use upvotes first:
     .order_by(ForumPost.upvotes.desc(), ForumPost.created_at.desc())
     """
-    db: Session = SessionLocal()
    
     try:
         # Query all posts and order them by the 'created_at' column descending.
@@ -69,13 +67,12 @@ def get_posts():
         )
 
 @router.get("/forum/get_post")
-def get_post(post_id: int):
+def get_post(post_id: int, db: Session = Depends(get_db)):
     """
     Retrieves a single forum post using its unique ID.
     
     Raises HTTPException 404 if the post is not found.
     """
-    db: Session = SessionLocal()
     
     try:
         # Query the database for a single post matching the provided ID
@@ -101,11 +98,10 @@ def get_post(post_id: int):
         )
 
 @router.post("/forum/posts/{post_id}/vote")
-def handle_post_vote(post_id: int, vote_data: VoteInput, user_id: int = Depends(get_current_id)):
+def handle_post_vote(post_id: int, vote_data: VoteInput, user_id: int = Depends(get_current_id), db: Session = Depends(get_db)):
     if not user_id:
         raise HTTPException(status_code=401, detail="You must be logged in to post.")
 
-    db: Session = SessionLocal()
     vote_type = vote_data.vote_type
 
     # 1. Input validation
@@ -170,11 +166,9 @@ def handle_post_vote(post_id: int, vote_data: VoteInput, user_id: int = Depends(
 
 @router.post("/forum/posts/{post_id}/comment", summary="Add a new comment to a specific post")
 @limiter.limit("5/minute")
-def add_comment_to_post(request: Request, post_id: int, content: str = Form(...), parent_comment_id: Optional[int] = Form(None), user_id: int = Depends(get_current_id)):
+def add_comment_to_post(request: Request, post_id: int, content: str = Form(...), parent_comment_id: Optional[int] = Form(None), user_id: int = Depends(get_current_id), db: Session = Depends(get_db)):
     if not user_id:
         raise HTTPException(status_code=401, detail="You must be logged in to post.")
-    # Assuming SessionLocal() correctly creates a DB session
-    db: Session = SessionLocal() 
 
     # 1. Check if the parent post exists
     post = db.query(ForumPost).filter(ForumPost.id == post_id).first()
@@ -223,11 +217,10 @@ def add_comment_to_post(request: Request, post_id: int, content: str = Form(...)
     return new_comment
 
 @router.get("/forum/comments/{post_id}/")
-def get_comments_for_post(post_id: int = Path(..., gt=0),) -> List[dict]:
+def get_comments_for_post(post_id: int = Path(..., gt=0), db: Session = Depends(get_db)) -> List[dict]:
     """
     Fetches all comments associated with a specific post, ordered by creation date (newest first).
     """
-    db: Session = SessionLocal()
     
     # 1. Check if the parent post exists (Optional, but good practice)
     post = db.query(ForumPost).filter(ForumPost.id == post_id).first()
@@ -255,11 +248,10 @@ def get_comments_for_post(post_id: int = Path(..., gt=0),) -> List[dict]:
         )
 
 @router.delete("/forum/post/{post_id}/delete")
-def delete_post(post_id: int, role: str = Depends(get_current_role)):
+def delete_post(post_id: int, role: str = Depends(get_current_role), db: Session = Depends(get_db)):
     """
     Deletes a post. Only allowed for role = 'admin'.
     """
-    db: Session = SessionLocal()
     # 1. Authorization Check (Admin Only)
     if role != 'admin':
         print(f"User attempted unauthorized post deletion.")
@@ -281,11 +273,10 @@ def delete_post(post_id: int, role: str = Depends(get_current_role)):
     return
 
 @router.delete("/forum/comment/{comment_id}/delete")
-def delete_comment(comment_id: int, current_user_id: int = Depends(get_current_id),role: str = Depends(get_current_role)):
+def delete_comment(comment_id: int, current_user_id: int = Depends(get_current_id),role: str = Depends(get_current_role), db: Session = Depends(get_db)):
     """
     Deletes a comment. Only allowed for admin OR the comment's author (not yet but can be if you uncomment below)
     """
-    db: Session = SessionLocal()
     # 1. Find the comment
     comment = db.query(ForumComment).filter(ForumComment.id == comment_id).first()
     
@@ -324,12 +315,11 @@ def delete_comment(comment_id: int, current_user_id: int = Depends(get_current_i
     return {"detail": f"Comment ID {comment_id} successfully deleted."}
 
 @router.patch("/forum/post/{post_id}/update")
-async def update_post(post_id: int, post_data: PostUpdate, id: int = Depends(get_current_id)):
+async def update_post(post_id: int, post_data: PostUpdate, id: int = Depends(get_current_id), db: Session = Depends(get_db)):
     """
     Allows the author of a post to update its title and content.
     """
     
-    db: Session = SessionLocal()
     
     try:
         # 1. Fetch the existing post
@@ -365,16 +355,12 @@ async def update_post(post_id: int, post_data: PostUpdate, id: int = Depends(get
         db.rollback() # Rollback the transaction on any error
         # In a production environment, log the error 'e' here
         raise HTTPException(status_code=500, detail="Internal server error during post update.")
-        
-    finally:
-        db.close()
 
 @router.patch("/forum/comment/{comment_id}/update")
-async def update_comment(comment_id: int, content: str = Form(...), user: int = Depends(get_current_id)):
+async def update_comment(comment_id: int, content: str = Form(...), user: int = Depends(get_current_id), db: Session = Depends(get_db)):
     """
     Allows the author of a comment to update its content.
     """
-    db: Session = SessionLocal()
     
     try:
         # 1. Fetch the existing comment
@@ -404,6 +390,3 @@ async def update_comment(comment_id: int, content: str = Form(...), user: int = 
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail="Internal server error during comment update.")
-        
-    finally:
-        db.close()

@@ -100,16 +100,9 @@ db_dirty = False
 
 
 def reseed() -> None:
-    import gc
-
     from app.database import engine
     from tests import seed
 
-    # Many handlers open a session and never close it. Collect those now,
-    # while the database still exists, so their connections are returned
-    # cleanly instead of failing later in an unrelated test. BE2-4 (get_db)
-    # removes the need for this.
-    gc.collect()
     engine.dispose()
     seed.recreate_database()
     seed.seed()

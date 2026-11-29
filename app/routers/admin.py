@@ -12,7 +12,7 @@ from sqlalchemy import String
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import select, cast, delete
 
-from app.database import SessionLocal
+from app.database import get_db
 from app.dependencies import get_current_role
 from app.limiter import limiter
 from app.models import NewUsers, RegisteredUsers, TeacherList
@@ -22,10 +22,9 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 @router.post("/admin/generate_teacher_report/")
-async def generate_teacher_report(state: str = Form(...), county: str = Form(None), district: str = Form(None), school: str = Form(None), role: str = Depends(get_current_role)):
+async def generate_teacher_report(state: str = Form(...), county: str = Form(None), district: str = Form(None), school: str = Form(None), role: str = Depends(get_current_role), db: Session = Depends(get_db)):
     if role != 'admin':
         raise HTTPException(status_code=403, detail="Access denied: Only administrators can generate reports.")
-    db: Session = SessionLocal()
     try:
         # Step 1: Dynamically filter TeacherList based on provided fields (excluding regUserID)
         query = select(
@@ -99,17 +98,13 @@ async def generate_teacher_report(state: str = Form(...), county: str = Form(Non
         logger.error(f"Report generation error: {str(e)}")
         raise HTTPException(status_code=500, detail="Internal Server Error")
 
-    finally:
-        db.close()
-
 @router.post("/profile/delete/")
-async def admin_delete_user_account(target_email: str = Form(...), admin_secret_input: str = Form(...),current_role: str = Depends(get_current_role)):
+async def admin_delete_user_account(target_email: str = Form(...), admin_secret_input: str = Form(...),current_role: str = Depends(get_current_role), db: Session = Depends(get_db)):
     """
     Allows an authenticated 'admin' user to delete *any* user account 
     by providing the target user's email and a secret key via form submission.
     Deletes the associated teacher entry and the registered user account.
     """
-    db: Session = SessionLocal()
     
     # 1. ROLE CHECK: Ensure the current user is an admin
     if not current_role or current_role != 'admin':
@@ -157,8 +152,6 @@ async def admin_delete_user_account(target_email: str = Form(...), admin_secret_
         print(f"Error during administrative account deletion for {target_email}: {str(e)}")
         logger.error(f"Internal Server Error: {str(e)}") 
         raise HTTPException(status_code=500, detail=f"Internal Server Error")
-    finally:
-        db.close()
 
 @router.post("/admin/create_admin/")
 @limiter.limit("5/minute")
@@ -168,7 +161,7 @@ async def create_admin_account(
     password: str = Form(...),
     confirm_password: str = Form(...),
     admin_secret_input: str = Form(...),
-    current_role: str = Depends(get_current_role)
+    current_role: str = Depends(get_current_role), db: Session = Depends(get_db)
 ):
     """
     Allows an authenticated 'admin' user, who also supplies the server's admin
@@ -190,7 +183,6 @@ async def create_admin_account(
     if len(password) < 8:
         raise HTTPException(status_code=400, detail="Password must be at least 8 characters long.")
 
-    db: Session = SessionLocal()
     try:
         # 4. Make sure this email isn't already in use, in either table
         existing_registered = db.execute(
@@ -220,5 +212,3 @@ async def create_admin_account(
         db.rollback()
         logger.error(f"Error creating admin account: {str(e)}")
         raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()

@@ -281,8 +281,8 @@ def test_teacher_of_the_day_when_everyone_was_featured_recently(fresh_db):
             teacher.last_TOD = now - datetime.timedelta(days=1, hours=i)
         db.commit()
         oldest = db.query(TeacherList).order_by(TeacherList.last_TOD).first().url_id
-    picked = teachers.fetch_teacher_for_tod()
-    assert picked is not None and picked.url_id == oldest
+        picked = teachers.fetch_teacher_for_tod(db)
+        assert picked is not None and picked.url_id == oldest
 
     outbox = fresh_db
     jobs.daily_job()

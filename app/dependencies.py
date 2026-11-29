@@ -2,8 +2,8 @@
 import logging
 from fastapi import HTTPException, Request, Depends
 from sqlalchemy.sql import select
+from sqlalchemy.orm import Session
 
-from app.database import SessionLocal
 from app.models import TeacherList
 from app.config import settings
 
@@ -21,8 +21,7 @@ def get_current_email(request: Request):
 def get_index_cookie(index: str, request: Request):
     return request.session.get(index, None)
 
-def store_my_cookies(request: Request, id: int = Depends(get_current_id)):
-    db = SessionLocal()
+def store_my_cookies(request: Request, id: int, db: Session):
     try:
         query = select(TeacherList).where(TeacherList.regUserID == id)
         result = db.execute(query)
@@ -39,8 +38,6 @@ def store_my_cookies(request: Request, id: int = Depends(get_current_id)):
     except Exception as e:
         logger.error(f"Internal Server Error: {str(e)}") 
         raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
 
 def verify_cronjob_request(request: Request):
     secret = request.headers.get("x-secret-key")

@@ -18,7 +18,7 @@ def daily_job():
     db = SessionLocal()
     try:
         # Picks a teacher who hasn't been Teacher of the Day in the last 90 days
-        chosen_teacher = fetch_teacher_for_tod()
+        chosen_teacher = fetch_teacher_for_tod(db)
 
         if chosen_teacher:
             teacher_info = {
