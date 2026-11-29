@@ -82,7 +82,7 @@ def test_pending_validation_email(outbox):
     """Wednesday job: tells teachers in a district who is waiting."""
     from app.services import jobs
 
-    jobs.wednesday_job()
+    jobs.run_job("district-validation-digest")
     outbox.sent.sort(key=lambda m: m["recipients"]["to"][0]["address"])
     check_golden("pending_validation", outbox.sent)
 
@@ -92,7 +92,7 @@ def test_profile_reminder_email(outbox):
     """Tuesday job: validated users who have not made a profile."""
     from app.services import jobs
 
-    jobs.tuesday_job()
+    jobs.run_job("profile-reminders")
     check_golden("profile_reminder", outbox.sent)
 
 
@@ -101,7 +101,7 @@ def test_validation_reminder_email(outbox):
     """Thursday job: registered users still waiting for validation."""
     from app.services import jobs
 
-    jobs.thursday_job()
+    jobs.run_job("validation-reminders")
     check_golden("validation_reminder", outbox.sent)
 
 
@@ -109,9 +109,10 @@ def test_validation_reminder_email(outbox):
 def test_password_reset_email(outbox, monkeypatch):
     from app import database
     from app import models
-    from app.routers import auth
+    from app.passwords import hash_reset_token
+    from app.services import accounts
 
-    monkeypatch.setattr(auth.secrets, "token_urlsafe", lambda n: FIXED_TOKEN)
+    monkeypatch.setattr(accounts.secrets, "token_urlsafe", lambda n: FIXED_TOKEN)
     c = helpers.client()
     response = c.post("/profile/forgot_password/", data={"email": "bob@example.com"})
     assert response.status_code == 200
@@ -120,7 +121,8 @@ def test_password_reset_email(outbox, monkeypatch):
     finally:
         # Leave the seeded database as it was for other tests.
         db = database.SessionLocal()
-        db.query(models.PasswordResetToken).filter(models.PasswordResetToken.token == FIXED_TOKEN).delete()
+        db.query(models.PasswordResetToken).filter(
+            models.PasswordResetToken.token == hash_reset_token(FIXED_TOKEN)).delete()
         db.commit()
         db.close()
 

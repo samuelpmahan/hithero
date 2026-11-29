@@ -33,6 +33,7 @@ POST /admin/create_admin/
 POST /admin/generate_teacher_report/
 POST /api/contact_us/
 POST /api/index_teachers/
+POST /api/v1/internal/jobs/{name}
 POST /forum/create_post
 POST /forum/posts/{post_id}/comment
 POST /forum/posts/{post_id}/vote

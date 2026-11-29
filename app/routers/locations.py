@@ -1,119 +1,69 @@
-"""Location lookup routes: state/county/district/school dropdown data and the teacher index."""
+"""Location lookup routes: state/county/district/school dropdown data and the teacher index.
+
+get_* lists come from the schools directory (registration form);
+index_* lists come from teachers who have a page (Donate page).
+"""
 from fastapi import APIRouter, Depends, Form, HTTPException
-from sqlalchemy import String
 from sqlalchemy.orm import Session
-from sqlalchemy.sql import select, cast
 
 from app.database import get_db
-from app.models import School, TeacherList
+from app.repositories import schools, teachers
 
 router = APIRouter()
+
+
+def _sorted_or_message(names: list[str], message: str):
+    return sorted(names) if names else {"message": message}
+
 
 #api gets a list of states from statecoutny table
 @router.get("/api/get_states/")
 def get_states(db: Session = Depends(get_db)):
-    states = db.query(School.state).distinct().all()
-    return sorted([state[0] for state in states])
+    return sorted(schools.list_states(db))
 
 #api gets the names of the counties in the desired state
 @router.get("/api/get_counties/{state}")
 def get_counties(state: str, db: Session = Depends(get_db)):
-    query = select(School.county).distinct().where(School.state == state)
-    result = db.execute(query)
-    counties = result.fetchall()
-    if counties:
-        county_names = sorted([county[0] for county in counties])
-        return county_names
-    else:
-        return {"message": f"No counties found for state: {state}"}
+    return _sorted_or_message(schools.list_counties(db, state), f"No counties found for state: {state}")
 
 #api gets the names of the school districts in the desired county and state
 @router.get("/api/get_districts/{state}/{county}")
 def get_districts(state: str, county: str, db: Session = Depends(get_db)):
-    query = select(School.district).distinct().where((School.state == state) & (School.county == county))
-    result = db.execute(query)
-    districts = result.fetchall()
-    if districts:
-        district_names = sorted([district[0] for district in districts])
-        return district_names
-    else:
-        return {"message": f"No districts found for state: {state} and county: {county}"}
+    return _sorted_or_message(schools.list_districts(db, state, county),
+                              f"No districts found for state: {state} and county: {county}")
 
 #api gets the names of the school in the desired district, coutny, and state
 @router.get("/api/get_schools/{state}/{county}/{district}")
 def get_schools(state: str, county: str, district: str, db: Session = Depends(get_db)):
-    query = select(School.school_name).distinct().where((School.state == state) & (School.county == county) & (School.district == district))
-    result = db.execute(query)
-    schools = result.fetchall()
-    if schools:
-        school_names = sorted([school[0] for school in schools])
-        return school_names
-    else:
-        return {"message": f"No schools found for state: {state}, county: {county}, and district: {district}"}
+    return _sorted_or_message(schools.list_schools(db, state, county, district),
+                              f"No schools found for state: {state}, county: {county}, and district: {district}")
 
 #api gets a list of states from statecoutny table
 @router.get("/api/index_states/")
 def index_states(db: Session = Depends(get_db)):
-    states = db.query(cast(TeacherList.state, String)).distinct().all()
-    return sorted([state[0] for state in states])
+    return sorted(teachers.index_states(db))
 
 #api gets the names of the counties in the desired state
 @router.get("/api/index_counties/{state}")
 def index_counties(state: str, db: Session = Depends(get_db)):
-    query = select(cast(TeacherList.county, String)).distinct().where(cast(TeacherList.state, String) == state)
-    result = db.execute(query)
-    counties = result.fetchall()
-    if counties:
-        county_names = sorted([county[0] for county in counties])
-        return county_names
-    else:
-        return {"message": f"No counties found for state: {state}"}
+    return _sorted_or_message(teachers.index_counties(db, state), f"No counties found for state: {state}")
 
 #api gets the names of the school districts in the desired county and state
 @router.get("/api/index_districts/{state}/{county}")
 def index_districts(state: str, county: str, db: Session = Depends(get_db)):
-    query = select(cast(TeacherList.district, String)).distinct().where((cast(TeacherList.state, String) == state) & (cast(TeacherList.county, String) == county))
-    result = db.execute(query)
-    districts = result.fetchall()
-    if districts:
-        district_names = sorted([district[0] for district in districts])
-        return district_names
-    else:
-        return {"message": f"No districts found for state: {state} and county: {county}"}
+    return _sorted_or_message(teachers.index_districts(db, state, county),
+                              f"No districts found for state: {state} and county: {county}")
 
 #api gets the names of the school in the desired district, coutny, and state
 @router.get("/api/index_schools/{state}/{county}/{district}")
 def index_schools(state: str, county: str, district: str, db: Session = Depends(get_db)):
-    query = select(cast(TeacherList.school, String)).distinct().where((cast(TeacherList.state, String) == state) & (cast(TeacherList.county, String) == county) & (cast(TeacherList.district, String) == district))       
-    result = db.execute(query)
-    schools = result.fetchall()
-    if schools:
-        school_names = sorted([school[0] for school in schools])
-        return school_names
-    else:
-        return {"message": f"No schools found for state: {state}, county: {county}, and district: {district}"}
+    return _sorted_or_message(teachers.index_schools(db, state, county, district),
+                              f"No schools found for state: {state}, county: {county}, and district: {district}")
 
 ###api gets the teachers and their url_id for the index
 @router.post("/api/index_teachers/")
 def index_teachers(state: str = Form(...),county: str = Form(None),district: str = Form(None),school: str = Form(None), db: Session = Depends(get_db)):
-    query = select(TeacherList.name, TeacherList.url_id).where(
-        (cast(TeacherList.state, String) == state)
-    )
-
-    if county:
-        query = query.where(cast(TeacherList.county, String) == county)
-    if district:
-        query = query.where(cast(TeacherList.district, String) == district)
-    if school:
-        query = query.where(cast(TeacherList.school, String) == school)
-
-    result = db.execute(query)
-    teachers = result.fetchall()
-
-    if teachers:
-        return [{"name": teacher.name, "url_id": teacher.url_id} for teacher in teachers]
-    else:
-        raise HTTPException(
-            status_code=404,
-            detail="No teachers found with the given criteria."
-        )
+    matches = teachers.search(db, state, county, district, school)
+    if not matches:
+        raise HTTPException(status_code=404, detail="No teachers found with the given criteria.")
+    return [{"name": teacher.name, "url_id": teacher.url_id} for teacher in matches]

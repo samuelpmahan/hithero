@@ -50,3 +50,23 @@ def test_async_routes_await_something():
             if isinstance(node, ast.AsyncFunctionDef) and not any(isinstance(n, ast.Await) for n in ast.walk(node)):
                 offenders.append(f"{path.name}:{node.name}")
     assert offenders == []
+
+
+def test_queries_live_in_repositories():
+    """BE2-10: only app/repositories builds queries. Routes and services call
+    repository functions instead of using select/insert/update/delete or db.query."""
+    import re
+
+    query_code = re.compile(r"from sqlalchemy(\.sql)? import .*\b(select|insert|update|delete|cast)\b|db\.query\(|db\.execute\(")
+    offenders = sorted(
+        str(p.relative_to(ROOT)) for p in APP.rglob("*.py")
+        if "repositories" not in p.parts and p.name not in ("database.py", "models.py")
+        and query_code.search(p.read_text(encoding="utf-8"))
+    )
+    assert offenders == []
+
+
+def test_importing_the_models_needs_no_database():
+    """BE2-5: tables are created at startup (main.py's lifespan), not when models.py is imported."""
+    assert "create_all" not in (APP / "models.py").read_text(encoding="utf-8")
+    assert "create_all" in (APP / "main.py").read_text(encoding="utf-8")

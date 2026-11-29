@@ -1,12 +1,12 @@
 """Shared request helpers: who is logged in (and what they may do), session getters, and the cronjob secret check."""
 import logging
+import secrets
 from dataclasses import dataclass
 from fastapi import HTTPException, Request, status
-from sqlalchemy.sql import select
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.models import TeacherList
+from app.repositories import teachers
 
 logger = logging.getLogger(__name__)
 
@@ -23,22 +23,21 @@ def get_index_cookie(index: str, request: Request):
     return request.session.get(index, None)
 
 def store_my_cookies(request: Request, id: int, db: Session):
-    query = select(TeacherList).where(TeacherList.regUserID == id)
-    result = db.execute(query)
-    teacher_data = result.fetchone()
-    if teacher_data:
-        name, state, county, district, school = teacher_data[0].name, teacher_data[0].state, teacher_data[0].county, teacher_data[0].district, teacher_data[0].school
-        request.session["state"] = state
-        request.session["county"] = county
-        request.session["district"] = district
-        request.session["school"] = school
-        request.session["teacher"] = name
-    else:
+    """Put the user's own teacher page in the session (404 if they have none)."""
+    teacher = teachers.get_by_user_id(db, id)
+    if not teacher:
         raise HTTPException(status_code=404, detail="Your account does not have a database listing")
+    request.session["state"] = teacher.state
+    request.session["county"] = teacher.county
+    request.session["district"] = teacher.district
+    request.session["school"] = teacher.school
+    request.session["teacher"] = teacher.name
 
 def verify_cronjob_request(request: Request):
-    secret = request.headers.get("x-secret-key")
-    if not secret or secret != settings.internal_job_secret:
+    """The cron endpoints need the shared secret in the x-secret-key header."""
+    secret = request.headers.get("x-secret-key", "")
+    expected = settings.internal_job_secret
+    if not expected or not secrets.compare_digest(secret.encode(), expected.encode()):
         raise HTTPException(status_code=403, detail="Forbidden")
 
 

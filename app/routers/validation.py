@@ -1,93 +1,46 @@
-"""Validation routes: approving, listing, deleting, reporting, and marking new users as emailed."""
-import logging
-from fastapi import APIRouter, Depends, HTTPException, Request
-from sqlalchemy import String
-from sqlalchemy.sql import select, cast, delete, insert, update
+"""Validation routes: approving, listing, deleting, reporting, and marking new users as emailed.
+
+Who may approve whom is decided in services/validation.py.
+"""
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import CurrentUser, get_index_cookie, require_admin, require_member, store_my_cookies
-from app.models import NewUsers, RegisteredUsers, TeacherList
-from app.services.emailer import send_validation_email
+from app.dependencies import CurrentUser, require_admin, require_member, store_my_cookies
+from app.services import validation
 
-logger = logging.getLogger(__name__)
 router = APIRouter()
 
 # Endpoint to move a user from new_users to registered_users and delete item in new_users
 @router.post("/validation/validate_user/{user_email}")
 def move_user(user_email: str, caller: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
-    query = select(NewUsers).where(cast(NewUsers.email, String) == cast(user_email, String))
-    result = db.execute(query)
-    user = result.fetchone()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found in new_users")
-
-    # Teachers can only validate users within their own district
-    if caller.role == 'teacher':
-        teacher_record = db.execute(select(TeacherList).where(TeacherList.regUserID == caller.id)).fetchone()
-        if not teacher_record or (
-            user[0].state != teacher_record[0].state or
-            user[0].county != teacher_record[0].county or
-            user[0].district != teacher_record[0].district
-        ):
-            raise HTTPException(status_code=403, detail="You can only validate teachers in your own district.")
-    
-    query = insert(RegisteredUsers).values(email=user[0].email, password=user[0].password, role=user[0].role, phone_number = user[0].phone_number)
-    db.execute(query)
-    delete_query = delete(NewUsers).where(cast(NewUsers.email, String) == cast(user_email, String))
-    db.execute(delete_query)
-    db.commit()
-    send_validation_email(user[0].email)        
+    validation.validate(db, caller, user_email)
     return {"message": "User validated."}
 
 #gets a list of unverified users to validate based on the role of the user
 @router.get("/api/validation_list/")
 def validation_page(request: Request, caller: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
-    role, id = caller.role, caller.id
-    if role == "admin":
-        query = select(NewUsers)
-        result = db.execute(query)
-        new_users = result.fetchall()
-        return {"new_users": [{"name": user[0].name, "email": user[0].email, "state": user[0].state, "district": user[0].district, "school": user[0].school, "phone_number": user[0].phone_number, "report": user[0].report, "emailed": user[0].emailed} for user in new_users], "role": role}
-    if role == 'teacher':
-        store_my_cookies(request, id, db)
-        state = get_index_cookie('state', request)
-        county = get_index_cookie('county', request)
-        district = get_index_cookie('district', request)
-        query = select(NewUsers).where(
-            (cast(NewUsers.state, String) == state) &
-            (cast(NewUsers.county, String) == county) &
-            (cast(NewUsers.district, String) == district)
-        )
-        result = db.execute(query)
-        new_users = result.fetchall()
-        return {"new_users": [{"name": user[0].name, "email": user[0].email, "state": user[0].state, "district": user[0].district, "school": user[0].school, "phone_number": user[0].phone_number, "report": user[0].report, "emailed": user[0].emailed} for user in new_users], "role": role}
+    if caller.role == "teacher":
+        # Puts the teacher's own district in the session (404 if they have no page yet).
+        store_my_cookies(request, caller.id, db)
+    session = request.session
+    new_users = validation.pending_for(db, caller.role, session.get("state"), session.get("county"), session.get("district"))
+    return {"new_users": new_users, "role": caller.role}
 
 # Endpoint to  users
 @router.post("/validation/delete_user/{user_email}")
 def delete_user(user_email: str, caller: CurrentUser = Depends(require_admin), db: Session = Depends(get_db)):
-    query = select(NewUsers).where(cast(NewUsers.email, String) == cast(user_email, String))
-    result = db.execute(query)
-    user = result.fetchone()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found in new_users")
-    delete_query = delete(NewUsers).where(cast(NewUsers.email, String) == cast(user_email, String))
-    db.execute(delete_query)
-    db.commit()
+    validation.delete(db, user_email)
     return {"message": "User deleted successfully."}
 
 # Function to report a user in validation
 @router.post("/validation/report_user/{user_email}")
 def report_user(user_email: str, user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
-    update_query = update(NewUsers).where(cast(NewUsers.email, String) == cast(user_email, String)).values(report=1)
-    db.execute(update_query)
-    db.commit()
+    validation.flag(db, user_email, report=1)
     return {"message": "User reported."}
 
 # Endpoint to mark that a new users has been emailed
 @router.post("/validation/emailed_user/{user_email}")
 def emailed_user(user_email: str, user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
-    update_query = update(NewUsers).where(cast(NewUsers.email, String) == cast(user_email, String)).values(emailed=1)
-    db.execute(update_query)
-    db.commit()
+    validation.flag(db, user_email, emailed=1)
     return {"message": "User emailed."}
