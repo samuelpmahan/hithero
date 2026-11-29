@@ -15,6 +15,7 @@ from app.limiter import limiter
 from app.models import NewUsers, RegisteredUsers, PasswordResetToken
 from app.services.emailer import render_email_template, send_email, send_registration_email
 from app.utils import verify_recaptcha
+from app.config import settings
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -144,7 +145,7 @@ async def forgot_password(request: Request, email: str = Form(...)):
             db.add(reset_token)
             db.commit()
             # Send email with link instead of temp password
-            reset_link = f"https://www.helpteachers.net/pages/reset_password.html?token={token}"
+            reset_link = f"{settings.base_url}/pages/reset_password.html?token={token}"
             template_data = {
                 'recipient_name': email,
                 'message_body': (

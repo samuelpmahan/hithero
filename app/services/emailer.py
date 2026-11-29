@@ -1,6 +1,6 @@
 """Email sending: the HTML template renderer, the Azure sender, and every email type the site sends."""
-import os
 from azure.communication.email import EmailClient
+from app.config import settings
 
 def render_email_template(template_path: str, data: dict) -> str:
     """
@@ -20,8 +20,8 @@ def send_email(recipient_email: str, subject: str, html_message: str, plain_mess
     Sends an email using Azure Communication Services Email.
     """
     try:
-        connection_string = os.getenv("AZURE_EMAIL_CONNECTION_STRING")
-        sender_address = os.getenv("AZURE_EMAIL_SENDER")
+        connection_string = settings.azure_email_connection_string
+        sender_address = settings.azure_email_sender
 
         client = EmailClient.from_connection_string(connection_string)
 
@@ -123,7 +123,7 @@ def send_teacher_of_the_day_email(recipient_email: str, recipient_name: str, url
             "Congratulations! You've been chosen as today's 'Teacher of the Day' at Homeroom Heroes! "
             "Your profile is now featured on our homepage, giving you extra visibility. "
             "Remember to share your unique page with your community. "
-            f"www.HelpTeachers.net/teacher/{url_id}"
+            f"{settings.display_host}/teacher/{url_id}"
         )
     }
 
@@ -156,7 +156,7 @@ def send_profile_reminder_email(recipient_email: str):
             "You're almost there! Your registration with us has been "
             "successfully validated, but you haven't created your profile yet. "
             "Please log in and complete your profile to start receiving support from our community.\n"
-            "www.HelpTeachers.net/pages/login.html"
+            f"{settings.display_host}/pages/login.html"
         )
     }
 

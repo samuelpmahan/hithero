@@ -1,11 +1,11 @@
 """Shared request helpers: session getters and the cronjob secret check."""
-import os
 import logging
 from fastapi import HTTPException, Request, Depends
 from sqlalchemy.sql import select
 
 from app.database import SessionLocal
 from app.models import TeacherList
+from app.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -44,5 +44,5 @@ def store_my_cookies(request: Request, id: int = Depends(get_current_id)):
 
 def verify_cronjob_request(request: Request):
     secret = request.headers.get("x-secret-key")
-    if not secret or secret != os.getenv("INTERNAL_JOB_SECRET"):
+    if not secret or secret != settings.internal_job_secret:
         raise HTTPException(status_code=403, detail="Forbidden")

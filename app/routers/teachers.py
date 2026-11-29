@@ -15,6 +15,7 @@ from app.database import SessionLocal
 from app.dependencies import get_current_email, get_current_id, get_current_role, get_index_cookie
 from app.models import RegisteredUsers, TeacherList
 from app.services.teachers import fetch_random_teacher
+from app.config import settings
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -418,7 +419,7 @@ async def get_teacher_url(request: Request):
         token = result.fetchone()
         if not token:
             raise HTTPException(status_code=404, detail="No matching teacher found")
-        url = "www.HelpTeachers.net/teacher/" + token[0]
+        url = f"{settings.display_host}/teacher/" + token[0]
         return {"url": url}  # Return as JSON
     except Exception as e:
         logger.error(f"Internal Server Error: {str(e)}") 

@@ -9,17 +9,17 @@ from starlette.middleware.sessions import SessionMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-# config must be imported first: it runs load_dotenv() before SECRET_KEY is read below
-from app import config
+# config must be imported first: it reads every setting and fails fast if one is missing
+from app.config import settings
 from app.limiter import limiter
 from app import models  # makes sure every table is defined (and created) at startup
 from app.routers import site, internal, auth, validation, teachers, locations, forum, admin, promo
 
 app = FastAPI()
-app.add_middleware(SessionMiddleware, secret_key=os.getenv("SECRET_KEY"), https_only=True)
+app.add_middleware(SessionMiddleware, secret_key=settings.secret_key, https_only=True)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://www.helpteachers.net", "https://helpteachers.net"],
+    allow_origins=settings.cors_origins,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["*"],

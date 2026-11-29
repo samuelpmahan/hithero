@@ -1,7 +1,6 @@
 """Admin routes: teacher PDF report, deleting any user account, and creating admin accounts."""
 import io
 import logging
-import os
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from passlib.hash import sha256_crypt
@@ -17,6 +16,7 @@ from app.database import SessionLocal
 from app.dependencies import get_current_role
 from app.limiter import limiter
 from app.models import NewUsers, RegisteredUsers, TeacherList
+from app.config import settings
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -116,8 +116,7 @@ async def admin_delete_user_account(target_email: str = Form(...), admin_secret_
         raise HTTPException(status_code=403, detail="Forbidden. Only administrators can delete user accounts.")
 
     # 2. SECRET CHECK: Ensure the provided secret matches the server configuration
-    # The user-provided prompt suggests checking os.getenv("DATABASE_SERVER")
-    ADMIN_SECRET = os.getenv("admin_secret")
+    ADMIN_SECRET = settings.admin_secret
     
     if not ADMIN_SECRET or admin_secret_input != ADMIN_SECRET:
         raise HTTPException(status_code=403, detail="Invalid administrator secret provided.")
@@ -181,7 +180,7 @@ async def create_admin_account(
         raise HTTPException(status_code=403, detail="Forbidden. Only administrators can create admin accounts.")
 
     # 2. SECRET CHECK: Same server secret used for other sensitive admin actions
-    ADMIN_SECRET = os.getenv("admin_secret")
+    ADMIN_SECRET = settings.admin_secret
     if not ADMIN_SECRET or admin_secret_input != ADMIN_SECRET:
         raise HTTPException(status_code=403, detail="Invalid administrator secret provided.")
 

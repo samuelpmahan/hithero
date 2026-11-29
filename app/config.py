@@ -1,11 +1,51 @@
-"""Central configuration: environment variables and constants shared across the app."""
-import os
-from dotenv import load_dotenv
+"""Central configuration: every setting the app reads, plus constants shared across the app.
 
-# Must run before any os.getenv() call below
-load_dotenv()
+Settings come from environment variables, or from a .env file for local runs.
+They are read once, when this module is imported, into one typed `settings`
+object. A missing required setting (SECRET_KEY or a database value) stops the
+app at startup and names the variable, instead of failing mid-request later.
 
-RECAPTCHA_SECRET_KEY=os.getenv("SERVER_KEY_CAPTCHA")
+Use it anywhere with:  from app.config import settings
+"""
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    # Names are case-insensitive: SECRET_KEY and secret_key are the same setting.
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    # Sessions
+    secret_key: str
+
+    # Database
+    database_server: str
+    database_name: str
+    database_uid: str
+    database_password: str
+    database_port: int = 1433
+    database_driver: str = "ODBC Driver 18 for SQL Server"
+    # Extra ODBC connection options as JSON, e.g. {"TrustServerCertificate": "yes"}
+    database_options: dict[str, str] = {}
+
+    # Azure Communication Services email
+    azure_email_connection_string: str | None = None
+    azure_email_sender: str | None = None
+
+    # reCAPTCHA server key
+    server_key_captcha: str | None = None
+
+    # Shared secrets for the cron job endpoints and admin-only actions
+    internal_job_secret: str | None = None
+    admin_secret: str | None = None
+
+    # Public site
+    base_url: str = "https://www.helpteachers.net"
+    # How the site's address is written in email and share-link text
+    display_host: str = "www.HelpTeachers.net"
+    cors_origins: list[str] = ["https://www.helpteachers.net", "https://helpteachers.net"]
+
+
+settings = Settings()
 
 ###content cleanup and formatting for forum
 ALLOWED_TAGS = ["b", "i", "em", "strong", "a", "p", "br"]
@@ -32,16 +72,6 @@ CRONJOB_ALLOWED_IPS = {
     "128.140.8.200",
     "91.99.23.109",
 }
-
-# Load environment variables
-DATABASE_SERVER = os.getenv("DATABASE_SERVER")
-DATABASE_NAME = os.getenv("DATABASE_NAME")
-DATABASE_UID = os.getenv("DATABASE_UID")
-DATABASE_PASSWORD = os.getenv("DATABASE_PASSWORD")
-DATABASE_PORT = os.getenv("DATABASE_PORT")
-
-# Construct SQLAlchemy database URL
-SQLALCHEMY_DATABASE_URL = f"mssql+pyodbc://{DATABASE_UID}:{DATABASE_PASSWORD}@{DATABASE_SERVER}:{DATABASE_PORT}/{DATABASE_NAME}?driver=ODBC+Driver+18+for+SQL+Server"
 
 # Maximum allowed file size in bytes (e.g., 1MB)
 MAX_FILE_SIZE = 1 * 1024 * 1024
