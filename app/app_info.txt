@@ -1,22 +1,35 @@
-main.py            app, middleware, mounts, error pages, the one 500 handler, router registration
+main.py            app, middleware, mounts, error pages, the one 500 handler, router registration;
+                   creates missing tables at startup (not on import)
 config.py          every setting in one Settings object (settings.*), plus shared constants
 database.py        engine, SessionLocal, Base, and get_db (one session per request)
 limiter.py         the shared rate limiter
-models.py          8 tables + create_all
+models.py          8 tables
 schemas.py         4 Pydantic models
+passwords.py       password hashing (sha256_crypt) and reset-token hashing
 dependencies.py    who is calling (CurrentUser, require_login, require_role,
                    require_admin, require_member), session getters, cron-secret check
 utils.py           site_url/teacher_url links, verify_recaptcha (5s timeout), model_to_dict
 __init__.py        ...it inits...what did you expect (also lets `uvicorn app:app` work)
 templates/
   emails/base.html the HTML email template (Jinja2)
-services/
-  emailer.py       send_email (Azure), send_templated_email, and all 8 email types
+repositories/      every database query, one small function each; never commits
+  users.py         new_users, registered_users, password reset tokens
+  teachers.py      teacher_list (lookups, search, Teacher of the Day)
+  schools.py       the schools directory (dropdowns)
+  forum.py         posts, comments, votes
+services/          the rules; call repositories, commit when a unit of work is done
+  accounts.py      register, login check, passwords, reset links, admin accounts
+  profiles.py      creating and editing a teacher page (url_id, wishlist tag, photo checks)
+  validation.py    who may validate whom
+  forum.py         HTML cleaning, vote counting, who may edit what
+  reports.py       the admin teacher report PDF
   teachers.py      random / teacher-of-the-day picking
-  jobs.py          the 4 scheduled jobs and their helpers
-routers/
+  jobs.py          the 4 scheduled jobs (JOBS) and run_job, which logs each run
+  emailer.py       send_email (Azure), send_templated_email, and all 8 email types
+  errors.py        Invalid (400), Forbidden (403), NotFound (404), Conflict (409)
+routers/           read the request, call a service, shape the answer
   site.py          ads.txt, sitemap, "/", contact_us
-  internal.py      cron endpoints
+  internal.py      POST /internal/jobs/{name} for the cron service (old run-*-job paths still work)
   auth.py          register, login, logout, passwords, /api/profile
   validation.py    validate, list, delete, report, emailed
   teachers.py      profile edits, image, TOD, teacher pages
@@ -33,3 +46,15 @@ How a route is written now:
   - no try/except Exception: raise HTTPException for 400/403/404, and let
     anything unexpected reach the 500 handler in main.py, which logs it
   - read settings from app.config.settings, never os.getenv
+  - no queries in the route: call a service (rules) or a repository (plain reads)
+
+Adding a feature, e.g. "teachers can hide their page":
+  1. repositories/teachers.py   def set_hidden(db, user_id, hidden): db.execute(update(...))
+  2. services/profiles.py       def hide(db, user_id): rules, then repositories call, then db.commit()
+  3. routers/teachers.py        @router.post(...) def hide_page(user = Depends(require_member), db = Depends(get_db))
+  4. a test in tests/test_flows.py
+  A rule that says no raises Invalid / Forbidden / NotFound from services/errors.py.
+
+Adding a scheduled job:
+  write def my_job(db) -> str in services/jobs.py, add it to JOBS, and point the
+  cron service at POST /internal/jobs/my-job with the x-secret-key header.
