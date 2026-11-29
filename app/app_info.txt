@@ -1,23 +1,35 @@
-main.py            app, middleware, mounts, error handlers, router registration
-config.py          .env loading and constants
-database.py        engine, SessionLocal, Base
+main.py            app, middleware, mounts, error pages, the one 500 handler, router registration
+config.py          every setting in one Settings object (settings.*), plus shared constants
+database.py        engine, SessionLocal, Base, and get_db (one session per request)
 limiter.py         the shared rate limiter
 models.py          8 tables + create_all
 schemas.py         4 Pydantic models
-dependencies.py    session getters, cron-secret check
-utils.py           verify_recaptcha, model_to_dict
-__init__.py        ...it inits...what did you expect
+dependencies.py    who is calling (CurrentUser, require_login, require_role,
+                   require_admin, require_member), session getters, cron-secret check
+utils.py           site_url/teacher_url links, verify_recaptcha (5s timeout), model_to_dict
+__init__.py        ...it inits...what did you expect (also lets `uvicorn app:app` work)
+templates/
+  emails/base.html the HTML email template (Jinja2)
 services/
-  emailer.py       template renderer + all email senders
+  emailer.py       send_email (Azure), send_templated_email, and all 8 email types
   teachers.py      random / teacher-of-the-day picking
   jobs.py          the 4 scheduled jobs and their helpers
 routers/
-  site.py          ads.txt, sitemap, "/", contact_us          
-  internal.py      cron endpoints                             
-  auth.py          register, login, logout, passwords, /api/profile  
-  validation.py    validate, list, delete, report, emailed    
-  teachers.py      profile edits, image, TOD, teacher pages   
-  locations.py     state/county/district/school lookups       
-  forum.py         posts, comments, votes                     
-  admin.py         report PDF, delete user, create admin      
-  promo.py         /{token} and promo info, registered last   
+  site.py          ads.txt, sitemap, "/", contact_us
+  internal.py      cron endpoints
+  auth.py          register, login, logout, passwords, /api/profile
+  validation.py    validate, list, delete, report, emailed
+  teachers.py      profile edits, image, TOD, teacher pages
+  locations.py     state/county/district/school lookups
+  forum.py         posts, comments, votes
+  admin.py         report PDF, delete user, create admin
+  promo.py         /{token} and promo info, registered last
+
+How a route is written now:
+  def my_route(..., user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+  - plain def, not async def, unless it awaits something
+  - get the session from get_db; never open SessionLocal() in a route
+  - say who may call it with a require_* dependency (403 for everyone else)
+  - no try/except Exception: raise HTTPException for 400/403/404, and let
+    anything unexpected reach the 500 handler in main.py, which logs it
+  - read settings from app.config.settings, never os.getenv
