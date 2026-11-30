@@ -3,7 +3,7 @@ main.py            app, middleware, mounts, error pages, the one 500 handler, ro
 config.py          every setting in one Settings object (settings.*), plus shared constants
 database.py        engine, SessionLocal, Base, and get_db (one session per request)
 limiter.py         the shared rate limiter
-models.py          8 tables
+models.py          9 tables (validation_audit is new; created at startup)
 schemas.py         4 Pydantic models
 passwords.py       password hashing (argon2id if the columns fit, checked at startup; old
                    sha256_crypt hashes still verify and upgrade at login) and reset-token hashing
@@ -20,10 +20,11 @@ repositories/      every database query, one small function each; never commits
   teachers.py      teacher_list (lookups, search, Teacher of the Day)
   schools.py       the schools directory (dropdowns)
   forum.py         posts, comments, votes
+  audit.py         the validation audit log
 services/          the rules; call repositories, commit when a unit of work is done
   accounts.py      register, login check, passwords, reset links, admin accounts
   profiles.py      creating and editing a teacher page (url_id, wishlist tag, photo checks)
-  validation.py    who may validate whom
+  validation.py    who may validate whom; logs every validation action (audit log)
   forum.py         HTML cleaning, vote counting, who may edit what
   reports.py       the admin teacher report PDF
   teachers.py      random / teacher-of-the-day picking, region image by state

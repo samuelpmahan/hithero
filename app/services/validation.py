@@ -1,12 +1,29 @@
-"""Validating new users: who may see and approve whom."""
+"""Validating new users: who may see and approve whom.
+
+Every action (approve, report, mark-emailed, delete) writes a row to the
+validation audit log in the same transaction, so there is no action without
+its row. Admins read the log on the admin page.
+"""
+import datetime
 
 from sqlalchemy.orm import Session
 
 from app.dependencies import CurrentUser
 from app.models import NewUsers
 from app.services.emailer import send_validation_email
-from app.repositories import teachers, users
+from app.repositories import audit, teachers, users
 from app.services.errors import Forbidden, NotFound
+
+
+def _log(db: Session, caller: CurrentUser, action: str, pending: NewUsers) -> None:
+    audit.add(db, created_at=datetime.datetime.now(datetime.UTC).replace(tzinfo=None), action=action,
+              actor_user_id=caller.id, actor_email=caller.email, actor_role=caller.role,
+              subject_email=pending.email, subject_name=pending.name, state=pending.state,
+              county=pending.county, district=pending.district, school=pending.school)
+
+
+def audit_log(db: Session, limit: int = 200, teachers_only: bool = False):
+    return audit.recent(db, limit, actor_role="teacher" if teachers_only else None)
 
 
 def get_pending(db: Session, pending_id: int) -> NewUsers:
@@ -35,6 +52,7 @@ def approve(db: Session, caller: CurrentUser, pending: NewUsers) -> None:
         if not own or (pending.state, pending.county, pending.district) != (own.state, own.county, own.district):
             raise Forbidden("You can only validate teachers in your own district.")
     address = pending.email
+    _log(db, caller, "approve", pending)
     users.promote_pending(db, pending)
     db.commit()
     send_validation_email(address)
@@ -76,14 +94,20 @@ def check_can_act_on(db: Session, caller: CurrentUser, pending: NewUsers) -> Non
         raise Forbidden("You can only act on teachers in your own district.")
 
 
-def delete(db: Session, email: str) -> None:
-    if not users.email_pending(db, email):
+def delete(db: Session, caller: CurrentUser, email: str) -> None:
+    pending = users.get_pending(db, email)
+    if not pending:
         raise NotFound("User not found in new_users")
+    _log(db, caller, "delete", pending)
     users.delete_pending(db, email)
     db.commit()
 
 
-def flag(db: Session, email: str, **flags: int) -> None:
+def flag(db: Session, caller: CurrentUser, email: str, **flags: int) -> None:
     """Set report=1 or emailed=1 on a pending user."""
+    pending = users.get_pending(db, email)
+    if not pending:
+        raise NotFound("User not found in new_users")
+    _log(db, caller, "report" if flags.get("report") else "mark-emailed", pending)
     users.flag_pending(db, email, **flags)
     db.commit()

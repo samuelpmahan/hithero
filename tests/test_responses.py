@@ -121,6 +121,8 @@ CASES = [
     ("v1_forum_post", None, ["/api/v1/forum/posts/1"]),
     ("v1_forum_post_missing", None, ["/api/v1/forum/posts/999"]),
     ("v1_forum_comments", None, ["/api/v1/forum/posts/1/comments"]),
+    ("v1_validation_log_admin", ADMIN, ["/api/v1/admin/validation-log"]),
+    ("v1_validation_log_teacher", ALICE, ["/api/v1/admin/validation-log"]),
     # Pages (FE3): drawn by the server. A page that needs a login sends
     # visitors to /login?next=...; one for another role answers 403.
     ("page_donate", None, ["/donate"]),
@@ -250,6 +252,7 @@ def test_every_get_route_has_a_case():
         "/api/v1/me/teacher-profile": "v1_my_profile_teacher", "/api/v1/pending-teachers": "v1_pending_admin",
         "/api/v1/partners/{slug}": "v1_partner", "/api/v1/forum/posts": "v1_forum_posts",
         "/api/v1/forum/posts/{post_id}": "v1_forum_post", "/api/v1/forum/posts/{post_id}/comments": "v1_forum_comments",
+        "/api/v1/admin/validation-log": "v1_validation_log_admin",
         "/donate": "page_donate", "/about": "page_about", "/contact": "page_contact", "/partners": "page_partners",
         "/terms": "page_terms", "/wishlist-setup": "page_wishlist_setup", "/login": "page_login",
         "/register": "page_register", "/forgot-password": "page_forgot_password",

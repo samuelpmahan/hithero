@@ -26,6 +26,7 @@ GET /api/profile/
 GET /api/random_teacher/
 GET /api/teacher_of_the_day
 GET /api/teacher_url/
+GET /api/v1/admin/validation-log
 GET /api/v1/forum/posts
 GET /api/v1/forum/posts/{post_id}
 GET /api/v1/forum/posts/{post_id}/comments

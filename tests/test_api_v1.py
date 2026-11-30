@@ -60,6 +60,18 @@ def test_register_then_approve_by_id(fresh_db):
     assert admin.delete(f"{V1}/pending-teachers/{pending['pending@example.com']}").status_code == 204
     assert admin.get(f"{V1}/pending-teachers").json() == []
 
+    # Every action is in the validation log, newest first; refused ones aren't.
+    log = admin.get(f"{V1}/admin/validation-log").json()
+    assert [(e["action"], e["actor_email"], e["actor_role"], e["subject_email"]) for e in log] == [
+        ("delete", "admin@example.com", "admin", "pending@example.com"),
+        ("approve", "alice@example.com", "teacher", "dana@example.com"),
+        ("mark-emailed", "alice@example.com", "teacher", "dana@example.com"),
+    ]
+    assert log[1]["district"] == "Springfield District" and log[1]["subject_name"] == "Dana Diaz"
+    teacher_actions = admin.get(f"{V1}/admin/validation-log?teachers_only=true").json()
+    assert {e["actor_role"] for e in teacher_actions} == {"teacher"} and len(teacher_actions) == 2
+    assert alice.get(f"{V1}/admin/validation-log").status_code == 403
+
 
 def test_password_reset_and_change(fresh_db):
     outbox = fresh_db

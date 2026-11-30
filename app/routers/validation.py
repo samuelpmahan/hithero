@@ -31,19 +31,19 @@ def validation_page(request: Request, caller: CurrentUser = Depends(require_memb
 # Endpoint to  users
 @router.post("/validation/delete_user/{user_email}", dependencies=[OLD_PATH])
 def delete_user(user_email: str, caller: CurrentUser = Depends(require_admin), db: Session = Depends(get_db)):
-    validation.delete(db, user_email)
+    validation.delete(db, caller, user_email)
     return {"message": "User deleted successfully."}
 
 # Function to report a user in validation
 @router.post("/validation/report_user/{user_email}", dependencies=[OLD_PATH])
 def report_user(user_email: str, user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
-    validation.flag(db, user_email, report=1)
+    validation.flag(db, user, user_email, report=1)
     return {"message": "User reported."}
 
 # Endpoint to mark that a new users has been emailed
 @router.post("/validation/emailed_user/{user_email}", dependencies=[OLD_PATH])
 def emailed_user(user_email: str, user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
-    validation.flag(db, user_email, emailed=1)
+    validation.flag(db, user, user_email, emailed=1)
     return {"message": "User emailed."}
 
 
@@ -66,7 +66,7 @@ def approve_pending_teacher(pending_id: int, caller: CurrentUser = Depends(requi
 def report_pending_teacher(pending_id: int, caller: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
     pending = validation.get_pending(db, pending_id)
     validation.check_can_act_on(db, caller, pending)
-    validation.flag(db, pending.email, report=1)
+    validation.flag(db, caller, pending.email, report=1)
     return {"message": "User reported."}
 
 
@@ -74,11 +74,11 @@ def report_pending_teacher(pending_id: int, caller: CurrentUser = Depends(requir
 def mark_pending_teacher_emailed(pending_id: int, caller: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
     pending = validation.get_pending(db, pending_id)
     validation.check_can_act_on(db, caller, pending)
-    validation.flag(db, pending.email, emailed=1)
+    validation.flag(db, caller, pending.email, emailed=1)
     return {"message": "User emailed."}
 
 
 @router.delete("/api/v1/pending-teachers/{pending_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_pending_teacher(pending_id: int, caller: CurrentUser = Depends(require_admin), db: Session = Depends(get_db)):
-    validation.delete(db, validation.get_pending(db, pending_id).email)
+    validation.delete(db, caller, validation.get_pending(db, pending_id).email)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

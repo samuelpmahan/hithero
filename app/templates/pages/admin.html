@@ -73,6 +73,31 @@
         </section>
 
         <section class="bg-white p-8 rounded-lg shadow-xl text-gray-800 mt-8">
+            <h2 class="text-3xl font-bold text-green-800 mb-2 text-center">Validation Log</h2>
+            <p class="text-sm text-gray-600 mb-4 text-center">Who approved, reported, marked or deleted which sign-up, newest first.</p>
+            <label class="flex items-center gap-2 mb-4 text-sm">
+                <input type="checkbox" id="auditTeachersOnly" checked>
+                Only actions taken by teachers (validating someone in their own district)
+            </label>
+            <div class="overflow-x-auto border border-gray-200 rounded-lg">
+                <table class="w-full text-left text-sm">
+                    <thead>
+                        <tr class="bg-green-800 text-white uppercase text-xs">
+                            <th class="py-2 px-3">When</th>
+                            <th class="py-2 px-3">Action</th>
+                            <th class="py-2 px-3">By</th>
+                            <th class="py-2 px-3">Sign-up</th>
+                            <th class="py-2 px-3">School / District</th>
+                        </tr>
+                    </thead>
+                    <tbody id="auditTableBody" class="divide-y divide-gray-200">
+                        <tr><td colspan="5" class="py-4 text-center text-gray-500">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="bg-white p-8 rounded-lg shadow-xl text-gray-800 mt-8">
             <h2 class="text-3xl font-bold text-green-800 mb-6 text-center">Create Admin Account</h2>
             <form id="create-admin-form" class="space-y-6">
                 <div>

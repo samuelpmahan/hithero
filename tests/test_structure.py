@@ -121,3 +121,14 @@ def test_pages_using_the_location_picker_load_it():
     calls = {p.stem for p in (PAGE_JS / "pages").glob("*.js") if "initLocationPicker(" in p.read_text()}
     loads = {p.stem for p in (TEMPLATES / "pages").glob("*.html") if "/static/js/location-picker.js" in p.read_text()}
     assert calls == loads
+
+
+def test_page_scripts_spell_out_tailwind_classes():
+    """FE3-7: the Tailwind build only keeps class names it can read whole, so
+    a script must not build one from pieces like `bg-${color}-600`."""
+    import re
+
+    pieced = re.compile(r"(class=\"|className|classList)[^\n]*([a-z]-\$\{|\}-[0-9]{2,3}\b)")
+    offenders = [f"{p.name}:{n}" for p in sorted(PAGE_JS.rglob("*.js"))
+                 for n, line in enumerate(p.read_text().splitlines(), 1) if pieced.search(line)]
+    assert offenders == []
