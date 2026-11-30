@@ -5,7 +5,8 @@ database.py        engine, SessionLocal, Base, and get_db (one session per reque
 limiter.py         the shared rate limiter
 models.py          8 tables
 schemas.py         4 Pydantic models
-passwords.py       password hashing (sha256_crypt) and reset-token hashing
+passwords.py       password hashing (argon2id if the columns fit, checked at startup; old
+                   sha256_crypt hashes still verify and upgrade at login) and reset-token hashing
 dependencies.py    who is calling (CurrentUser, require_login, require_role,
                    require_admin, require_member), session getters, cron-secret check
 utils.py           site_url/teacher_url links, verify_recaptcha (5s timeout), model_to_dict

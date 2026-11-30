@@ -2,7 +2,7 @@
 and password reset tokens."""
 import datetime
 
-from sqlalchemy import String, cast, delete, insert, select, update
+from sqlalchemy import String, cast, delete, insert, select, text, update
 from sqlalchemy.orm import Session
 
 from app.passwords import hash_reset_token
@@ -158,3 +158,16 @@ def get_usable_reset_token(db: Session, token: str, now: datetime.datetime) -> P
         PasswordResetToken.used == 0,
         PasswordResetToken.expires_at > now,
     ).first()
+
+
+def password_column_length(db: Session) -> int | None:
+    """The shortest of the two password columns, in characters (SQL Server's
+    INFORMATION_SCHEMA). -1 means VARCHAR(max); None means not found."""
+    rows = db.execute(text(
+        "SELECT CHARACTER_MAXIMUM_LENGTH FROM INFORMATION_SCHEMA.COLUMNS "
+        "WHERE TABLE_NAME IN ('registered_users', 'new_users') AND COLUMN_NAME = 'password'"
+    )).scalars().all()
+    if not rows:
+        return None
+    limited = [n for n in rows if n is not None and n >= 0]
+    return min(limited) if limited else -1

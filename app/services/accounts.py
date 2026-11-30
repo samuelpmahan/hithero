@@ -1,18 +1,33 @@
 """Accounts: registering, logging in, passwords and admin account changes."""
 
 import datetime
+import logging
 import secrets
 
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app import passwords
 from app.passwords import hash_password, verify_password
 from app.repositories import forum, teachers, users
 from app.services.emailer import send_password_reset_email, send_registration_email
 from app.services.errors import Conflict, Forbidden, Invalid, NotFound
 from app.utils import site_url
 
+logger = logging.getLogger(__name__)
+
 RESET_TOKEN_LIFETIME = datetime.timedelta(hours=1)
+
+
+def choose_password_scheme(db: Session) -> bool:
+    """At startup: argon2 for new passwords if the columns can hold it (see passwords.py).
+    If the check itself fails, stay on sha256_crypt, which always fits."""
+    try:
+        length = users.password_column_length(db)
+    except Exception:
+        logger.warning("Could not read the password column length; new passwords stay sha256_crypt.", exc_info=True)
+        return passwords.choose_scheme(0)
+    return passwords.choose_scheme(length)
 
 
 def register(db: Session, *, name, email, phone_number, password, confirm_password, state, county, district, school) -> str:
@@ -35,7 +50,19 @@ def authenticate(db: Session, email: str, password: str):
     user = users.get_by_email(db, email)
     if not user or not verify_password(password, user.password):
         return None
+    if passwords.needs_rehash(user.password):
+        _upgrade_hash(db, user.id, password)
     return user
+
+
+def _upgrade_hash(db: Session, user_id: int, password: str) -> None:
+    """Replace an old hash with argon2 at login. A failure is logged and the login goes on."""
+    try:
+        users.set_password_by_id(db, user_id, hash_password(password))
+        db.commit()
+    except Exception:
+        db.rollback()
+        logger.warning("Could not upgrade the password hash of user %s; it stays as it was.", user_id, exc_info=True)
 
 
 def change_password(db: Session, user_id: int, old_password: str, new_password: str) -> bool:
