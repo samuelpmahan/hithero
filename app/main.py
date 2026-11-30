@@ -18,7 +18,7 @@ from app.dependencies import current_user
 from app.limiter import limiter
 from app import models
 from app.services import accounts
-from app.routers import site, internal, auth, validation, teachers, locations, forum, admin, promo, pages
+from app.routers import site, internal, auth, validation, teachers, locations, forum, admin, sgo, sgo_admin, promo, pages
 
 logger = logging.getLogger(__name__)
 
@@ -103,6 +103,8 @@ app.include_router(teachers.router)
 app.include_router(locations.router)
 app.include_router(forum.router)
 app.include_router(admin.router)
+app.include_router(sgo.router)
+app.include_router(sgo_admin.router)
 app.include_router(promo.router)
 
 

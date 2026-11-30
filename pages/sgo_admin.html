@@ -13,16 +13,16 @@
     <header class="bg-gradient-to-r from-emerald-800 to-teal-950 text-white shadow-lg py-4 md:py-6 relative">
         <div class="container mx-auto px-4 flex justify-between items-center">
             <div class="flex items-center">
-                <a href="/pages/homepage.html" class="flex items-center">
+                <a href="/pages/sgo_home.html" class="flex items-center">
                     <img src="/static/images/logo_transparent.png" alt="Homeroom Heroes Logo" class="h-16 md:h-20 mr-3">
                 </a>
                 <nav class="hidden md:flex ml-4">
                     <ul class="flex space-x-4 md:space-x-8 text-lg">
-                        <li><a href="/pages/homepage.html" class="hover:text-teal-300 transition duration-300 ease-in-out rounded-md p-2">Home</a></li>
-                        <li><a href="/pages/index.html" class="hover:text-teal-300 transition duration-300 ease-in-out rounded-md p-2">Donate</a></li>
-                        <li><a href="/pages/sgo_home.html" class="hover:text-teal-300 transition duration-300 ease-in-out rounded-md p-2">SGO Portal</a></li>
-                        <li><a href="/pages/validation.html" class="hover:text-teal-300 transition duration-300 ease-in-out rounded-md p-2">Validation</a></li>
-                        <li><a href="/pages/about.html" class="hover:text-teal-300 transition duration-300 ease-in-out rounded-md p-2">About</a></li>
+                        <li><a href="/pages/sgo_home.html" class="hover:text-teal-300 transition duration-300 ease-in-out rounded-md p-2">SGO Home</a></li>
+                        <li><a href="/pages/sgo_donate.html" class="hover:text-teal-300 transition duration-300 ease-in-out rounded-md p-2">Donate & Claim Credit</a></li>
+                        <li><a href="/pages/sgo_apply.html" class="hover:text-teal-300 transition duration-300 ease-in-out rounded-md p-2">Apply for Tech</a></li>
+                        <li><a href="/pages/sgo_calculator.html" class="hover:text-teal-300 transition duration-300 ease-in-out rounded-md p-2">Tax Estimator</a></li>
+                        <li><a href="/pages/homepage.html" class="hover:text-teal-300 transition duration-300 ease-in-out rounded-md p-2">Teacher Wishlists</a></li>
                     </ul>
                 </nav>
             </div>
@@ -34,11 +34,11 @@
                 <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-teal-900 rounded-md shadow-lg py-1 z-20 hidden" id="menuItems">
                     <nav class="md:hidden">
                         <ul class="flex flex-col text-base p-1">
-                            <li><a href="/pages/homepage.html" class="listButton block p-2">Home</a></li>
-                            <li><a href="/pages/index.html" class="listButton block p-2">Donate</a></li>
-                            <li><a href="/pages/sgo_home.html" class="listButton block p-2">SGO Portal</a></li>
-                            <li><a href="/pages/validation.html" class="listButton block p-2">Validation</a></li>
-                            <li><a href="/pages/about.html" class="listButton block p-2">About</a></li>
+                            <li><a href="/pages/sgo_home.html" class="listButton block p-2">SGO Home</a></li>
+                            <li><a href="/pages/sgo_donate.html" class="listButton block p-2">Donate & Claim Credit</a></li>
+                            <li><a href="/pages/sgo_apply.html" class="listButton block p-2">Apply for Tech</a></li>
+                            <li><a href="/pages/sgo_calculator.html" class="listButton block p-2">Tax Estimator</a></li>
+                            <li><a href="/pages/homepage.html" class="listButton block p-2">Teacher Wishlists</a></li>
                             <hr class="my-1 border-teal-700">
                         </ul>
                     </nav>
@@ -83,6 +83,7 @@
                         <option value="pending">Pending Review</option>
                         <option value="approved">Approved (Ready to Ship)</option>
                         <option value="fulfilled">Fulfilled / Shipped</option>
+                        <option value="rejected">Rejected</option>
                     </select>
                 </div>
             </div>
@@ -137,7 +138,7 @@
 
                 <div>
                     <label class="block text-xs text-teal-300 font-semibold mb-1">Exact Hardware Cost to Deduct from State Bucket ($):</label>
-                    <input type="number" step="0.01" id="hardware_cost" required placeholder="e.g. 249.99" class="w-full px-3 py-2 rounded bg-gray-700 border border-teal-500 text-sm font-bold">
+                    <input type="number" step="0.01" min="0.01" id="hardware_cost" required placeholder="e.g. 249.99" class="w-full px-3 py-2 rounded bg-gray-700 border border-teal-500 text-sm font-bold">
                 </div>
 
                 <div class="flex gap-3 pt-4">
@@ -155,6 +156,16 @@
     <script>
         function redirectTo(url) {
             window.location.href = url;
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         async function checkAuthentication() {
@@ -212,7 +223,7 @@
 
         async function logout() {
             try {
-                await fetch(`/profile/logout/`, { method: 'POST', headers: { 'Content-Type': 'application/json' }});
+                await fetch('/profile/logout/', { method: 'POST', headers: { 'Content-Type': 'application/json' }});
                 window.location.href = '/';
             } catch (error) {
                 console.error('Error during logout:', error);
@@ -242,7 +253,6 @@
                     window.location.href = '/pages/403.html';
                     return;
                 }
-                // If user is admin, load dashboard data
                 await Promise.all([loadStateBuckets(), loadApplications()]);
             } catch (error) {
                 console.error('Error verifying admin permission:', error);
@@ -258,27 +268,39 @@
 
                 const grid = document.getElementById('stateBucketsGrid');
                 const filterSelect = document.getElementById('filterState');
+                const currentSelection = filterSelect.value;
+
                 grid.innerHTML = '';
+                filterSelect.innerHTML = '<option value="ALL">All Approved States</option>';
 
                 buckets.forEach(b => {
-                    const opt = new Option(`${b.state_name} ($${b.available_balance.toFixed(2)} avail)`, b.state_code);
+                    const opt = new Option(`${b.state_name} ($${Number(b.available_balance).toFixed(2)} avail)`, b.state_code);
                     filterSelect.add(opt);
+
+                    const badgeClass = b.is_active
+                        ? 'bg-teal-900 text-teal-300'
+                        : 'bg-gray-700 text-gray-400';
+                    const badgeLabel = b.is_active ? 'Active' : 'Inactive';
 
                     grid.innerHTML += `
                         <div class="bg-gray-800 p-5 rounded-lg border border-teal-700/60 shadow">
                             <div class="flex justify-between items-center mb-2">
-                                <span class="text-lg font-bold text-white">${b.state_name} (${b.state_code})</span>
-                                <span class="bg-teal-900 text-teal-300 text-xs px-2 py-0.5 rounded-full">Active</span>
+                                <span class="text-lg font-bold text-white">${escapeHtml(b.state_name)} (${escapeHtml(b.state_code)})</span>
+                                <span class="${badgeClass} text-xs px-2 py-0.5 rounded-full">${badgeLabel}</span>
                             </div>
                             <p class="text-xs text-gray-400 uppercase tracking-wider">Available Bucket Balance</p>
-                            <p class="text-2xl font-extrabold text-emerald-400 my-1">$${b.available_balance.toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
+                            <p class="text-2xl font-extrabold text-emerald-400 my-1">$${Number(b.available_balance).toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
                             <div class="text-xs text-gray-400 flex justify-between pt-2 border-t border-gray-700 mt-2">
-                                <span>Raised: $${b.total_raised.toLocaleString()}</span>
-                                <span>Spent: $${b.total_spent.toLocaleString()}</span>
+                                <span>Raised: $${Number(b.total_raised).toLocaleString()}</span>
+                                <span>Spent: $${Number(b.total_spent).toLocaleString()}</span>
                             </div>
                         </div>
                     `;
                 });
+
+                if ([...filterSelect.options].some(o => o.value === currentSelection)) {
+                    filterSelect.value = currentSelection;
+                }
             } catch (err) {
                 console.error(err);
             }
@@ -290,7 +312,7 @@
             const tbody = document.getElementById('applicationsTableBody');
 
             try {
-                const res = await fetch(`/api/sgo/admin/applications/?state=${state}&status=${status}`);
+                const res = await fetch(`/api/sgo/admin/applications/?state=${encodeURIComponent(state)}&status=${encodeURIComponent(status)}`);
                 if (!res.ok) throw new Error('Failed to load applications');
                 const apps = await res.json();
 
@@ -301,30 +323,42 @@
 
                 tbody.innerHTML = apps.map(app => `
                     <tr class="hover:bg-gray-750">
-                        <td class="py-3 px-4 font-mono text-xs">#${app.id}</td>
-                        <td class="py-3 px-4 font-bold text-teal-300">${app.state_code}</td>
+                        <td class="py-3 px-4 font-mono text-xs">#${escapeHtml(app.id)}</td>
+                        <td class="py-3 px-4 font-bold text-teal-300">${escapeHtml(app.state_code)}</td>
                         <td class="py-3 px-4">
-                            <div class="font-semibold text-white">${app.student_name} (${app.student_grade})</div>
-                            <div class="text-xs text-gray-400">${app.school_name}</div>
-                            <div class="text-xs text-gray-400">${app.shipping_street}, ${app.shipping_city} ${app.shipping_zip}</div>
+                            <div class="font-semibold text-white">${escapeHtml(app.student_name)} (${escapeHtml(app.student_grade)})</div>
+                            <div class="text-xs text-gray-400">${escapeHtml(app.school_name)}</div>
+                            <div class="text-xs text-gray-400">${escapeHtml(app.shipping_street)}, ${escapeHtml(app.shipping_city)} ${escapeHtml(app.shipping_zip)}</div>
                         </td>
                         <td class="py-3 px-4">
-                            <div>Size: ${app.household_size}</div>
-                            <div class="text-xs text-gray-400">$${app.annual_income.toLocaleString()}/yr</div>
+                            <div>Size: ${escapeHtml(app.household_size)}</div>
+                            <div class="text-xs text-gray-400">$${Number(app.annual_income).toLocaleString()}/yr</div>
                         </td>
-                        <td class="py-3 px-4">${app.hardware_type}</td>
+                        <td class="py-3 px-4">${escapeHtml(app.hardware_type)}</td>
                         <td class="py-3 px-4">
-                            <a href="${app.verification_doc_url}" target="_blank" class="text-teal-400 underline text-xs">View Proof</a>
+                            <a href="${escapeHtml(app.verification_doc_url)}" target="_blank" rel="noopener noreferrer" class="text-teal-400 underline text-xs">View Proof</a>
                         </td>
                         <td class="py-3 px-4 text-right space-x-2">
                             ${app.status === 'pending' ? `
-                                <button onclick="approveApplication(${app.id})" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3 py-1.5 rounded">Approve</button>
+                                <button onclick="approveApplication(${Number(app.id)})" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3 py-1.5 rounded">Approve</button>
+                                <button onclick="rejectApplication(${Number(app.id)})" class="bg-red-700 hover:bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded">Reject</button>
                             ` : ''}
                             ${app.status === 'approved' ? `
-                                <button onclick="openFulfillModal(${app.id}, '${app.state_code}', '${app.student_name}', '${app.hardware_type}')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded">Drop-Ship & Deduct</button>
+                                <button 
+                                    data-id="${Number(app.id)}" 
+                                    data-state="${escapeHtml(app.state_code)}" 
+                                    data-student="${escapeHtml(app.student_name)}" 
+                                    data-hardware="${escapeHtml(app.hardware_type)}"
+                                    onclick="openFulfillModalFromBtn(this)" 
+                                    class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded">
+                                    Drop-Ship & Deduct
+                                </button>
                             ` : ''}
                             ${app.status === 'fulfilled' ? `
-                                <span class="text-xs text-emerald-400 font-semibold">Shipped ($${app.hardware_cost})</span>
+                                <span class="text-xs text-emerald-400 font-semibold">Shipped ($${Number(app.hardware_cost).toFixed(2)})</span>
+                            ` : ''}
+                            ${app.status === 'rejected' ? `
+                                <span class="text-xs text-red-400 font-semibold">Rejected</span>
                             ` : ''}
                         </td>
                     </tr>
@@ -344,10 +378,22 @@
             }
         }
 
-        function openFulfillModal(appId, stateCode, studentName, hardwareType) {
-            document.getElementById('fulfill_app_id').value = appId;
-            document.getElementById('fulfill_state_code').value = stateCode;
-            document.getElementById('modalStudentSummary').textContent = `Student: ${studentName} | State Bucket: ${stateCode} | Requested: ${hardwareType}`;
+        async function rejectApplication(appId) {
+            if (!confirm('Reject this student application?')) return;
+            const res = await fetch(`/api/sgo/admin/applications/${appId}/reject/`, { method: 'POST' });
+            if (res.ok) {
+                loadApplications();
+            } else {
+                alert('Error rejecting application.');
+            }
+        }
+
+        function openFulfillModalFromBtn(btn) {
+            const { id, state, student, hardware } = btn.dataset;
+            document.getElementById('fulfillForm').reset();
+            document.getElementById('fulfill_app_id').value = id;
+            document.getElementById('fulfill_state_code').value = state;
+            document.getElementById('modalStudentSummary').textContent = `Student: ${student} | State Bucket: ${state} | Requested: ${hardware}`;
             document.getElementById('fulfillModal').classList.remove('hidden');
         }
 
@@ -382,7 +428,6 @@
             }
         }
 
-        // Run security check on load
         window.onload = checkAdminPermission;
     </script>
 </body>

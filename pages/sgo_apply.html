@@ -111,38 +111,19 @@
                         </div>
                     </div>
 
-                    <!-- Dropdowns following your established pattern -->
-                    <div class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label for="state" class="block text-sm font-medium text-gray-700 mb-1">Participating State:</label>
-                            <select id="state" name="state" onchange="populateCountiesDropdown()" required
+                            <select id="state" name="state" required
                                     class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 bg-gray-50 text-gray-900">
                                 <option value="" disabled selected>Choose approved state</option>
                             </select>
                         </div>
 
                         <div>
-                            <label for="county" class="block text-sm font-medium text-gray-700 mb-1">County:</label>
-                            <select id="county" name="county" onchange="populateDistrictsDropdown()" required
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 bg-gray-50 text-gray-900">
-                                <option value="" disabled selected>Choose county</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="district" class="block text-sm font-medium text-gray-700 mb-1">School District:</label>
-                            <select id="district" name="district" onchange="populateSchoolsDropdown()" required
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 bg-gray-50 text-gray-900">
-                                <option value="" disabled selected>Choose district</option>
-                            </select>
-                        </div>
-
-                        <div>
                             <label for="school" class="block text-sm font-medium text-gray-700 mb-1">School Name:</label>
-                            <select id="school" name="school" required
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 bg-gray-50 text-gray-900">
-                                <option value="" disabled selected>Choose school</option>
-                            </select>
+                            <input type="text" id="school" name="school" placeholder="Enter school name" required
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 bg-gray-50 text-gray-900">
                         </div>
                     </div>
                 </div>
@@ -266,65 +247,11 @@
                 });
             } catch (error) {
                 console.error("Error retrieving SGO state information:", error);
-                // Fallback demo state if API is not yet active
                 const stateDropdown = document.getElementById("state");
                 stateDropdown.innerHTML = '<option value="" disabled selected>Choose approved state</option>';
                 ['ID', 'FL', 'TX', 'IA'].forEach(st => {
                     stateDropdown.add(new Option(st, st));
                 });
-            }
-        }
-
-        async function populateCountiesDropdown() {
-            try {
-                const selectedState = document.getElementById("state").value;
-                if (!selectedState) return;
-                const response = await fetch(`/api/get_counties/${selectedState}`);
-                if (!response.ok) throw new Error('Network response was not ok.');
-                const counties = await response.json();
-                const countyDropdown = document.getElementById("county");
-                countyDropdown.innerHTML = '<option value="" disabled selected>Choose county</option>';
-                counties.forEach(county => countyDropdown.add(new Option(county, county)));
-                
-                document.getElementById("district").innerHTML = '<option value="" disabled selected>Choose district</option>';
-                document.getElementById("school").innerHTML = '<option value="" disabled selected>Choose school</option>';
-            } catch (error) {
-                console.error("Error retrieving county information:", error);
-            }
-        }
-
-        async function populateDistrictsDropdown() {
-            try {
-                const selectedState = document.getElementById("state").value;
-                const selectedCounty = document.getElementById("county").value;
-                if (!selectedState || !selectedCounty) return;
-                const response = await fetch(`/api/get_districts/${selectedState}/${selectedCounty}`);
-                if (!response.ok) throw new Error('Network response was not ok.');
-                const districts = await response.json();
-                const districtDropdown = document.getElementById("district");
-                districtDropdown.innerHTML = '<option value="" disabled selected>Choose district</option>';
-                districts.forEach(district => districtDropdown.add(new Option(district, district)));
-                
-                document.getElementById("school").innerHTML = '<option value="" disabled selected>Choose school</option>';
-            } catch (error) {
-                console.error("Error retrieving district information:", error);
-            }
-        }
-
-        async function populateSchoolsDropdown() {
-            try {
-                const selectedState = document.getElementById("state").value;
-                const selectedCounty = document.getElementById("county").value;
-                const selectedDistrict = document.getElementById("district").value;
-                if (!selectedState || !selectedCounty || !selectedDistrict) return;
-                const response = await fetch(`/api/get_schools/${selectedState}/${selectedCounty}/${selectedDistrict}`);
-                if (!response.ok) throw new Error('Network response was not ok.');
-                const schools = await response.json();
-                const schoolDropdown = document.getElementById("school");
-                schoolDropdown.innerHTML = '<option value="" disabled selected>Choose school</option>';
-                schools.forEach(school => schoolDropdown.add(option = new Option(school, school)));
-            } catch (error) {
-                console.error("Error retrieving school information:", error);
             }
         }
 
@@ -371,3 +298,4 @@
     </script>
 </body>
 </html>
+```[cite: 2]
