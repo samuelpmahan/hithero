@@ -17,6 +17,7 @@ SQLAlchemy
 greenlet
 pyodbc
 passlib
+argon2-cffi
 requests
 azure-communication-email
 slowapi

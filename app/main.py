@@ -13,10 +13,11 @@ from slowapi.errors import RateLimitExceeded
 
 # config must be imported first: it reads every setting and fails fast if one is missing
 from app.config import settings
-from app.database import engine
+from app.database import SessionLocal, engine
 from app.dependencies import current_user
 from app.limiter import limiter
 from app import models
+from app.services import accounts
 from app.routers import site, internal, auth, validation, teachers, locations, forum, admin, promo, pages
 
 logger = logging.getLogger(__name__)
@@ -29,6 +30,11 @@ async def lifespan(app: FastAPI):
     # This used to run when models.py was imported, so merely importing the
     # app needed a database.
     models.Base.metadata.create_all(bind=engine)
+    # argon2 for new passwords only if the password columns can hold it
+    # (see passwords.py). Startup is the one place outside a request that
+    # needs a session, so it opens its own.
+    with SessionLocal() as db:
+        accounts.choose_password_scheme(db)
     yield
 
 
