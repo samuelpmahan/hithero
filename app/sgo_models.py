@@ -22,7 +22,7 @@ class SgoApplication(Base):
 
     id = Column(Integer, primary_key=True)
     created_at = Column(DateTime, nullable=False, server_default=func.now())
-    status = Column(String(20), nullable=False, default="pending")  # pending -> approved -> fulfilled
+    status = Column(String(20), nullable=False, default="pending")  # pending -> approved -> fulfilled, or pending -> rejected
 
     parent_name = Column(String(100), nullable=False)
     email = Column(String(254), nullable=False)

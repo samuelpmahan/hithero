@@ -51,3 +51,15 @@ function updateCharacterCount() {
     const box = document.getElementById('aboutMe');
     if (box) setText('charCount', `${box.maxLength - box.value.length} characters remaining`);
 }
+
+// The SGO pages' "i" buttons: one modal (#infoModal) showing a title and text.
+function openInfoModal(title, text) {
+    setText('modalTitle', title);
+    setText('modalBody', text);
+    openModal('infoModal');
+}
+function closeInfoModal() { closeModal('infoModal'); }
+function closeInfoModalOnBackdrop() {
+    const modal = document.getElementById('infoModal');
+    if (modal) modal.addEventListener('click', (event) => { if (event.target === modal) closeInfoModal(); });
+}

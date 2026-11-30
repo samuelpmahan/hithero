@@ -1,55 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Homeroom Heroes SGO - Apply for Student Technology</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="shortcut icon" type="image/x-icon" href="/static/images/favicon.ico" />
+{% extends "base.html" %}
+{% block title %}Homeroom Heroes SGO - Apply for Student Technology{% endblock %}
+{% block head %}
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-    <link rel="stylesheet" href="/static/style.css"> 
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17482080573"></script>
-    <script> window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'AW-17482080573'); </script> 
-</head>
-<body class="bg-gray-800 text-gray-50">
-    <header class="bg-gradient-to-r from-emerald-700 to-teal-900 text-white shadow-lg py-4 md:py-6 relative">
-        <div class="container mx-auto px-4 flex justify-between items-center">
-            <div class="flex items-center">
-                <a href="/pages/sgo_home.html" class="flex items-center">
-                    <img src="/static/images/logo_transparent.png" alt="Homeroom Heroes Logo" class="h-16 md:h-20 mr-3">
-                </a>
-                <nav class="hidden md:flex ml-4">
-                    <ul class="flex space-x-4 md:space-x-8 text-lg">
-                        <li><a href="/pages/sgo_home.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">SGO Home</a></li>
-                        <li><a href="/pages/sgo_donate.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Donate & Claim Credit</a></li>
-                        <li><a href="/pages/sgo_apply.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Apply for Tech</a></li>
-                        <li><a href="/pages/sgo_calculator.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Tax Estimator</a></li>
-                        <li><a href="/pages/homepage.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Teacher Wishlists</a></li>
-                    </ul>
-                </nav>
-            </div>
-
-            <div class="relative">
-                <button id="hamburgerButton" class="text-white text-3xl focus:outline-none md:hidden" onclick="toggleMenu()">☰</button>
-
-                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-teal-800 rounded-md shadow-lg py-1 z-20 hidden md:hidden" id="menuItems">
-                    <nav class="md:hidden">
-                        <ul class="flex flex-col text-base p-1">
-                            <li><a href="/pages/sgo_home.html" class="listButton block">SGO Home</a></li>
-                            <li><a href="/pages/sgo_donate.html" class="listButton block">Donate & Claim Credit</a></li>
-                            <li><a href="/pages/sgo_apply.html" class="listButton block">Apply for Tech</a></li>
-                            <li><a href="/pages/sgo_calculator.html" class="listButton block">Tax Estimator</a></li>
-                            <li><a href="/pages/homepage.html" class="listButton block">Teacher Wishlists</a></li>
-                            <hr class="my-1 border-teal-700">
-                        </ul>
-                    </nav>
-                </div>
-            </div>
-        </div>
-    </header>
-    
+{% endblock %}
+{% block content %}
     <main class="container mx-auto px-4 py-8">
         <section class="bg-white p-8 rounded-lg shadow-md text-gray-800 max-w-2xl mx-auto">
             <span class="bg-teal-100 text-teal-800 text-xs font-bold uppercase tracking-widest py-1 px-3 rounded-full mb-3 inline-block">Student Hardware Request</span>
@@ -111,6 +65,10 @@
                         </div>
                     </div>
 
+                    {#- The state list is the SGO states (value: the code); county, district
+                        and school come from the school directory for that state. The page on
+                        main had only state and a free-text school, but the server needs all
+                        four and checks the school against the directory. -#}
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label for="state" class="block text-sm font-medium text-gray-700 mb-1">Participating State:</label>
@@ -119,11 +77,28 @@
                                 <option value="" disabled selected>Choose approved state</option>
                             </select>
                         </div>
-
+                        <div>
+                            <label for="county" class="block text-sm font-medium text-gray-700 mb-1">County:</label>
+                            <select id="county" name="county" required
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 bg-gray-50 text-gray-900">
+                                <option value="" disabled selected>Choose county</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div>
+                            <label for="district" class="block text-sm font-medium text-gray-700 mb-1">School District:</label>
+                            <select id="district" name="district" required
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 bg-gray-50 text-gray-900">
+                                <option value="" disabled selected>Choose district</option>
+                            </select>
+                        </div>
                         <div>
                             <label for="school" class="block text-sm font-medium text-gray-700 mb-1">School Name:</label>
-                            <input type="text" id="school" name="school" placeholder="Enter school name" required
-                                   class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 bg-gray-50 text-gray-900">
+                            <select id="school" name="school" required
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 bg-gray-50 text-gray-900">
+                                <option value="" disabled selected>Choose school</option>
+                            </select>
                         </div>
                     </div>
                 </div>
@@ -208,7 +183,7 @@
                             class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
                         Submit SGO Application
                     </button>
-                    <button type="button" onclick="redirectTo('/pages/sgo_home.html')"
+                    <button type="button" onclick="redirectTo('/sgo')"
                             class="w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
                         Cancel
                     </button>
@@ -216,86 +191,7 @@
             </form>
         </section>
     </main>
-
-    <footer class="bg-gray-800 text-white py-6 mt-8 rounded-t-lg shadow-inner text-center">
-        <div class="container mx-auto px-4 text-sm">
-            <p>&copy; 2026 Homeroom Heroes. SGO Wing. All rights reserved.</p>
-        </div>
-    </footer>
-
-    <script>
-        function redirectTo(url) {
-            window.location.href = url;
-        }
-
-        function toggleMenu() {
-            const menuItems = document.getElementById('menuItems');
-            menuItems.classList.toggle('hidden');
-        }
-
-        // Populate states for SGO (pulling from your approved SGO states endpoint)
-        async function populateStatesDropdown() {
-            try {
-                const response = await fetch("/api/sgo/get_approved_states/");
-                if (!response.ok) throw new Error('Network response was not ok.');
-                const states = await response.json();
-                const stateDropdown = document.getElementById("state");
-                stateDropdown.innerHTML = '<option value="" disabled selected>Choose approved state</option>';
-                states.forEach(state => {
-                    const option = new Option(state.name, state.code);
-                    stateDropdown.add(option);
-                });
-            } catch (error) {
-                console.error("Error retrieving SGO state information:", error);
-                const stateDropdown = document.getElementById("state");
-                stateDropdown.innerHTML = '<option value="" disabled selected>Choose approved state</option>';
-                ['ID', 'FL', 'TX', 'IA'].forEach(st => {
-                    stateDropdown.add(new Option(st, st));
-                });
-            }
-        }
-
-        document.addEventListener("DOMContentLoaded", function () {
-            populateStatesDropdown();
-
-            const appForm = document.getElementById("sgo-application-form");
-            const submitButton = document.getElementById("submitButton");
-
-            submitButton.addEventListener("click", async function (event) {
-                event.preventDefault();
-
-                const recaptchaResponse = grecaptcha.getResponse();
-                if (!recaptchaResponse) {
-                    alert('Please complete the reCAPTCHA verification.');
-                    return;
-                }
-
-                const formData = new FormData(appForm);
-                formData.append('recaptcha_response', recaptchaResponse);
-
-                try {
-                    const response = await fetch("/api/sgo/apply/", {
-                        method: "POST",
-                        body: formData,
-                    });
-
-                    let data = await response.json();
-
-                    if (response.ok) {
-                        alert(data.message || 'Application submitted successfully! We will review your income verification and contact you regarding laptop drop-shipping.');
-                        window.location.href = '/pages/sgo_home.html';
-                    } else {
-                        alert(data.detail || 'Application submission failed. Please check your inputs and try again.');
-                        grecaptcha.reset();
-                    }
-                } catch (error) {
-                    console.error('Error submitting application:', error);
-                    alert('A network error occurred. Please check your connection and try again.');
-                    grecaptcha.reset();
-                }
-            });
-        });
-    </script>
-</body>
-</html>
-```[cite: 2]
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/pages/sgo_apply.js"></script>
+{% endblock %}

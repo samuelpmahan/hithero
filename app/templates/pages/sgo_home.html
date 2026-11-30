@@ -1,57 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Homeroom Heroes SGO - Federal Scholarship Tax Credits & Student Tech</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="shortcut icon" type="image/x-icon" href="/static/images/favicon.ico" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fraunces:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/style.css"> 
-    <!-- GOOGLE ADSENSE -->
+{% extends "base.html" %}
+{% block title %}Homeroom Heroes SGO - Federal Scholarship Tax Credits & Student Tech{% endblock %}
+{% block head %}
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2827692846371935"
      crossorigin="anonymous"></script>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17482080573"></script>
-    <script> window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'AW-17482080573'); </script> 
-</head>
-<body class="bg-gray-800 text-gray-50">
-    <header class="bg-gradient-to-r from-emerald-700 to-teal-900 text-white shadow-lg py-4 md:py-6 relative">
-        <div class="container mx-auto px-4 flex justify-between items-center">
-            <div class="flex items-center">
-                <a href="/pages/sgo_home.html" class="flex items-center">
-                    <img src="/static/images/logo_transparent.png" alt="Homeroom Heroes Logo" class="h-16 md:h-20 mr-3">
-                </a>
-                <nav class="hidden md:flex ml-4">
-                    <ul class="flex space-x-4 md:space-x-8 text-lg">
-                        <li><a href="/pages/sgo_home.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">SGO Home</a></li>
-                        <li><a href="/pages/sgo_donate.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Donate & Claim Credit</a></li>
-                        <li><a href="/pages/sgo_apply.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Apply for Tech</a></li>
-                        <li><a href="/pages/sgo_calculator.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Tax Estimator</a></li>
-                        <li><a href="/pages/homepage.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Teacher Wishlists</a></li>
-                    </ul>
-                </nav>
-            </div>
-
-            <div class="relative">
-                <button id="hamburgerButton" class="text-white text-3xl focus:outline-none md:hidden" onclick="toggleMenu()">☰</button>
-
-                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-teal-800 rounded-md shadow-lg py-1 z-20 hidden md:hidden" id="menuItems">
-                    <nav class="md:hidden">
-                        <ul class="flex flex-col text-base p-1">
-                            <li><a href="/pages/sgo_home.html" class="listButton block">SGO Home</a></li>
-                            <li><a href="/pages/sgo_donate.html" class="listButton block">Donate & Claim Credit</a></li>
-                            <li><a href="/pages/sgo_apply.html" class="listButton block">Apply for Tech</a></li>
-                            <li><a href="/pages/sgo_calculator.html" class="listButton block">Tax Estimator</a></li>
-                            <li><a href="/pages/homepage.html" class="listButton block">Teacher Wishlists</a></li>
-                            <hr class="my-1 border-teal-700">
-                        </ul>
-                    </nav>
-                </div>
-            </div>
-        </div>
-    </header>
-
+{% endblock %}
+{% block content %}
     <main class="container mx-auto px-4 py-8">
 
         <!-- SGO HERO SECTION -->
@@ -63,10 +17,10 @@
                 <h2 class="text-3xl md:text-5xl font-extrabold mb-4 drop-shadow-lg">Redirect Your Federal Taxes to Student Technology</h2>
                 <p class="text-lg md:text-xl font-light drop-shadow-md mb-6">Get a dollar-for-dollar 100% federal tax credit (up to $1,700 single / $3,400 joint) while drop-shipping laptops directly to K-12 students in need.</p>
                 <div class="flex flex-col sm:flex-row justify-center gap-4">
-                    <button onclick="redirectTo('/pages/sgo_donate.html')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-8 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-lg">
+                    <button onclick="redirectTo('/sgo/donate')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-8 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-lg">
                         Donate for 100% Tax Credit
                     </button>
-                    <button onclick="redirectTo('/pages/sgo_calculator.html')" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 px-8 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-lg border border-teal-500">
+                    <button onclick="redirectTo('/sgo/calculator')" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 px-8 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-lg border border-teal-500">
                         Estimate Tax Savings
                     </button>
                 </div>
@@ -89,7 +43,7 @@
                         </svg>
                     </div>
                     <p class="text-xs tracking-widest uppercase text-teal-300 mb-2">Approved SGO States</p>
-                    <div class="metrics-number text-3xl font-bold text-white"><span class="metrics-count" data-target="4">0</span></div>
+                    <div class="metrics-number text-3xl font-bold text-white"><span class="metrics-count" data-target="{{ sgo_state_count }}">0</span></div>
                     <div class="metrics-divider mx-auto my-3 w-12 h-0.5" style="background: #5DCAA5;"></div>
                     <p class="text-sm text-teal-200">Participating states with active SGO buckets</p>
                 </div>
@@ -133,7 +87,7 @@
                 <div class="relative z-10">
                     <h2 class="text-3xl font-bold text-white mb-4">Are You a Donor?</h2>
                     <p class="text-lg leading-relaxed mb-6 text-white">Redirect up to $1,700 (single) or $3,400 (joint) of your federal tax bill to student technology with a 100% dollar-for-dollar credit.</p>
-                    <button onclick="redirectTo('/pages/sgo_donate.html')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
+                    <button onclick="redirectTo('/sgo/donate')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
                         Donate & Claim Credit
                     </button>
                 </div>
@@ -145,7 +99,7 @@
                 <div class="relative z-10">
                     <h2 class="text-3xl font-bold text-white mb-4">Need Tech for Your Student?</h2>
                     <p class="text-lg leading-relaxed mb-6 text-white">If you reside in a participating SGO state and meet income guidelines, apply here to receive a drop-shipped laptop for school.</p>
-                    <button onclick="redirectTo('/pages/sgo_apply.html')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
+                    <button onclick="redirectTo('/sgo/apply')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
                         Apply for Student Tech
                     </button>
                 </div>
@@ -153,58 +107,7 @@
         </div>
 
     </main>
-
-    <footer class="bg-gray-800 text-white py-6 mt-8 rounded-t-lg shadow-inner text-center">
-        <div class="container mx-auto px-4 text-sm">
-            <p>&copy; 2026 Homeroom Heroes. SGO Wing. All rights reserved.</p>
-        </div>
-    </footer>
-
-    <script>
-        function redirectTo(url) {
-            window.location.href = url;
-        }
-
-        function toggleMenu() {
-            var menuItems = document.getElementById('menuItems');
-            menuItems.classList.toggle('hidden');
-        }
-
-        // Metrics counter animation matching your existing template
-        function animateCount(el, target, duration, isDecimal) {
-            let start = null;
-            const step = (ts) => {
-                if (!start) start = ts;
-                const progress = Math.min((ts - start) / duration, 1);
-                const ease = 1 - Math.pow(1 - progress, 3);
-                const val = ease * target;
-                el.textContent = isDecimal ? val.toFixed(1) : Math.round(val).toLocaleString();
-                if (progress < 1) requestAnimationFrame(step);
-                else el.textContent = isDecimal ? target.toFixed(1) : target.toLocaleString();
-            };
-            requestAnimationFrame(step);
-        }
-
-        function initMetrics() {
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        document.querySelectorAll('.metrics-count').forEach(el => {
-                            const target = parseFloat(el.dataset.target);
-                            const isDecimal = el.dataset.decimal === 'true';
-                            animateCount(el, target, 1800, isDecimal);
-                        });
-                        observer.disconnect();
-                    }
-                });
-            }, { threshold: 0.2 });
-            const metricsSection = document.querySelector('.metrics-card');
-            if (metricsSection) observer.observe(metricsSection);
-        }
-
-        window.onload = function() {
-            initMetrics();
-        };
-    </script>
-</body>
-</html>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/pages/sgo_home.js"></script>
+{% endblock %}

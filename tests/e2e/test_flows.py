@@ -150,3 +150,32 @@ def test_view_random_teacher_opens_that_teacher(page, issues, site_url):
         page.locator("#randomTeacherInfo a").click()
     assert page.inner_text("#teacher-name").strip() == shown
     assert issues.unexpected(KNOWN) == []
+
+
+def test_sgo_apply_page_fills_the_school_picker(page, issues, site_url):
+    """State is the SGO bucket (value IL); county, district and school come from
+    the school directory, which says "Illinois"."""
+    page.goto(site_url + "/sgo/apply", wait_until="networkidle")
+    page.wait_for_selector("#state option[value='IL']", state="attached")
+    assert page.locator("#state option[value='ID']").count() == 0  # inactive bucket
+    page.select_option("#state", "IL")
+    page.wait_for_selector("#county option[value='Sangamon']", state="attached")
+    page.select_option("#county", "Sangamon")
+    page.wait_for_selector("#district option[value='Springfield District']", state="attached")
+    page.select_option("#district", "Springfield District")
+    page.wait_for_selector("#school option[value='Douglas Middle']", state="attached")
+    assert issues.unexpected(KNOWN) == []
+
+
+def test_sgo_admin_page_shows_buckets_and_queue(page, issues, site_url):
+    login(page, site_url, "admin@example.com")
+    page.goto(site_url + "/admin/sgo", wait_until="networkidle")
+    page.wait_for_function("document.querySelector('#stateBucketsGrid').innerText.includes('Illinois (IL)')")
+    assert "$1,000.00" in page.inner_text("#stateBucketsGrid")
+    page.wait_for_function("document.querySelector('#applicationsTableBody').innerText.includes('Sam Student')")
+    page.select_option("#filterStatus", "approved")
+    page.wait_for_function("document.querySelector('#applicationsTableBody').innerText.includes('Ada Approved')")
+    page.click("button[data-action='fulfill']")
+    assert "Student: Ada Approved | State Bucket: IL" in page.inner_text("#modalStudentSummary")
+    assert "hidden" not in page.get_attribute("#fulfillModal", "class").split()
+    assert issues.unexpected(KNOWN) == []

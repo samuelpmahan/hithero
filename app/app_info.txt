@@ -4,6 +4,8 @@ config.py          every setting in one Settings object (settings.*), plus share
 database.py        engine, SessionLocal, Base, and get_db (one session per request)
 limiter.py         the shared rate limiter
 models.py          9 tables (validation_audit is new; created at startup)
+sgo_models.py      the 4 SGO tables (state buckets, applications, proof files, fulfillment ledger);
+                   models.py imports it, so startup creates them too
 schemas.py         4 Pydantic models
 passwords.py       password hashing (argon2id if the columns fit, checked at startup; old
                    sha256_crypt hashes still verify and upgrade at login) and reset-token hashing
@@ -21,6 +23,7 @@ repositories/      every database query, one small function each; never commits
   schools.py       the schools directory (dropdowns)
   forum.py         posts, comments, votes
   audit.py         the validation audit log
+  sgo.py           SGO buckets, applications, proof files, the ledger (status moves are single guarded UPDATEs)
 services/          the rules; call repositories, commit when a unit of work is done
   accounts.py      register, login check, passwords, reset links, admin accounts
   profiles.py      creating and editing a teacher page (url_id, wishlist tag, photo checks)
@@ -31,6 +34,7 @@ services/          the rules; call repositories, commit when a unit of work is d
   sitemap.py       /sitemap.xml, built from the database
   jobs.py          the 4 scheduled jobs (JOBS) and run_job, which logs each run
   emailer.py       send_email (Azure), send_templated_email, and all 8 email types
+  sgo.py           SGO (IRC 25F): Justin's input rules, then apply / approve / reject / fulfill
   errors.py        Invalid (400), Forbidden (403), NotFound (404), Conflict (409)
 routers/           read the request, call a service, shape the answer
   pages.py         every page (templates/pages), login/role guards, old /pages/*.html redirects
@@ -43,6 +47,8 @@ routers/           read the request, call a service, shape the answer
   forum.py         posts, comments, votes
   admin.py         report PDF, delete user, create admin
   promo.py         /partners/{slug} (old slugs 301 there) and promo info
+  sgo.py           SGO state list and the student tech application (multipart, reCAPTCHA)
+  sgo_admin.py     SGO buckets, application queue, approve/reject, fulfillment, proof download (admin)
 
 The API:
   /api/v1/...      the current API (resource-style paths, JSON bodies, response models
@@ -83,7 +89,8 @@ The pages (FE3):
   static/js/location-picker.js the state > county > district > school dropdowns
   window.currentUser          {id, role, email} or null, written into every page by base.html
   Pages that need a login send visitors to /login?next=...; old /pages/x.html
-  addresses answer 301. The SGO pages (pages/sgo_*.html) are not templates yet.
+  addresses answer 301. The SGO pages (/sgo/..., /admin/sgo) are templates too;
+  they pass sgo=True so base.html shows the teal SGO header and links.
   Styles: Tailwind classes, built into static/css/site.css by the deploy workflow
   (tailwind.config.js); without that file, base.html uses the Tailwind CDN script.
 

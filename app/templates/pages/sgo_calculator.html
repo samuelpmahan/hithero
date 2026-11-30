@@ -1,54 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Homeroom Heroes SGO - Tax Burden & Credit Estimator</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="shortcut icon" type="image/x-icon" href="/static/images/favicon.ico" />
-    <link rel="stylesheet" href="/static/style.css"> 
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17482080573"></script>
-    <script> window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'AW-17482080573'); </script> 
-</head>
-<body class="bg-gray-800 text-gray-50">
-    <header class="bg-gradient-to-r from-emerald-700 to-teal-900 text-white shadow-lg py-4 md:py-6 relative">
-        <div class="container mx-auto px-4 flex justify-between items-center">
-            <div class="flex items-center">
-                <a href="/pages/sgo_home.html" class="flex items-center">
-                    <img src="/static/images/logo_transparent.png" alt="Homeroom Heroes Logo" class="h-16 md:h-20 mr-3">
-                </a>
-                <nav class="hidden md:flex ml-4">
-                    <ul class="flex space-x-4 md:space-x-8 text-lg">
-                        <li><a href="/pages/sgo_home.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">SGO Home</a></li>
-                        <li><a href="/pages/sgo_donate.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Donate & Claim Credit</a></li>
-                        <li><a href="/pages/sgo_apply.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Apply for Tech</a></li>
-                        <li><a href="/pages/sgo_calculator.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Tax Estimator</a></li>
-                        <li><a href="/pages/homepage.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Teacher Wishlists</a></li>
-                    </ul>
-                </nav>
-            </div>
-
-            <div class="relative">
-                <button id="hamburgerButton" class="text-white text-3xl focus:outline-none md:hidden" onclick="toggleMenu()">☰</button>
-
-                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-teal-800 rounded-md shadow-lg py-1 z-20 hidden md:hidden" id="menuItems">
-                    <nav class="md:hidden">
-                        <ul class="flex flex-col text-base p-1">
-                            <li><a href="/pages/sgo_home.html" class="listButton block">SGO Home</a></li>
-                            <li><a href="/pages/sgo_donate.html" class="listButton block">Donate & Claim Credit</a></li>
-                            <li><a href="/pages/sgo_apply.html" class="listButton block">Apply for Tech</a></li>
-                            <li><a href="/pages/sgo_calculator.html" class="listButton block">Tax Estimator</a></li>
-                            <li><a href="/pages/homepage.html" class="listButton block">Teacher Wishlists</a></li>
-                            <hr class="my-1 border-teal-700">
-                        </ul>
-                    </nav>
-                </div>
-            </div>
-        </div>
-    </header>
-    
+{% extends "base.html" %}
+{% block title %}Homeroom Heroes SGO - Tax Burden & Credit Estimator{% endblock %}
+{% block content %}
     <main class="container mx-auto px-4 py-8">
         <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
             
@@ -150,7 +102,7 @@
                 </div>
 
                 <div class="mt-6 pt-4 border-t border-teal-800">
-                    <button onclick="redirectTo('/pages/sgo_donate.html')" id="proceedDonateBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-lg transition duration-300 shadow-md hidden">
+                    <button onclick="redirectTo('/sgo/donate')" id="proceedDonateBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-lg transition duration-300 shadow-md hidden">
                         Proceed to Donate & Claim Credit &rarr;
                     </button>
                     <p class="text-[11px] text-teal-300/80 text-center mt-3">*Estimates are for planning purposes under Section 25F rules. Unused credits carry forward for up to 5 years.</p>
@@ -169,116 +121,7 @@
             <button onclick="closeInfoModal()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 rounded-lg transition">Got it</button>
         </div>
     </div>
-
-    <footer class="bg-gray-800 text-white py-6 mt-8 rounded-t-lg shadow-inner text-center">
-        <div class="container mx-auto px-4 text-sm">
-            <p>&copy; 2026 Homeroom Heroes. SGO Wing. All rights reserved.</p>
-        </div>
-    </footer>
-
-    <script>
-        function redirectTo(url) {
-            window.location.href = url;
-        }
-
-        function toggleMenu() {
-            const menuItems = document.getElementById('menuItems');
-            menuItems.classList.toggle('hidden');
-        }
-
-        // I-Pane Modal Functions
-        function openInfoModal(title, text) {
-            document.getElementById('modalTitle').textContent = title;
-            document.getElementById('modalBody').textContent = text;
-            document.getElementById('infoModal').classList.remove('hidden');
-        }
-
-        function closeInfoModal() {
-            document.getElementById('infoModal').classList.add('hidden');
-        }
-
-        // Close modal when clicking outside of card content
-        window.onclick = function(event) {
-            const modal = document.getElementById('infoModal');
-            if (event.target === modal) {
-                closeInfoModal();
-            }
-        }
-
-        // Toggle itemized input visibility
-        document.getElementById('deduction_type').addEventListener('change', function() {
-            const container = document.getElementById('itemized_container');
-            if (this.value === 'itemized') {
-                container.classList.remove('hidden');
-            } else {
-                container.classList.add('hidden');
-            }
-        });
-
-        // Simplified 2026/2027 Federal Tax Bracket & Standard Deduction Estimator logic
-        function calculateTaxCredit() {
-            const filingStatus = document.getElementById('filing_status').value;
-            const agi = parseFloat(document.getElementById('agi').value) || 0;
-            const deductionType = document.getElementById('deduction_type').value;
-            const itemizedAmount = parseFloat(document.getElementById('itemized_amount').value) || 0;
-            const otherCredits = parseFloat(document.getElementById('other_credits').value) || 0;
-
-            // Standard deductions (approximate 2026 levels)
-            let standardDeduction = 15000;
-            let sgoCap = 1700;
-
-            if (filingStatus === 'joint') {
-                standardDeduction = 30000;
-                sgoCap = 3400;
-            } else if (filingStatus === 'head') {
-                standardDeduction = 22500;
-                sgoCap = 1700;
-            }
-
-            const deduction = deductionType === 'itemized' ? itemizedAmount : standardDeduction;
-            let taxableIncome = Math.max(0, agi - deduction);
-
-            // Simple progressive tax bracket approximation (2026 brackets)
-            let taxLiability = 0;
-            if (filingStatus === 'joint') {
-                if (taxableIncome <= 23200) {
-                    taxLiability = taxableIncome * 0.10;
-                } else if (taxableIncome <= 94300) {
-                    taxLiability = 2320 + (taxableIncome - 23200) * 0.12;
-                } else if (taxableIncome <= 201050) {
-                    taxLiability = 10852 + (taxableIncome - 94300) * 0.22;
-                } else {
-                    taxLiability = 34336.50 + (taxableIncome - 201050) * 0.24;
-                }
-            } else {
-                if (taxableIncome <= 11600) {
-                    taxLiability = taxableIncome * 0.10;
-                } else if (taxableIncome <= 47150) {
-                    taxLiability = 1160 + (taxableIncome - 11600) * 0.12;
-                } else if (taxableIncome <= 100525) {
-                    taxLiability = 5426 + (taxableIncome - 47150) * 0.22;
-                } else {
-                    taxLiability = 17168.50 + (taxableIncome - 100525) * 0.24;
-                }
-            }
-
-            let netTaxLiability = Math.max(0, taxLiability - otherCredits);
-            let recommendedDonation = Math.min(netTaxLiability, sgoCap);
-
-            // Update UI results
-            document.getElementById('res_taxable_income').textContent = '$' + taxableIncome.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0});
-            document.getElementById('res_total_tax').textContent = '$' + netTaxLiability.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0});
-            document.getElementById('res_sgo_cap').textContent = '$' + sgoCap.toLocaleString();
-            document.getElementById('res_recommended_donation').textContent = '$' + recommendedDonation.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0});
-            
-            if (recommendedDonation > 0) {
-                document.getElementById('res_note').textContent = `You have enough tax liability to fully utilize a $${recommendedDonation.toLocaleString()} SGO credit!`;
-                document.getElementById('proceedDonateBtn').classList.remove('hidden');
-            } else {
-                document.getElementById('res_note').textContent = 'Your estimated tax liability is $0, but remember: unused credits carry forward for up to 5 years if your income changes!';
-                document.getElementById('proceedDonateBtn').classList.remove('hidden');
-            }
-        }
-    </script>
-</body>
-</html>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/pages/sgo_calculator.js"></script>
+{% endblock %}

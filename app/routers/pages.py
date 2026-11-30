@@ -5,7 +5,7 @@ if any, is static/js/pages/<page>.js and talks to /api/v1 through api.js.
 
 Pages that need a login send visitors to /login?next=... first; pages for one
 role answer the 403 page to everyone else. The old /pages/*.html addresses
-answer 301 to the new ones (see OLD_PAGES).
+answer 301 to the new ones (see OLD_PAGES); nothing is served from pages/ any more.
 """
 import os
 import hashlib
@@ -20,6 +20,7 @@ from app.database import get_db
 from app.dependencies import CurrentUser, current_user
 from app.repositories import forum as forum_repo
 from app.repositories import teachers
+from app.services import sgo
 from app.services.teachers import region_image
 from app.utils import teacher_url
 
@@ -31,6 +32,10 @@ templates.env.globals["tailwind_built"] = os.path.exists("static/css/site.css")
 
 NAV_LINKS = [("/", "Home"), ("/donate", "Donate"), ("/register", "Sign Up"),
              ("/about", "About"), ("/contact", "Contact"), ("/partners", "Partners")]
+# The SGO pages (IRC Section 25F) have their own links and teal colors (sgo=True in base.html).
+SGO_NAV_LINKS = [("/sgo", "SGO Home"), ("/sgo/donate", "Donate & Claim Credit"), ("/sgo/apply", "Apply for Tech"),
+                 ("/sgo/calculator", "Tax Estimator"), ("/", "Teacher Wishlists")]
+SGO = {"sgo": True, "nav_links": SGO_NAV_LINKS}
 PROMO_TITLE = "Working together to serve our communities!"
 
 
@@ -152,6 +157,35 @@ def teacher_page(url_id: str, request: Request, user=Depends(current_user), db: 
     )
 
 
+# --- SGO pages ------------------------------------------------------------------------
+
+@router.get("/sgo")
+def sgo_home(request: Request, user=Depends(current_user), db: Session = Depends(get_db)):
+    """The "Approved SGO States" number is counted, not typed in (it said 4)."""
+    return render(request, "sgo_home", user, sgo_state_count=len(sgo.approved_states(db)), **SGO)
+
+
+@router.get("/sgo/calculator")
+def sgo_calculator(request: Request, user=Depends(current_user)):
+    return render(request, "sgo_calculator", user, **SGO)
+
+
+@router.get("/sgo/donate")
+def sgo_donate(request: Request, user=Depends(current_user)):
+    return render(request, "sgo_donate", user, **SGO)
+
+
+@router.get("/sgo/apply")
+def sgo_apply(request: Request, user=Depends(current_user)):
+    return render(request, "sgo_apply", user, **SGO)
+
+
+@router.get("/sgo/donation-confirmed")
+def sgo_success(request: Request, user=Depends(current_user)):
+    """Where checkout will send donors back (?session_id=...). Checkout isn't built yet."""
+    return render(request, "sgo_success", user, noindex=True, **SGO)
+
+
 # --- Pages that need a login -------------------------------------------------------
 
 @router.get("/account/my-page")
@@ -193,9 +227,12 @@ def admin(request: Request, user=Depends(current_user)):
     return _guarded(request, "admin", user, roles=("admin",))
 
 
+@router.get("/admin/sgo")
+def sgo_admin(request: Request, user=Depends(current_user)):
+    return _guarded(request, "sgo_admin", user, roles=("admin",), **SGO)
+
+
 # --- Old /pages/*.html addresses -----------------------------------------------------
-# Registered before the /pages static mount in main.py, so these win over it.
-# Justin's SGO pages are not converted yet and are still served from pages/.
 
 OLD_PAGES = {
     "homepage": "/", "index": "/donate", "about": "/about", "contact": "/contact", "partners": "/partners",
@@ -203,6 +240,8 @@ OLD_PAGES = {
     "forgot": "/forgot-password", "reset_password": "/reset-password", "update_password": "/account/password",
     "create": "/account/new-page", "edit_teacher": "/account/edit-page", "validation": "/validation",
     "admin": "/admin", "forum": "/forum", "create_post": "/forum/new", "404": "/not-found", "403": "/",
+    "sgo_home": "/sgo", "sgo_calculator": "/sgo/calculator", "sgo_donate": "/sgo/donate", "sgo_apply": "/sgo/apply",
+    "sgo_success": "/sgo/donation-confirmed", "sgo_admin": "/admin/sgo",
 }
 
 
