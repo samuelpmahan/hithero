@@ -18,7 +18,7 @@ from app.dependencies import current_user
 from app.limiter import limiter
 from app import models
 from app.services import accounts
-from app.routers import site, internal, auth, validation, teachers, locations, forum, admin, promo, pages
+from app.routers import site, internal, auth, validation, teachers, locations, forum, admin, sgo, sgo_admin, promo, pages
 
 logger = logging.getLogger(__name__)
 
@@ -55,10 +55,7 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.openapi_url = None
 app.redoc_url = None
 
-# Pages come first: their old /pages/*.html redirects must win over the /pages
-# mount, which now only serves the SGO pages that aren't templates yet.
 app.include_router(pages.router)
-app.mount("/pages", StaticFiles(directory="pages"), name="pages")
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 def _api_v1(request: Request) -> bool:
@@ -103,6 +100,8 @@ app.include_router(teachers.router)
 app.include_router(locations.router)
 app.include_router(forum.router)
 app.include_router(admin.router)
+app.include_router(sgo.router)
+app.include_router(sgo_admin.router)
 app.include_router(promo.router)
 
 

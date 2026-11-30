@@ -130,3 +130,7 @@ class ValidationAudit(Base):
     county = Column(String(255))
     district = Column(String(255))
     school = Column(String(255))
+
+# The SGO tables live in their own module; importing it here puts them in
+# Base.metadata, so startup and the test seed build those tables too.
+from app import sgo_models  # noqa: E402,F401

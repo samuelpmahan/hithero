@@ -1,54 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Homeroom Heroes SGO - Donate & Claim 100% Tax Credit</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="shortcut icon" type="image/x-icon" href="/static/images/favicon.ico" />
-    <link rel="stylesheet" href="/static/style.css"> 
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17482080573"></script>
-    <script> window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'AW-17482080573'); </script> 
-</head>
-<body class="bg-gray-800 text-gray-50">
-    <header class="bg-gradient-to-r from-emerald-700 to-teal-900 text-white shadow-lg py-4 md:py-6 relative">
-        <div class="container mx-auto px-4 flex justify-between items-center">
-            <div class="flex items-center">
-                <a href="/pages/sgo_home.html" class="flex items-center">
-                    <img src="/static/images/logo_transparent.png" alt="Homeroom Heroes Logo" class="h-16 md:h-20 mr-3">
-                </a>
-                <nav class="hidden md:flex ml-4">
-                    <ul class="flex space-x-4 md:space-x-8 text-lg">
-                        <li><a href="/pages/sgo_home.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">SGO Home</a></li>
-                        <li><a href="/pages/sgo_donate.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Donate & Claim Credit</a></li>
-                        <li><a href="/pages/sgo_apply.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Apply for Tech</a></li>
-                        <li><a href="/pages/sgo_calculator.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Tax Estimator</a></li>
-                        <li><a href="/pages/homepage.html" class="hover:text-teal-200 transition duration-300 ease-in-out rounded-md p-2">Teacher Wishlists</a></li>
-                    </ul>
-                </nav>
-            </div>
-
-            <div class="relative">
-                <button id="hamburgerButton" class="text-white text-3xl focus:outline-none md:hidden" onclick="toggleMenu()">☰</button>
-
-                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-teal-800 rounded-md shadow-lg py-1 z-20 hidden md:hidden" id="menuItems">
-                    <nav class="md:hidden">
-                        <ul class="flex flex-col text-base p-1">
-                            <li><a href="/pages/sgo_home.html" class="listButton block">SGO Home</a></li>
-                            <li><a href="/pages/sgo_donate.html" class="listButton block">Donate & Claim Credit</a></li>
-                            <li><a href="/pages/sgo_apply.html" class="listButton block">Apply for Tech</a></li>
-                            <li><a href="/pages/sgo_calculator.html" class="listButton block">Tax Estimator</a></li>
-                            <li><a href="/pages/homepage.html" class="listButton block">Teacher Wishlists</a></li>
-                            <hr class="my-1 border-teal-700">
-                        </ul>
-                    </nav>
-                </div>
-            </div>
-        </div>
-    </header>
-    
+{% extends "base.html" %}
+{% block title %}Homeroom Heroes SGO - Donate & Claim 100% Tax Credit{% endblock %}
+{% block content %}
     <main class="container mx-auto px-4 py-8">
         <section class="bg-white p-8 rounded-lg shadow-md text-gray-800 max-w-2xl mx-auto">
             <span class="bg-teal-100 text-teal-800 text-xs font-bold uppercase tracking-widest py-1 px-3 rounded-full mb-3 inline-block">IRC Section 25F Contribution</span>
@@ -153,7 +105,7 @@
                             class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-4 rounded-lg transition duration-300 ease-in-out shadow-md text-center">
                         Proceed to Secure Checkout &rarr;
                     </button>
-                    <button type="button" onclick="redirectTo('/pages/sgo_home.html')"
+                    <button type="button" onclick="redirectTo('/sgo')"
                             class="w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-4 rounded-lg transition duration-300 ease-in-out shadow-md">
                         Cancel
                     </button>
@@ -171,125 +123,7 @@
             <button onclick="closeInfoModal()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 rounded-lg transition">Got it</button>
         </div>
     </div>
-
-    <footer class="bg-gray-800 text-white py-6 mt-8 rounded-t-lg shadow-inner text-center">
-        <div class="container mx-auto px-4 text-sm">
-            <p>&copy; 2026 Homeroom Heroes. SGO Wing. All rights reserved.</p>
-        </div>
-    </footer>
-
-    <script>
-        function redirectTo(url) {
-            window.location.href = url;
-        }
-
-        function toggleMenu() {
-            const menuItems = document.getElementById('menuItems');
-            menuItems.classList.toggle('hidden');
-        }
-
-        // I-Pane Modal Functions
-        function openInfoModal(title, text) {
-            document.getElementById('modalTitle').textContent = title;
-            document.getElementById('modalBody').textContent = text;
-            document.getElementById('infoModal').classList.remove('hidden');
-        }
-
-        function closeInfoModal() {
-            document.getElementById('infoModal').classList.add('hidden');
-        }
-
-        window.onclick = function(event) {
-            const modal = document.getElementById('infoModal');
-            if (event.target === modal) {
-                closeInfoModal();
-            }
-        }
-
-        // Toggle joint filer split fields
-        function toggleJointSplit() {
-            const toggle = document.getElementById('joint_split_toggle');
-            const desc = document.getElementById('joint_split_desc');
-            const spouseContainer = document.getElementById('spouse_container');
-            const amountInput = document.getElementById('donation_amount');
-
-            if (toggle.checked) {
-                desc.classList.remove('hidden');
-                spouseContainer.classList.remove('hidden');
-                amountInput.value = '3400';
-                amountInput.max = '3400';
-            } else {
-                desc.classList.add('hidden');
-                spouseContainer.classList.add('hidden');
-                amountInput.value = '1700';
-                amountInput.max = '1700';
-            }
-        }
-
-        // Populate active approved states dropdown
-        async function populateActiveStates() {
-            try {
-                const response = await fetch("/api/sgo/get_approved_states/");
-                if (!response.ok) throw new Error('Network response was not ok.');
-                const states = await response.json();
-                const stateDropdown = document.getElementById("target_state");
-                stateDropdown.innerHTML = '<option value="" disabled selected>Choose approved state bucket</option>';
-                states.forEach(st => {
-                    stateDropdown.add(new Option(st.name, st.code));
-                });
-            } catch (error) {
-                console.error("Error retrieving SGO states:", error);
-                // Fallback demo states
-                const stateDropdown = document.getElementById("target_state");
-                stateDropdown.innerHTML = '<option value="" disabled selected>Choose approved state bucket</option>';
-                [
-                    {code: 'ID', name: 'Idaho'},
-                    {code: 'FL', name: 'Florida'},
-                    {code: 'TX', name: 'Texas'},
-                    {code: 'IA', name: 'Iowa'}
-                ].forEach(st => {
-                    stateDropdown.add(new Option(st.name, st.code));
-                });
-            }
-        }
-
-        document.addEventListener("DOMContentLoaded", function () {
-            populateActiveStates();
-
-            const donationForm = document.getElementById("sgo-donation-form");
-            const checkoutButton = document.getElementById("checkoutButton");
-
-            checkoutButton.addEventListener("click", async function (event) {
-                event.preventDefault();
-
-                if (!donationForm.checkValidity()) {
-                    donationForm.reportValidity();
-                    return;
-                }
-
-                const formData = new FormData(donationForm);
-
-                try {
-                    // Call backend Stripe Checkout session endpoint
-                    const response = await fetch("/api/sgo/create_checkout_session/", {
-                        method: "POST",
-                        body: formData,
-                    });
-
-                    let data = await response.json();
-
-                    if (response.ok && data.checkout_url) {
-                        // Redirect user to Stripe Checkout page
-                        window.location.href = data.checkout_url;
-                    } else {
-                        alert(data.detail || 'Could not initiate checkout. Please try again.');
-                    }
-                } catch (error) {
-                    console.error('Network or server error during checkout:', error);
-                    alert('A network error occurred. Please check your connection and try again.');
-                }
-            });
-        });
-    </script>
-</body>
-</html>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/pages/sgo_donate.js"></script>
+{% endblock %}

@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 {#- The one layout every page extends (FE3-1): head, nav and footer live here only.
     Blocks: title, description, head (extra tags), body_class, content, scripts.
-    `user` is the logged-in CurrentUser or None; the nav is chosen on the server. -#}
+    `user` is the logged-in CurrentUser or None; the nav is chosen on the server.
+    `sgo` is true on the SGO pages: teal colors, the SGO links and footer. The
+    class names are written out whole so the Tailwind build keeps them. -#}
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -25,16 +27,16 @@
     {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}bg-gray-800 text-gray-50{% endblock %}">
-    <header class="bg-gradient-to-r from-green-700 to-green-900 text-white shadow-lg py-4 md:py-6 relative">
+    <header class="bg-gradient-to-r {{ "from-emerald-700 to-teal-900" if sgo else "from-green-700 to-green-900" }} text-white shadow-lg py-4 md:py-6 relative">
         <div class="container mx-auto px-4 flex justify-between items-center">
             <div class="flex items-center">
-                <a href="/" class="flex items-center">
+                <a href="{{ "/sgo" if sgo else "/" }}" class="flex items-center">
                     <img src="/static/images/logo_transparent.png" alt="Homeroom Heroes Logo" class="h-16 md:h-20 mr-3">
                 </a>
                 <nav class="hidden md:flex ml-4">
                     <ul class="flex space-x-4 md:space-x-8 text-lg">
                         {% for href, label in nav_links %}
-                        <li><a href="{{ href }}" class="hover:text-green-200 transition duration-300 ease-in-out rounded-md p-2">{{ label }}</a></li>
+                        <li><a href="{{ href }}" class="{{ "hover:text-teal-200" if sgo else "hover:text-green-200" }} transition duration-300 ease-in-out rounded-md p-2">{{ label }}</a></li>
                         {% endfor %}
                     </ul>
                 </nav>
@@ -43,13 +45,13 @@
             <div class="relative">
                 <button id="hamburgerButton" class="text-white text-3xl focus:outline-none" onclick="toggleMenu()">☰</button>
 
-                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-green-800 rounded-md shadow-lg py-1 z-20 hidden" id="menuItems">
+                <div class="menu-items absolute right-0 top-full mt-2 w-48 {{ "bg-teal-800" if sgo else "bg-green-800" }} rounded-md shadow-lg py-1 z-20 hidden" id="menuItems">
                     <nav class="md:hidden">
                         <ul class="flex flex-col text-base p-1">
                             {% for href, label in nav_links %}
                             <li><a href="{{ href }}" class="listButton block">{{ label }}</a></li>
                             {% endfor %}
-                            <hr class="my-1 border-green-700"> </ul>
+                            <hr class="my-1 {{ "border-teal-700" if sgo else "border-green-700" }}"> </ul>
                     </nav>
                     {% if not user %}
                     <a id="loginButton" class="listButton block" href="/login">Login</a>
@@ -69,7 +71,7 @@
 
     <footer class="bg-gray-800 text-white py-6 {% block footer_margin %}mt-8{% endblock %} rounded-t-lg shadow-inner text-center">
         <div class="container mx-auto px-4 text-sm">
-            <p>&copy; 2024 Homeroom Heroes. All rights reserved.</p>
+            <p>&copy; 2024 Homeroom Heroes.{% if sgo %} SGO Wing.{% endif %} All rights reserved.</p>
         </div>
     </footer>
 

@@ -123,6 +123,20 @@ CASES = [
     ("v1_forum_comments", None, ["/api/v1/forum/posts/1/comments"]),
     ("v1_validation_log_admin", ADMIN, ["/api/v1/admin/validation-log"]),
     ("v1_validation_log_teacher", ALICE, ["/api/v1/admin/validation-log"]),
+    # SGO: the public state list, and the admin queue (403 for a teacher).
+    ("sgo_states_old", None, ["/api/sgo/get_approved_states/"]),
+    ("v1_sgo_states", None, ["/api/v1/sgo/states"]),
+    ("sgo_buckets_old", ADMIN, ["/api/sgo/admin/buckets/"]),
+    ("sgo_applications_old", ADMIN, ["/api/sgo/admin/applications/?status=approved"]),
+    ("sgo_document_old", ADMIN, ["/api/sgo/admin/applications/1/document/"]),
+    ("v1_sgo_buckets", ADMIN, ["/api/v1/admin/sgo/buckets"]),
+    ("v1_sgo_buckets_teacher", ALICE, ["/api/v1/admin/sgo/buckets"]),
+    ("v1_sgo_applications", ADMIN, ["/api/v1/admin/sgo/applications"]),
+    ("v1_sgo_applications_il_approved", ADMIN, ["/api/v1/admin/sgo/applications?state=il&status=approved"]),
+    ("v1_sgo_applications_bad_status", ADMIN, ["/api/v1/admin/sgo/applications?status=lost"]),
+    ("v1_sgo_document", ADMIN, ["/api/v1/admin/sgo/applications/1/document"]),
+    ("v1_sgo_document_missing", ADMIN, ["/api/v1/admin/sgo/applications/999/document"]),
+    ("v1_sgo_document_logged_out", None, ["/api/v1/admin/sgo/applications/1/document"]),
     # Pages (FE3): drawn by the server. A page that needs a login sends
     # visitors to /login?next=...; one for another role answers 403.
     ("page_donate", None, ["/donate"]),
@@ -153,6 +167,14 @@ CASES = [
     ("page_validation_teacher", ALICE, ["/validation"]),
     ("page_admin_teacher", ALICE, ["/admin"]),
     ("page_admin_admin", ADMIN, ["/admin"]),
+    ("page_sgo_home", None, ["/sgo"]),
+    ("page_sgo_calculator", None, ["/sgo/calculator"]),
+    ("page_sgo_donate", None, ["/sgo/donate"]),
+    ("page_sgo_apply", None, ["/sgo/apply"]),
+    ("page_sgo_success", None, ["/sgo/donation-confirmed?session_id=abc"]),
+    ("page_sgo_admin_admin", ADMIN, ["/admin/sgo"]),
+    ("page_sgo_admin_teacher", ALICE, ["/admin/sgo"]),
+    ("page_sgo_admin_logged_out", None, ["/admin/sgo"]),
     # Old addresses answer 301 and keep the query string.
     ("old_page", None, ["/pages/reset_password.html?token=abc"]),
     ("old_post_page", None, ["/pages/post.html?id=1"]),
@@ -163,7 +185,8 @@ CASES = [
 # Every /pages/<name>.html redirect is one loop in pages.py; old_page stands for all.
 OLD_PAGE_NAMES = ["homepage", "index", "about", "contact", "partners", "terms_conditions", "wishlist_setup",
                   "login", "register", "forgot", "reset_password", "update_password", "create", "edit_teacher",
-                  "validation", "admin", "forum", "create_post", "404", "403"]
+                  "validation", "admin", "forum", "create_post", "404", "403",
+                  "sgo_home", "sgo_calculator", "sgo_donate", "sgo_apply", "sgo_success", "sgo_admin"]
 
 
 def _digest(data: bytes) -> str:
@@ -253,6 +276,13 @@ def test_every_get_route_has_a_case():
         "/api/v1/partners/{slug}": "v1_partner", "/api/v1/forum/posts": "v1_forum_posts",
         "/api/v1/forum/posts/{post_id}": "v1_forum_post", "/api/v1/forum/posts/{post_id}/comments": "v1_forum_comments",
         "/api/v1/admin/validation-log": "v1_validation_log_admin",
+        "/api/sgo/get_approved_states/": "sgo_states_old", "/api/v1/sgo/states": "v1_sgo_states",
+        "/api/sgo/admin/buckets/": "sgo_buckets_old", "/api/sgo/admin/applications/": "sgo_applications_old",
+        "/api/sgo/admin/applications/{application_id}/document/": "sgo_document_old",
+        "/api/v1/admin/sgo/buckets": "v1_sgo_buckets", "/api/v1/admin/sgo/applications": "v1_sgo_applications",
+        "/api/v1/admin/sgo/applications/{application_id}/document": "v1_sgo_document",
+        "/sgo": "page_sgo_home", "/sgo/calculator": "page_sgo_calculator", "/sgo/donate": "page_sgo_donate",
+        "/sgo/apply": "page_sgo_apply", "/sgo/donation-confirmed": "page_sgo_success", "/admin/sgo": "page_sgo_admin_admin",
         "/donate": "page_donate", "/about": "page_about", "/contact": "page_contact", "/partners": "page_partners",
         "/terms": "page_terms", "/wishlist-setup": "page_wishlist_setup", "/login": "page_login",
         "/register": "page_register", "/forgot-password": "page_forgot_password",

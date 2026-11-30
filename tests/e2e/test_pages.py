@@ -14,9 +14,7 @@ import pytest
 KNOWN_ISSUES = {
     # Batch D fixed the rest: pages no longer ask /api/profile/ who is logged
     # in (the server draws the nav), and the promo hero path is corrected.
-    # Justin's SGO pages on dev call an /api/sgo/ backend that isn't built yet.
-    "HTTP 404: GET /api/sgo/": "SGO API not built yet",
-    "Error retrieving SGO state": "SGO pages: same missing /api/sgo/ backend",
+    # The SGO pages are templates now and their backend is in, so nothing is left.
 }
 
 # The addresses since Batch D (FE3). The old /pages/*.html ones answer 301
@@ -35,12 +33,11 @@ PUBLIC_PAGES = [
     "/forgot-password",
     "/reset-password",
     "/wishlist-setup",
-    # SGO pages (Justin's, in progress on dev; not templates yet)
-    "/pages/sgo_home.html",
-    "/pages/sgo_calculator.html",
-    "/pages/sgo_apply.html",
-    "/pages/sgo_donate.html",
-    "/pages/sgo_success.html",
+    "/sgo",
+    "/sgo/calculator",
+    "/sgo/apply",
+    "/sgo/donate",
+    "/sgo/donation-confirmed",
     "/ads.txt",
     "/sitemap.xml",
 ]
@@ -58,6 +55,7 @@ def test_public_page_loads_cleanly(page, issues, site_url, path):
     ("/pages/index.html", "/donate"),
     ("/pages/login.html", "/login"),
     ("/pages/post.html?id=1", "/forum/posts/1"),
+    ("/pages/sgo_home.html", "/sgo"),
 ])
 def test_old_addresses_redirect(page, site_url, old, new):
     page.goto(site_url + old)
@@ -68,13 +66,13 @@ def test_every_page_is_covered():
     """New page templates should be added here or to the logged-in tests."""
     from tests.testenv import ROOT
 
-    logged_in = {"admin", "create", "create_post", "edit_teacher", "update_password", "validation"}
+    logged_in = {"admin", "create", "create_post", "edit_teacher", "update_password", "validation", "sgo_admin"}
     error_pages = {"403", "404"}
     in_flow_tests = {"post", "teacher"}  # need the seed data, so local only
     path_of = {"homepage": "/", "index": "/donate", "terms_conditions": "/terms", "wishlist_setup": "/wishlist-setup",
-               "forgot": "/forgot-password", "reset_password": "/reset-password"}
+               "forgot": "/forgot-password", "reset_password": "/reset-password",
+               **{f"sgo_{name}": f"/sgo/{name}" for name in ("calculator", "apply", "donate")},
+               "sgo_home": "/sgo", "sgo_success": "/sgo/donation-confirmed"}
     templates = {p.stem for p in (ROOT / "app" / "templates" / "pages").glob("*.html")}
     uncovered = {t for t in templates - logged_in - error_pages - in_flow_tests if path_of.get(t, f"/{t}") not in PUBLIC_PAGES}
     assert uncovered == set()
-    sgo = {p.name for p in (ROOT / "pages").glob("*.html")} - {"sgo_admin.html"}
-    assert {f"/pages/{name}" for name in sgo} <= set(PUBLIC_PAGES)

@@ -1,0 +1,28 @@
+{
+  "body": [
+    {
+      "available_balance": 1000.0,
+      "is_active": true,
+      "state_code": "IL",
+      "state_name": "Illinois",
+      "total_raised": 1000.0,
+      "total_spent": 0.0
+    },
+    {
+      "available_balance": 0.0,
+      "is_active": true,
+      "state_code": "TX",
+      "state_name": "Texas",
+      "total_raised": 0.0,
+      "total_spent": 0.0
+    }
+  ],
+  "content_type": "application/json",
+  "location": null,
+  "session": {
+    "user_email": "admin@example.com",
+    "user_id": 1,
+    "user_role": "admin"
+  },
+  "status": 200
+}

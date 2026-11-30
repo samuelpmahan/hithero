@@ -1,29 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Homeroom Heroes SGO - Donation Confirmed</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="shortcut icon" type="image/x-icon" href="/static/images/favicon.ico" />
-    <link rel="stylesheet" href="/static/style.css"> 
-</head>
-<body class="bg-gray-800 text-gray-50">
-    <header class="bg-gradient-to-r from-emerald-700 to-teal-900 text-white shadow-lg py-4 md:py-6">
-        <div class="container mx-auto px-4 flex justify-between items-center">
-            <a href="/pages/sgo_home.html" class="flex items-center">
-                <img src="/static/images/logo_transparent.png" alt="Homeroom Heroes Logo" class="h-16 md:h-20 mr-3">
-            </a>
-            <nav class="hidden md:flex ml-4">
-                <ul class="flex space-x-6 text-lg">
-                    <li><a href="/pages/sgo_home.html" class="hover:text-teal-200 transition">SGO Home</a></li>
-                    <li><a href="/pages/sgo_donate.html" class="hover:text-teal-200 transition">Donate Again</a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
-    
+{% extends "base.html" %}
+{% block title %}Homeroom Heroes SGO - Donation Confirmed{% endblock %}
+{% block content %}
     <main class="container mx-auto px-4 py-10">
         <section id="receiptContainer" class="bg-white p-8 rounded-lg shadow-lg text-gray-800 max-w-2xl mx-auto border-t-8 border-teal-600">
             <div class="text-center mb-6">
@@ -72,36 +49,13 @@
                 <button onclick="window.print()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 px-4 rounded-lg transition shadow-md">
                     Print / Save PDF Receipt
                 </button>
-                <button onclick="window.location.href='/pages/sgo_home.html'" class="w-full bg-gray-600 hover:bg-gray-700 text-white font-bold py-2.5 px-4 rounded-lg transition shadow-md">
+                <button onclick="redirectTo('/sgo')" class="w-full bg-gray-600 hover:bg-gray-700 text-white font-bold py-2.5 px-4 rounded-lg transition shadow-md">
                     Return to SGO Home
                 </button>
             </div>
         </section>
     </main>
-
-    <script>
-        // Fetch Stripe session receipt details using ?session_id=... from URL
-        async function loadReceiptDetails() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const sessionId = urlParams.get('session_id');
-            if (!sessionId) return;
-
-            try {
-                const response = await fetch(`/api/sgo/receipt/${sessionId}`);
-                if (response.ok) {
-                    const data = await response.json();
-                    document.getElementById('rec_donor_name').textContent = data.donor_name;
-                    document.getElementById('rec_donor_id').textContent = data.unique_donor_number;
-                    document.getElementById('rec_state').textContent = data.target_state;
-                    document.getElementById('rec_amount').textContent = '$' + parseFloat(data.amount).toFixed(2);
-                    document.getElementById('rec_date').textContent = data.date;
-                }
-            } catch (error) {
-                console.error('Error loading receipt:', error);
-            }
-        }
-
-        window.onload = loadReceiptDetails;
-    </script>
-</body>
-</html>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/pages/sgo_success.js"></script>
+{% endblock %}

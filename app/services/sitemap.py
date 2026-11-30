@@ -22,6 +22,10 @@ PUBLIC_PAGES = [
     ("/register", "monthly", "0.5"),
     ("/forum", "daily", "0.5"),
     ("/terms", "yearly", "0.2"),
+    ("/sgo", "monthly", "0.6"),
+    ("/sgo/donate", "monthly", "0.5"),
+    ("/sgo/apply", "monthly", "0.5"),
+    ("/sgo/calculator", "monthly", "0.4"),
 ]
 
 
