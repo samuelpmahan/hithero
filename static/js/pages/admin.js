@@ -1,4 +1,4 @@
-// Admin page: teacher-list PDF, delete a user, create an admin.
+// Admin page: teacher-list PDF, delete a user, create an admin, validation log.
 
 initLocationPicker({ state: '#state', county: '#county', district: '#district', school: '#school' });
 
@@ -55,3 +55,28 @@ document.getElementById('create-admin-form').addEventListener('submit', async (e
         alert(error.message || 'Failed to create admin account. Please try again.');
     }
 });
+
+// Validation log: newest first, optionally only what teachers did.
+const ACTION_LABEL = { approve: 'Approved', report: 'Reported', 'mark-emailed': 'Marked emailed', delete: 'Deleted' };
+
+async function loadAuditLog() {
+    const body = document.getElementById('auditTableBody');
+    const teachersOnly = document.getElementById('auditTeachersOnly').checked;
+    try {
+        const rows = await api.get('/admin/validation-log' + apiQuery({ teachers_only: teachersOnly ? 'true' : undefined }));
+        body.innerHTML = rows.length ? rows.map((r) => `
+            <tr>
+                <td class="py-2 px-3 whitespace-nowrap">${escapeHtml(new Date(r.created_at + 'Z').toLocaleString())}</td>
+                <td class="py-2 px-3">${escapeHtml(ACTION_LABEL[r.action] || r.action)}</td>
+                <td class="py-2 px-3">${escapeHtml(r.actor_email)} <span class="text-xs text-gray-500">(${escapeHtml(r.actor_role)})</span></td>
+                <td class="py-2 px-3">${escapeHtml(r.subject_name || '')}<div class="text-xs text-gray-500">${escapeHtml(r.subject_email)}</div></td>
+                <td class="py-2 px-3">${escapeHtml(r.school || '')}<div class="text-xs text-gray-500">${escapeHtml([r.district, r.state].filter(Boolean).join(', '))}</div></td>
+            </tr>`).join('')
+            : '<tr><td colspan="5" class="py-4 text-center text-gray-500">Nothing yet.</td></tr>';
+    } catch (error) {
+        body.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-red-600">${escapeHtml(error.message)}</td></tr>`;
+    }
+}
+
+document.getElementById('auditTeachersOnly').addEventListener('change', loadAuditLog);
+loadAuditLog();

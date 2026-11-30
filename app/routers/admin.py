@@ -1,4 +1,5 @@
-"""Admin routes: teacher PDF report, deleting any user account, and creating admin accounts.
+"""Admin routes: teacher PDF report, deleting any user account, creating admin accounts,
+and the validation audit log.
 
 Every route needs an admin session; the two account routes also need the
 server's admin secret. The work is in services/reports.py and services/accounts.py.
@@ -10,8 +11,8 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies import OLD_PATH, CurrentUser, require_admin
 from app.limiter import limiter
-from app.schemas import Message, NewAdmin, TeacherReportRequest
-from app.services import accounts, reports
+from app.schemas import Message, NewAdmin, TeacherReportRequest, ValidationAuditEntry
+from app.services import accounts, reports, validation
 
 router = APIRouter()
 
@@ -50,6 +51,14 @@ def create_admin_account(
 
 # --- /api/v1 (S-1) ---------------------------------------------------------------
 PDF_DOWNLOAD = {"Content-Disposition": "attachment; filename=teacher_report.pdf"}
+
+
+@router.get("/api/v1/admin/validation-log", response_model=list[ValidationAuditEntry])
+def v1_validation_log(teachers_only: bool = False, limit: int = 200,
+                      caller: CurrentUser = Depends(require_admin), db: Session = Depends(get_db)):
+    """Newest first: who approved, reported, marked or deleted which sign-up.
+    teachers_only=true keeps the actions teachers took in their own district."""
+    return validation.audit_log(db, limit=max(1, min(limit, 1000)), teachers_only=teachers_only)
 
 
 @router.post("/api/v1/admin/reports/teacher-list")

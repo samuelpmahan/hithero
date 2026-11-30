@@ -165,3 +165,20 @@ class PartnerPromo(BaseModel):
     slug: str
     image_url: str
     title: str
+
+
+class ValidationAuditEntry(BaseModel):
+    """One row of the validation audit log (admin page)."""
+    created_at: datetime.datetime
+    action: str
+    actor_email: str | None
+    actor_role: str | None
+    subject_email: str | None
+    subject_name: str | None
+    state: str | None
+    county: str | None
+    district: str | None
+    school: str | None
+
+    class Config:
+        from_attributes = True
