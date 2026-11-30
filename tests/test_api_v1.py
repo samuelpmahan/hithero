@@ -155,9 +155,31 @@ def test_admin_accounts(fresh_db):
 
     secret = {"X-Admin-Secret": "test-admin-secret"}
     assert admin.delete(f"{V1}/admin/users/carol@example.com", headers={"X-Admin-Secret": "wrong"}).status_code == 403
-    # Carol has forum posts: refused with 409 instead of the old 500.
-    assert admin.delete(f"{V1}/admin/users/carol@example.com", headers=secret).status_code == 409
+    # Carol has a post, a comment and a vote. They used to make deletion fail
+    # (500, then 409); now her post and comment stay, credited to a placeholder.
+    posts_before = {p["id"]: p for p in helpers.client().get(f"{V1}/forum/posts").json()}
+    assert admin.delete(f"{V1}/admin/users/carol@example.com", headers=secret).status_code == 200
+    assert helpers.client().post(f"{V1}/auth/login", json={"email": "carol@example.com",
+                                                            "password": SEED_PASSWORD}).status_code == 401
+    posts_after = {p["id"]: p for p in helpers.client().get(f"{V1}/forum/posts").json()}
+    assert posts_after.keys() == posts_before.keys()
+    carol_id = next(p["user_id"] for p in posts_before.values() if p["title"] == "Fundraising tips")
+    placeholder = posts_after[next(i for i, p in posts_before.items() if p["user_id"] == carol_id)]["user_id"]
+    assert placeholder != carol_id
+    assert carol_id not in {p["user_id"] for p in posts_after.values()}
+    assert all(posts_after[i]["upvote_count"] == posts_before[i]["upvote_count"] for i in posts_before)
+    comments = [c for p in posts_after for c in helpers.client().get(f"{V1}/forum/posts/{p}/comments").json()]
+    assert carol_id not in {c["user_id"] for c in comments}
+    # The placeholder can't be deleted or logged into.
+    assert admin.delete(f"{V1}/admin/users/deleted-user@helpteachers.invalid", headers=secret).status_code == 404
+    # The new admin comments and votes, then is deleted: the comment moves to
+    # the same placeholder, and the vote total stays.
+    logged_in_new.post(f"{V1}/forum/posts/1/comments", json={"content": "Bye!"})
+    upvotes = logged_in_new.put(f"{V1}/forum/posts/1/vote", json={"vote_type": 1}).json()["upvote_count"]
     assert admin.delete(f"{V1}/admin/users/new.admin@example.com", headers=secret).status_code == 200
+    bye = [c for c in helpers.client().get(f"{V1}/forum/posts/1/comments").json() if c["content"] == "Bye!"]
+    assert [c["user_id"] for c in bye] == [placeholder]
+    assert helpers.client().get(f"{V1}/forum/posts/1").json()["upvote_count"] == upvotes
     assert admin.delete(f"{V1}/admin/users/new.admin@example.com", headers=secret).status_code == 404
     assert logged_in("alice@example.com").delete(
         f"{V1}/admin/users/bob@example.com", headers={"X-Admin-Secret": "test-admin-secret"}).status_code == 403

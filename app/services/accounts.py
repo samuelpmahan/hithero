@@ -11,7 +11,7 @@ from app import passwords
 from app.passwords import hash_password, verify_password
 from app.repositories import forum, teachers, users
 from app.services.emailer import send_password_reset_email, send_registration_email
-from app.services.errors import Conflict, Forbidden, Invalid, NotFound
+from app.services.errors import Forbidden, Invalid, NotFound
 from app.utils import site_url
 
 logger = logging.getLogger(__name__)
@@ -107,14 +107,17 @@ def check_admin_secret(supplied: str) -> None:
 
 
 def delete_account(db: Session, email: str) -> None:
-    """Delete a registered user and their teacher page."""
+    """Delete a registered user and their teacher page.
+
+    Their forum posts and comments stay up, credited to the "deleted user"
+    placeholder account (Sam, 2026-11-30: anonymise for now). Their votes
+    are dropped, but the totals they added to stay.
+    """
     target = users.get_by_email(db, email)
-    if not target:
+    if not target or target.email == users.DELETED_USER_EMAIL:
         raise NotFound(f"User account linked to '{email}' not found.")
     if forum.user_has_activity(db, target.id):
-        # Deleting would break the forum's foreign keys (it used to answer 500).
-        # Whether to delete or anonymise their forum rows is a product decision.
-        raise Conflict("This user has forum posts, comments or votes, so the account can't be deleted yet.")
+        forum.hand_over_activity(db, target.id, users.deleted_user_id(db))
     teachers.delete_for_user(db, target.id)
     users.delete_by_email(db, email)
     db.commit()

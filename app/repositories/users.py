@@ -87,6 +87,23 @@ def create_admin(db: Session, email: str, hashed: str) -> None:
     db.add(RegisteredUsers(email=email, password=hashed, role="admin", createCount=0))
 
 
+# Forum posts and comments of a deleted account are credited to this account
+# instead (they point at registered_users, so they need a row to point at).
+# It has no password, so nobody can log in as it.
+DELETED_USER_EMAIL = "deleted-user@helpteachers.invalid"
+
+
+def deleted_user_id(db: Session) -> int:
+    """The placeholder account's id, creating the account the first time."""
+    found = db.execute(select(RegisteredUsers.id).where(RegisteredUsers.email == DELETED_USER_EMAIL)).scalar()
+    if found is not None:
+        return found
+    placeholder = RegisteredUsers(email=DELETED_USER_EMAIL, password=None, role="deleted", createCount=1)
+    db.add(placeholder)
+    db.flush()
+    return placeholder.id
+
+
 def delete_by_email(db: Session, email: str) -> None:
     db.execute(delete(RegisteredUsers).where(_email_is(RegisteredUsers.email, email)))
 
