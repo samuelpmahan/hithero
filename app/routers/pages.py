@@ -15,7 +15,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
-from app.config import PROMO_IMAGE_MAPPING
+from app.config import PROMO_IMAGE_MAPPING, settings
 from app.database import get_db
 from app.dependencies import CurrentUser, current_user
 from app.repositories import forum as forum_repo
@@ -29,6 +29,9 @@ templates = Jinja2Templates(directory="app/templates")
 # True once the deploy workflow has built the stylesheet (FE3-7); base.html
 # falls back to the Tailwind CDN script when it hasn't.
 templates.env.globals["tailwind_built"] = os.path.exists("static/css/site.css")
+# Application Insights browser snippet in base.html: page views, users, sessions.
+# None (the default) leaves the snippet out of every page.
+templates.env.globals["appinsights_connection_string"] = settings.applicationinsights_connection_string
 
 NAV_LINKS = [("/", "Home"), ("/donate", "Donate"), ("/register", "Sign Up"),
              ("/about", "About"), ("/contact", "Contact"), ("/partners", "Partners")]

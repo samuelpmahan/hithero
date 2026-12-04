@@ -24,6 +24,30 @@
     <script> window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'AW-17482080573'); </script>
     <!-- Event snippet for Page view conversion page -->
     <script> gtag('event', 'conversion', {'send_to': 'AW-17482080573/AK9bCInw2e4bEL3CjZBB'}); </script>
+    {#- Azure Application Insights (page views, users, sessions, browser errors and
+        timings of the /api/v1 calls). Only when APPLICATIONINSIGHTS_CONNECTION_STRING
+        is set; see app/telemetry.py for the server half. The SDK loads async from
+        Microsoft's CDN and sends the first page view once it has loaded. -#}
+    {% if appinsights_connection_string %}
+    <script>
+    (function () {
+        var sdk = document.createElement("script");
+        sdk.src = "https://js.monitor.azure.com/scripts/b/ai.3.gbl.min.js";
+        sdk.crossOrigin = "anonymous";
+        sdk.async = true;
+        sdk.onload = function () {
+            var ai = new Microsoft.ApplicationInsights.ApplicationInsights({config: {
+                connectionString: {{ appinsights_connection_string | tojson }},
+                enableCorsCorrelation: true
+            }});
+            ai.loadAppInsights();
+            ai.trackPageView();
+            window.appInsights = ai;
+        };
+        document.head.appendChild(sdk);
+    })();
+    </script>
+    {% endif %}
     {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}bg-gray-800 text-gray-50{% endblock %}">

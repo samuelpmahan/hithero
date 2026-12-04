@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     internal_job_secret: str | None = None
     admin_secret: str | None = None
 
+    # Azure Application Insights (analytics and server telemetry). Optional:
+    # unset (tests, laptops) means no telemetry at all; see app/telemetry.py.
+    applicationinsights_connection_string: str | None = None
+
     # Public site
     # Every link the app writes (emails, share links) starts with this; see utils.site_url
     base_url: str = "https://www.helpteachers.net"

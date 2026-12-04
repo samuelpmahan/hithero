@@ -11,6 +11,8 @@ passwords.py       password hashing (argon2id if the columns fit, checked at sta
                    sha256_crypt hashes still verify and upgrade at login) and reset-token hashing
 dependencies.py    who is calling (CurrentUser, require_login, require_role,
                    require_admin, require_member), session getters, cron-secret check
+telemetry.py       Azure Application Insights server telemetry (requests, exceptions, outbound
+                   calls, warning logs); off unless APPLICATIONINSIGHTS_CONNECTION_STRING is set
 utils.py           site_url/teacher_url links, verify_recaptcha (5s timeout), model_to_dict
 __init__.py        ...it inits...what did you expect (also lets `uvicorn app:app` work)
 templates/         Jinja2, rendered by this same app (no Node, no second server)
@@ -100,3 +102,22 @@ Adding a page, e.g. "/thank-you":
                                           return render(request, "thank_you", user)
      (or _guarded(request, "thank_you", user, roles=("admin",)) for a logged-in page)
   3. a golden case in tests/test_responses.py and a line in tests/e2e/test_pages.py
+
+Analytics (Azure Application Insights):
+  One setting, APPLICATIONINSIGHTS_CONNECTION_STRING, turns on both halves:
+  base.html's browser snippet (page views, users, sessions, browser errors, the
+  /api/v1 calls each page makes) and telemetry.py (server requests and their
+  status/duration, unhandled exceptions with tracebacks, outbound HTTP calls,
+  WARNING+ logs). Unset, nothing loads: tests and laptops never need it.
+  The one manual step, in the Azure portal (not done by code or CI):
+    1. Create an Application Insights resource (workspace-based), same
+       subscription/region as the App Service.
+    2. Copy its Connection String from the resource's Overview page.
+    3. App Service > Settings > Environment variables: add
+       APPLICATIONINSIGHTS_CONNECTION_STRING = <that string>, then restart.
+  Don't also switch on App Service's own "Application Insights" toggle
+  (codeless agent) for this app: the code already sends telemetry, and both
+  together could send everything twice.
+  Where to look: the resource's Usage > Users / Sessions / Events / Funnels /
+  Retention for visitors; Failures and Performance for the server.
+  Server traces are sampled at 5 per second by default, far above this site's traffic.

@@ -16,7 +16,7 @@ from app.config import settings
 from app.database import SessionLocal, engine
 from app.dependencies import current_user
 from app.limiter import limiter
-from app import models
+from app import models, telemetry
 from app.services import accounts
 from app.routers import site, internal, auth, validation, teachers, locations, forum, admin, sgo, sgo_admin, promo, pages
 
@@ -39,6 +39,9 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+# Application Insights request/exception telemetry; does nothing unless
+# APPLICATIONINSIGHTS_CONNECTION_STRING is set (see telemetry.py).
+telemetry.setup(app)
 app.add_middleware(SessionMiddleware, secret_key=settings.secret_key, https_only=True)
 app.add_middleware(
     CORSMiddleware,

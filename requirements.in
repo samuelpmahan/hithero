@@ -24,3 +24,4 @@ slowapi
 bleach
 puremagic
 reportlab
+azure-monitor-opentelemetry
