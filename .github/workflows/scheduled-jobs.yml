@@ -1,0 +1,113 @@
+# Scheduled jobs (BE5-3): replaces the cron-job.org schedules.
+#
+# Each schedule POSTs to /api/v1/internal/jobs/<job> on the live site with
+# the x-secret-key header. The app answers straight away and runs the job in
+# the background, so a green run means "the site accepted the job", not "the
+# emails went out". How the job went is in the app log ("Job <name> finished").
+#
+# Setup (once, in the repo that deploys the site):
+#   Settings > Secrets and variables > Actions > New repository secret
+#     INTERNAL_JOB_SECRET = the same value as the app's INTERNAL_JOB_SECRET setting
+#   Optional repository variable SITE_URL (default https://www.helpteachers.net).
+#
+# Things to know about GitHub's scheduler:
+#   - Cron times are UTC and do not follow daylight saving time, so the local
+#     time moves by an hour in March and November.
+#   - Runs can start several minutes late, and at busy times GitHub may skip
+#     one. The minutes below avoid the top of the hour, when it is busiest.
+#   - Schedules only run from the default branch (main), and only in the
+#     repository named in the `if:` below, so forks never email anyone.
+#   - In a public repo with no commits for 60 days, GitHub turns schedules
+#     off and emails the owner; one click turns them back on.
+#
+# Manual run: Actions > Scheduled jobs > Run workflow, and pick a job.
+# "check-secret" sends no email: it asks for a job that does not exist and
+# expects 404, which proves the URL and the secret are right (a wrong
+# secret gets 403).
+#
+# Times are an assumption (the cron-job.org times are not in the repo); the
+# local times below are US Central during standard time.
+
+name: Scheduled jobs
+
+on:
+  schedule:
+    - cron: "7 12 * * *"    # teacher-of-the-day          daily     6:07 AM Central
+    - cron: "17 15 * * 2"   # profile-reminders           Tuesday   9:17 AM Central
+    - cron: "17 15 * * 3"   # district-validation-digest  Wednesday 9:17 AM Central
+    - cron: "17 15 * * 4"   # validation-reminders        Thursday  9:17 AM Central
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Job to start
+        type: choice
+        options:
+          - check-secret
+          - teacher-of-the-day
+          - profile-reminders
+          - district-validation-digest
+          - validation-reminders
+        default: check-secret
+
+permissions: {}
+
+concurrency:
+  group: scheduled-job-${{ github.event.schedule || inputs.job }}
+  cancel-in-progress: false
+
+jobs:
+  start:
+    if: github.event_name == 'workflow_dispatch' || github.repository == 'EngSmallz/hithero'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the job
+        env:
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+          INPUT_JOB: ${{ inputs.job }}
+          SECRET: ${{ secrets.INTERNAL_JOB_SECRET }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://www.helpteachers.net' }}
+        run: |
+          set -euo pipefail
+
+          # Which job: the dispatch choice, or the job whose cron line fired.
+          case "${EVENT_SCHEDULE:-}" in
+            "7 12 * * *")  job=teacher-of-the-day ;;
+            "17 15 * * 2") job=profile-reminders ;;
+            "17 15 * * 3") job=district-validation-digest ;;
+            "17 15 * * 4") job=validation-reminders ;;
+            "")            job="$INPUT_JOB" ;;
+            *) echo "::error::No job for schedule '$EVENT_SCHEDULE'. Update the case list to match the cron lines."; exit 1 ;;
+          esac
+
+          if [ -z "$SECRET" ]; then
+            echo "::error::The INTERNAL_JOB_SECRET repository secret is not set."
+            exit 1
+          fi
+
+          expected=200
+          if [ "$job" = check-secret ]; then
+            job=no-such-job-secret-check
+            expected=404
+          fi
+
+          url="${SITE_URL%/}/api/v1/internal/jobs/$job"
+          echo "POST $url"
+          # Retry connection failures and 5xx a few times (an Azure cold start
+          # can take a while). 403 and 404 are not retried.
+          status=$(curl --silent --show-error --output response.txt --write-out '%{http_code}' \
+            --retry 3 --retry-delay 20 --retry-all-errors --max-time 60 \
+            --request POST --header "x-secret-key: $SECRET" "$url" || true)
+          echo "HTTP $status"
+          cat response.txt 2>/dev/null || true
+          echo
+
+          if [ "$status" != "$expected" ]; then
+            case "$status" in
+              403) echo "::error::403: the secret does not match the app's INTERNAL_JOB_SECRET." ;;
+              404) echo "::error::404: the site has no job named '$job' (or the API path is not deployed yet)." ;;
+              *)   echo "::error::Expected HTTP $expected, got '$status'." ;;
+            esac
+            exit 1
+          fi
+          echo "OK: $job" >> "$GITHUB_STEP_SUMMARY"
