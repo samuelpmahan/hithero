@@ -56,3 +56,20 @@ def test_a_failing_job_is_logged_not_raised(monkeypatch, caplog):
     monkeypatch.setitem(jobs.JOBS, "broken", broken)
     assert jobs.run_job("broken") is False
     assert "Job broken failed" in caplog.text and "boom" in caplog.text
+
+
+def test_github_schedule_covers_every_job():
+    """.github/workflows/scheduled-jobs.yml starts every job in JOBS, and its
+    cron lines and its schedule-to-job case list agree."""
+    import re
+    from pathlib import Path
+
+    from app.services.jobs import JOBS
+
+    text = (Path(__file__).parents[1] / ".github/workflows/scheduled-jobs.yml").read_text()
+    crons = dict(re.findall(r'- cron: "([^"]+)"\s+# ([\w-]+)', text))
+    cases = dict(re.findall(r'^\s+"([^"]+)"\)\s+job=([\w-]+) ;;', text, re.M))
+    options = set(re.findall(r"^\s+- ([\w-]+)$", text, re.M))
+    assert set(crons.values()) == set(JOBS)
+    assert cases == {cron: name for cron, name in crons.items()}
+    assert set(JOBS) <= options

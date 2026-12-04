@@ -39,7 +39,8 @@ services/          the rules; call repositories, commit when a unit of work is d
 routers/           read the request, call a service, shape the answer
   pages.py         every page (templates/pages), login/role guards, old /pages/*.html redirects
   site.py          ads.txt, robots.txt, sitemap, contact
-  internal.py      POST /api/v1/internal/jobs/{name} for the cron service (old run-*-job paths still work)
+  internal.py      POST /api/v1/internal/jobs/{name}, called by .github/workflows/scheduled-jobs.yml
+                   (old run-*-job paths still work until cron-job.org is switched off)
   auth.py          register, login, logout, passwords, /api/profile
   validation.py    validate, list, delete, report, emailed
   teachers.py      profile edits, image, TOD
@@ -76,8 +77,11 @@ Adding a feature, e.g. "teachers can hide their page":
   A rule that says no raises Invalid / Forbidden / NotFound from services/errors.py.
 
 Adding a scheduled job:
-  write def my_job(db) -> str in services/jobs.py, add it to JOBS, and point the
-  cron service at POST /api/v1/internal/jobs/my-job with the x-secret-key header.
+  write def my_job(db) -> str in services/jobs.py, add it to JOBS, then in
+  .github/workflows/scheduled-jobs.yml add a cron line, the matching line in the
+  case list, and a dispatch option. tests/test_jobs.py fails until all three agree.
+  The workflow POSTs to /api/v1/internal/jobs/my-job with the x-secret-key header
+  (repo secret INTERNAL_JOB_SECRET). Cron times are UTC; schedules run from main only.
 
 The pages (FE3):
   A page is a route in routers/pages.py + templates/pages/<name>.html + (if it
