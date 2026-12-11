@@ -1,0 +1,4 @@
+# For running the tests (pytest from the repository root); not needed on the server.
+pytest
+httpx
+playwright
