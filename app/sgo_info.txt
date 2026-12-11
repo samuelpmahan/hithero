@@ -1,0 +1,46 @@
+The SGO (helpstudents.net) inside this app, and how it lifts out
+================================================================
+
+The SGO is expected to become its own organisation. When it does, it moves to
+its own app and database on helpstudents.net, with its own logins and admins.
+Until then it lives in this app behind two rules, so that move is a lift, not
+a rewrite.
+
+1. helpstudents.net is public-only (app/hosts.py, checked in main.route_by_host).
+   Only the public SGO pages, static files and the API calls those pages make
+   answer there. Other page visits go to the same address on
+   www.helpteachers.net; other API calls get 403. The list is default-deny:
+   a new route is teacher-site only until it is added. Logins, admin pages
+   and admin APIs never answer on helpstudents.net.
+
+2. SGO code stays in its own files and only uses the shared pieces below.
+   tests/test_structure.py::test_sgo_code_stays_liftable enforces both directions.
+
+   SGO files (these move):
+     sgo_models.py            the 4 sgo_* tables; foreign keys only between them
+     sgo_schemas.py           request/response models
+     repositories/sgo.py      every SGO query
+     services/sgo.py          the rules (apply, approve, reject, fulfill, states)
+     routers/sgo.py           public: state list, apply
+     routers/sgo_admin.py     admin: states, buckets, queue, proof files
+     pages/sgo_*.html         the pages (templated in a later PR, still sgo_* only)
+     static/sitemap_students.xml
+
+   Shared pieces they use (copy them when moving):
+     database.py (Base, get_db), limiter.py, utils.verify_recaptcha,
+     services/errors.py, dependencies.OLD_PATH, schemas.Message
+
+   Ties to the teacher site (each one is a decision when the SGO moves):
+     - Admin login: routers/sgo_admin.py uses require_admin, i.e. teacher-site
+       admins. The new app needs its own admin accounts.
+     - School directory: repositories/sgo.find_school reads the teacher
+       site's schools table. The new app needs its own copy.
+     - approved_by / created_by hold registered_users.id (no foreign key).
+       Keep them as historical ids, or map them to the new admin accounts.
+     - Teacher-site files that mention the SGO: main.py (router include, host
+       routing), models.py (imports sgo_models so create_all makes the
+       tables), hosts.py, routers/site.py (sitemap by host). Delete those
+       lines when it moves.
+
+   Data: the sgo_* tables can be copied to a new database as they are.
+   Family data (income, proof files) never leaves those tables.
