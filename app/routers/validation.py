@@ -65,7 +65,6 @@ def approve_pending_teacher(pending_id: int, caller: CurrentUser = Depends(requi
 @router.post("/api/v1/pending-teachers/{pending_id}/report", response_model=Message)
 def report_pending_teacher(pending_id: int, caller: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
     pending = validation.get_pending(db, pending_id)
-    validation.check_can_act_on(db, caller, pending)
     validation.flag(db, caller, pending.email, report=1)
     return {"message": "User reported."}
 
@@ -73,7 +72,6 @@ def report_pending_teacher(pending_id: int, caller: CurrentUser = Depends(requir
 @router.post("/api/v1/pending-teachers/{pending_id}/mark-emailed", response_model=Message)
 def mark_pending_teacher_emailed(pending_id: int, caller: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
     pending = validation.get_pending(db, pending_id)
-    validation.check_can_act_on(db, caller, pending)
     validation.flag(db, caller, pending.email, emailed=1)
     return {"message": "User emailed."}
 

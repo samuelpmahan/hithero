@@ -104,10 +104,11 @@ def delete(db: Session, caller: CurrentUser, email: str) -> None:
 
 
 def flag(db: Session, caller: CurrentUser, email: str, **flags: int) -> None:
-    """Set report=1 or emailed=1 on a pending user."""
+    """Set report=1 or emailed=1 on a pending user (teachers: their own district only)."""
     pending = users.get_pending(db, email)
     if not pending:
         raise NotFound("User not found in new_users")
+    check_can_act_on(db, caller, pending)
     _log(db, caller, "report" if flags.get("report") else "mark-emailed", pending)
     users.flag_pending(db, email, **flags)
     db.commit()
