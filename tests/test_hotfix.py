@@ -40,6 +40,22 @@ def test_session_cookie_is_samesite_lax():
     assert "secure" in cookie and "httponly" in cookie
 
 
+@pytest.mark.parametrize("headers, refused", [
+    ({"origin": "https://evil.example"}, True),
+    ({"sec-fetch-site": "cross-site"}, True),
+    ({"origin": "https://www.helpteachers.net", "sec-fetch-site": "same-origin"}, False),
+    ({"origin": "https://www.helpstudents.net"}, False),
+    ({}, False),  # cron jobs and curl send neither header
+])
+def test_writes_started_by_another_website_are_refused(headers, refused):
+    """A second lock behind SameSite=Lax (refuse_cross_site_writes in app/main.py). /seattlewolf
+    only answers GET, so a request that gets past the lock is answered 405."""
+    response = client.post("/seattlewolf", headers=headers)
+    assert response.status_code == (403 if refused else 405)
+    if refused:
+        assert response.json() == {"detail": "Cross-site request refused."}
+
+
 def test_sgo_pages_call_the_api_on_their_own_domain():
     """With a Lax cookie, helpstudents.net can't send the helpteachers.net login cookie,
     so the SGO pages must not call https://www.helpteachers.net from helpstudents.net."""
