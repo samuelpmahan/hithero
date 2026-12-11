@@ -225,9 +225,6 @@
     </footer>
 
     <script>
-        // Same app serves both domains, so the API is always on this page's own domain
-        // (no login cookie is needed here, and calling the other domain would need SameSite=None).
-        const TEACHER_API_BASE = "";
             
         function redirectTo(url) {
             window.location.href = url;
@@ -250,7 +247,7 @@
         // Populate states for SGO (pulling from your approved SGO states endpoint)
         async function populateStatesDropdown() {
             try {
-                const response = await fetch(`${TEACHER_API_BASE}/api/sgo/get_approved_states/`);
+                const response = await fetch(`/api/sgo/get_approved_states/`);
                 if (!response.ok) throw new Error('Network response was not ok.');
                 const states = await response.json();
                 const stateDropdown = document.getElementById("state");
@@ -288,7 +285,7 @@
                 formData.append('recaptcha_response', recaptchaResponse);
 
                 try {
-                    const response = await fetch(`${TEACHER_API_BASE}/api/sgo/apply/`, {
+                    const response = await fetch(`/api/sgo/apply/`, {
                         method: "POST",
                         body: formData,
                     });

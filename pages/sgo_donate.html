@@ -181,9 +181,6 @@
     </footer>
 
     <script>
-        // Same app serves both domains, so the API is always on this page's own domain
-        // (no login cookie is needed here, and calling the other domain would need SameSite=None).
-        const TEACHER_API_BASE = "";
             
         function redirectTo(url) {
             window.location.href = url;
