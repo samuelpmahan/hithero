@@ -1,0 +1,160 @@
+"""Tests for the security hotfix. Each one fails on main as of 14b7777 and passes with the fix.
+
+Run them from the repository root:
+
+    pip install -r requirements.txt -r requirements-dev.txt
+    python -m playwright install chromium      # only for the homepage test
+    pytest -v
+
+No database server or .env file is needed.
+"""
+import json
+import os
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app.main import app
+from app.models import School
+from app.routers import sgo as sgo_router
+from app.sgo_models import SgoApplication, SgoDocument, SgoState
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# The lifespan (create_all on the real database) is skipped: the client is not used as a context manager.
+client = TestClient(app, base_url="https://www.helpteachers.net")
+
+
+# --- 1. The login cookie is SameSite=Lax ----------------------------------------------------------
+
+def test_session_cookie_is_samesite_lax():
+    """With SameSite=None, other websites could send POSTs with the visitor's login (CSRF).
+    /seattlewolf is a partner link: it writes to the session, so the response sets the cookie."""
+    response = client.get("/seattlewolf", follow_redirects=False)
+    cookie = response.headers["set-cookie"].lower()
+    assert "samesite=lax" in cookie
+    assert "secure" in cookie and "httponly" in cookie
+
+
+def test_sgo_pages_call_the_api_on_their_own_domain():
+    """With a Lax cookie, helpstudents.net can't send the helpteachers.net login cookie,
+    so the SGO pages must not call https://www.helpteachers.net from helpstudents.net."""
+    for page in ("sgo_admin", "sgo_apply", "sgo_donate", "sgo_validation"):
+        html = (ROOT / "pages" / f"{page}.html").read_text(encoding="utf-8")
+        assert 'const TEACHER_API_BASE = "";' in html, page
+
+
+# --- 2. SGO applications can be submitted ----------------------------------------------------------
+
+@pytest.fixture
+def sgo_db(monkeypatch):
+    """An in-memory SQLite database with one school in Texas and an active TX bucket.
+    The schools table stores full state names, as it does on the live site (see /api/get_states/)."""
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    for model in (School, SgoState, SgoApplication, SgoDocument):
+        model.__table__.create(engine)
+    Session = sessionmaker(bind=engine)
+    with Session() as db:
+        db.add(School(state="Texas", county="BEXAR", district="SAN ANTONIO ISD", school_name="ALAMO ELEMENTARY"))
+        db.add(SgoState(code="TX", name="Texas", is_active=True, total_raised=0, total_spent=0))
+        db.commit()
+    monkeypatch.setattr(sgo_router, "SessionLocal", Session)
+    monkeypatch.setattr(sgo_router, "verify_recaptcha", lambda token: True)
+    return Session
+
+
+def _hardware_choices_on_the_form():
+    html = (ROOT / "pages" / "sgo_apply.html").read_text(encoding="utf-8")
+    select = html.split('id="hardware_type"', 1)[1].split("</select>", 1)[0]
+    return [part.split('"', 1)[0] for part in select.split('<option value="')[1:] if not part.startswith('"')]
+
+
+def _apply(hardware_type):
+    form = {
+        "parent_name": "Pat Parent", "email": "pat@example.com", "phone_number": "555 123 4567",
+        "student_name": "Sam Student", "student_grade": "3", "state": "TX", "school": "Alamo Elementary",
+        "shipping_street": "1 Main St", "shipping_city": "San Antonio", "shipping_zip": "78201",
+        "household_size": "3", "annual_income": "30000", "hardware_type": hardware_type,
+        "recaptcha_response": "test",
+    }
+    proof = {"verification_doc": ("proof.pdf", b"%PDF-1.4 test", "application/pdf")}
+    return client.post("/api/sgo/apply/", data=form, files=proof)
+
+
+def test_every_hardware_choice_on_the_form_is_accepted(sgo_db):
+    """The form's choices changed on Dec 5 (Laptop, Tablet, Calculator) and the server's list didn't."""
+    choices = _hardware_choices_on_the_form()
+    assert choices, "no <option> values found on sgo_apply.html"
+    for choice in choices:
+        with sgo_db() as db:  # one application per student is allowed, so start each choice clean
+            db.query(SgoDocument).delete()
+            db.query(SgoApplication).delete()
+            db.commit()
+        response = _apply(choice)
+        assert response.status_code == 200, (choice, response.json())
+
+
+def test_school_check_matches_the_full_state_name(sgo_db):
+    """The form sends the state code (TX) but the schools table says "Texas"."""
+    response = _apply(_hardware_choices_on_the_form()[0])
+    assert response.status_code == 200, response.json()
+    with sgo_db() as db:
+        saved = db.query(SgoApplication).one()
+        assert saved.state_code == "TX" and saved.school_name == "ALAMO ELEMENTARY"
+
+
+# --- 3. The homepage shows teacher names as text, never as HTML -----------------------------------
+
+HOSTILE_TEACHER = {
+    "name": '<img src=x onerror="window.__xss=1">',
+    "school": "<b>Bold School</b>",
+    "county": "<i>County</i>",
+    "state": "Texas",
+    "image_data": None,
+}
+
+
+@pytest.mark.parametrize("box, endpoint, loader", [
+    ("#randomTeacherInfo", "/api/random_teacher/", "randomTeacher()"),
+    ("#teacherDay", "/api/teacher_of_the_day", "getTeacherDay()"),
+])
+def test_homepage_boxes_show_teacher_fields_as_text(box, endpoint, loader):
+    """A teacher picks their own name and school. Inserted as HTML, a name like the one above
+    runs script for every homepage visitor. This loads the real page in Chromium with the API
+    answered by the test, so no server or database is needed."""
+    sync_playwright = pytest.importorskip("playwright.sync_api").sync_playwright
+    page_html = (ROOT / "pages" / "homepage.html").read_text(encoding="utf-8")
+
+    def answer(route):
+        url = route.request.url
+        if url.endswith("/pages/homepage.html"):
+            return route.fulfill(status=200, content_type="text/html", body=page_html)
+        if endpoint in url:
+            return route.fulfill(status=200, content_type="application/json", body=json.dumps(HOSTILE_TEACHER))
+        if url.startswith("https://test.invalid/api/"):
+            return route.fulfill(status=404, content_type="application/json", body="{}")
+        return route.fulfill(status=404, body="")  # images, ads, CDNs: not needed
+
+    with sync_playwright() as p:
+        try:
+            # PLAYWRIGHT_CHROMIUM_EXECUTABLE: optional, to use a Chromium that is already installed
+            browser = p.chromium.launch(executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE") or None)
+        except Exception as e:  # browser not installed
+            pytest.skip(f"Chromium not available ({e}); run: python -m playwright install chromium")
+        page = browser.new_page()
+        page.route("**/*", answer)
+        page.goto("https://test.invalid/pages/homepage.html")
+        page.evaluate(loader)
+        page.wait_for_function(f"document.querySelector('{box}').innerText.includes('Bold School')")
+        text = page.inner_text(box)
+        html = page.inner_html(box)
+        injected = page.evaluate(f"document.querySelectorAll('{box} b, {box} i, {box} .teacher-details img').length")
+        browser.close()
+
+    assert HOSTILE_TEACHER["name"] in text   # shown to the visitor as typed
+    assert "&lt;b&gt;Bold School&lt;/b&gt;" in html
+    assert injected == 0                     # no element was created from the teacher's text
