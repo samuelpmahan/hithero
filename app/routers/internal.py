@@ -1,4 +1,6 @@
-"""Internal endpoint that a cron service calls to start a scheduled job.
+"""Internal endpoint that the scheduler calls to start a scheduled job.
+
+The scheduler is .github/workflows/scheduled-jobs.yml (GitHub Actions).
 
     POST /api/v1/internal/jobs/{name}     header  x-secret-key: <INTERNAL_JOB_SECRET>
 
@@ -6,9 +8,9 @@ name is one of the keys of services.jobs.JOBS. The job runs after the
 response is sent, so the cron service gets its answer straight away; how
 the job went is in the app log.
 
-The four old /internal/run-*-job paths still work, so the existing
-cron-job.org schedules keep running. Point them at the new path when
-convenient; the old paths can then be removed.
+The four old /internal/run-*-job paths still work, so the cron-job.org
+schedules keep running until they are switched off. Once the GitHub
+schedule has run for a week, remove the old paths.
 """
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 
