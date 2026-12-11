@@ -120,8 +120,6 @@
         if (window.location.hostname.endsWith("helpstudents.net")) {
             window.location.replace("https://www.helpteachers.net" + window.location.pathname + window.location.search);
         }
-        // Same app serves both domains, so the API is always on this page's own domain.
-        const TEACHER_API_BASE = "";
             
         const US_STATES = [
             { code: "AL", name: "Alabama" }, { code: "AK", name: "Alaska" }, { code: "AZ", name: "Arizona" },
@@ -180,7 +178,7 @@
         // STRICT ADMIN PERMISSION CHECK ON PAGE LOAD
         async function checkAdminPermission() {
             try {
-                const response = await fetch(`${TEACHER_API_BASE}/api/profile/`, { credentials: 'include' });
+                const response = await fetch(`/api/profile/`, { credentials: 'include' });
                 if (!response.ok) {
                     window.location.href = '/pages/403.html';
                     return;
@@ -201,7 +199,7 @@
         async function loadStates() {
             const tbody = document.getElementById('statesTableBody');
             try {
-                const res = await fetch(`${TEACHER_API_BASE}/api/sgo/admin/states/`, { credentials: 'include' });
+                const res = await fetch(`/api/sgo/admin/states/`, { credentials: 'include' });
                 if (!res.ok) throw new Error('Failed to load states');
                 const states = await res.json();
 
@@ -264,7 +262,7 @@
             btn.disabled = true;
 
             try {
-                const res = await fetch(`${TEACHER_API_BASE}/api/sgo/admin/states/`, {
+                const res = await fetch(`/api/sgo/admin/states/`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
@@ -298,7 +296,7 @@
             if (!confirm(`Are you sure you want to ${actionWord} ${code}?`)) return;
 
             try {
-                const res = await fetch(`${TEACHER_API_BASE}/api/sgo/admin/states/${encodeURIComponent(code)}/status/`, {
+                const res = await fetch(`/api/sgo/admin/states/${encodeURIComponent(code)}/status/`, {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
