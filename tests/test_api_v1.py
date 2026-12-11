@@ -1,6 +1,6 @@
 """S-1: the /api/v1 write paths, end to end on a freshly seeded database.
 
-Reads are covered by the v1_* golden files in tests/golden/responses/.
+Reads are covered by the v1_* golden files in tests/golden/responses.json.
 """
 import logging
 import re
