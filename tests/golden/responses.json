@@ -7,7 +7,7 @@
     "status": 200
   },
   "check_access_admin": {
-    "body": "sha256:13302032ef1cbd8411c142309bc90d59c8a3a36ac0af984534a5a4e1b065e88f",
+    "body": "sha256:0e635c9fb970cb16c9d56c858ea47ef7629758d9f10d835dc5f39b472d5d1c77",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -24,7 +24,7 @@
     "status": 403
   },
   "check_access_logged_out": {
-    "body": "sha256:13302032ef1cbd8411c142309bc90d59c8a3a36ac0af984534a5a4e1b065e88f",
+    "body": "sha256:800f0c9033a229b178eee1cf1c3836033365f93849dd82ef28eb48b9a8cc2dd5",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -37,7 +37,7 @@
     "status": 403
   },
   "check_access_other_page": {
-    "body": "sha256:13302032ef1cbd8411c142309bc90d59c8a3a36ac0af984534a5a4e1b065e88f",
+    "body": "sha256:0da14deb5c9cc6d70cb63328192559208c5eee4718df82b72b028beee6a7aa1b",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -98,7 +98,7 @@
     "status": 200
   },
   "forum_comments_missing": {
-    "body": "sha256:71a9519232ed9a3ea56d1d0941f69607bd6e5ef9f1fdf72d68f33c33b8169297",
+    "body": "sha256:0522d90befff3744983532083e04ea68742201b6cf9d5ba3826a4583c3d422b2",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
@@ -120,7 +120,7 @@
     "status": 200
   },
   "forum_post_missing": {
-    "body": "sha256:71a9519232ed9a3ea56d1d0941f69607bd6e5ef9f1fdf72d68f33c33b8169297",
+    "body": "sha256:0522d90befff3744983532083e04ea68742201b6cf9d5ba3826a4583c3d422b2",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
@@ -328,6 +328,296 @@
     },
     "status": 200
   },
+  "old_page": {
+    "body": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "content_type": "",
+    "location": "/reset-password?token=abc",
+    "session": {},
+    "status": 301
+  },
+  "old_post_page": {
+    "body": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "content_type": "",
+    "location": "/forum/posts/1",
+    "session": {},
+    "status": 301
+  },
+  "old_teacher_page": {
+    "body": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "content_type": "",
+    "location": "/teacher/alice1234",
+    "session": {
+      "county": "Sangamon",
+      "district": "Springfield District",
+      "school": "Lincoln Elementary",
+      "state": "Illinois",
+      "teacher": "Alice Adams"
+    },
+    "status": 302
+  },
+  "old_teacher_page_no_session": {
+    "body": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "content_type": "",
+    "location": "/donate",
+    "session": {},
+    "status": 302
+  },
+  "page_about": {
+    "body": "sha256:1d5c5e718beb5964ac4596f4d85b56e69f6c90e107b7c872211863d64cd0e530",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "page_admin_admin": {
+    "body": "sha256:e7c1688f17eb95a53c3abf370caeca548d2c35699341c27ecbf2133852d14eee",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 200
+  },
+  "page_admin_teacher": {
+    "body": "sha256:0da14deb5c9cc6d70cb63328192559208c5eee4718df82b72b028beee6a7aa1b",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 403
+  },
+  "page_contact": {
+    "body": "sha256:51622ef4e92fd88e0570ee4502d4afbab99ad06f0e73ea4644687f83227befd2",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "page_donate": {
+    "body": "sha256:aba5d0ee0b677d79a4dd7433ca40ff47168d6c45b0ed55cf8813d0bd6efd1c7d",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "page_edit_page": {
+    "body": "sha256:f19f83bd9fb640ed9cc4a9373cf558226e77090cd88f54c3825657382d36daf6",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 200
+  },
+  "page_edit_page_logged_out": {
+    "body": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "content_type": "",
+    "location": "/login?next=/account/edit-page",
+    "session": {},
+    "status": 303
+  },
+  "page_forgot_password": {
+    "body": "sha256:032a0bb65a02e62522c0573adfe5ccb6b272d9d6507a9dc4a86441b4839615b8",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "page_forum": {
+    "body": "sha256:2b0ef37308b5ecaefe3fa63606851e7b92942bec2653ac2c88bdf12148686b3b",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "page_forum_new": {
+    "body": "sha256:6a2bd973828b3f86546b3bb8f89ff6e2289e96c169617fef1b1a79495e08d2fd",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 200
+  },
+  "page_forum_post": {
+    "body": "sha256:85fc8ff2739493773dec200422bf891e418a5a44198c84f2083aa1c584423718",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "page_forum_post_missing": {
+    "body": "sha256:0522d90befff3744983532083e04ea68742201b6cf9d5ba3826a4583c3d422b2",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 404
+  },
+  "page_login": {
+    "body": "sha256:dc393223253a62123de1ea2d1dcad71a1657857f6726d11611c31c717b7dbf90",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "page_my_page_admin": {
+    "body": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "content_type": "",
+    "location": "/account/new-page",
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 303
+  },
+  "page_my_page_logged_out": {
+    "body": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "content_type": "",
+    "location": "/login?next=/account/my-page",
+    "session": {},
+    "status": 303
+  },
+  "page_my_page_teacher": {
+    "body": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "content_type": "",
+    "location": "/teacher/alice1234",
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 303
+  },
+  "page_new_page": {
+    "body": "sha256:dcf74bb7ef471a1c217bb508968c9a9913f6c253898ce3a71f33e67a86858656",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 200
+  },
+  "page_partners": {
+    "body": "sha256:7acec4c4d8ee02d0d98336e135be5c1c57b77e05abd0c5fe7461153380351f9e",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "page_password": {
+    "body": "sha256:3517cd35eb25e6fb7c42238951c8006b7c9d0a8fe960098b6e08d967d24b43b0",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 200
+  },
+  "page_register": {
+    "body": "sha256:0718438076e0830e0927f7cede7cf171b8628f75d5da24f5eac27a214ce818a3",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "page_reset_password": {
+    "body": "sha256:151d1981c53857f1270c38bf08719bdaa203b8129e9ee5dd3b45a383de29803b",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "page_root_admin": {
+    "body": "sha256:993e33227e287eb6ca1b228deae1c08fc50f089cc30c5bea92fa7640d2c5a294",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 200
+  },
+  "page_root_partner": {
+    "body": "sha256:84c2337ed0294e1ec9cd235bb51bd7452acbf9f2bccc21b7264b6540067ed063",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "page_root_teacher": {
+    "body": "sha256:dfc48c14bc1486d91afa1f16f66905f8d8b77608c250c5bf2279478ae95a942e",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 200
+  },
+  "page_teacher_own": {
+    "body": "sha256:36ed19245c813c71fbfce5eed8b97c17948fe82c0595837fe7d235e75025a4d1",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 200
+  },
+  "page_terms": {
+    "body": "sha256:29e0a635ff112b8191bb5d08b5dc816a4480d5554943a983d1d9bd9aa3ac557a",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "page_validation_teacher": {
+    "body": "sha256:11685563dce8c378cc5d524df0b7fdc630f9ab28e5ea89000231fa7c55e05421",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 200
+  },
+  "page_wishlist_setup": {
+    "body": "sha256:0a82eff0bee66339f4ff4beb2bc368aa7b27833383b6b435fcc209286f7a4a92",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
   "profile_admin": {
     "body": {
       "user_email": "admin@example.com",
@@ -345,7 +635,7 @@
     "status": 200
   },
   "profile_logged_out": {
-    "body": "sha256:71a9519232ed9a3ea56d1d0941f69607bd6e5ef9f1fdf72d68f33c33b8169297",
+    "body": "sha256:0522d90befff3744983532083e04ea68742201b6cf9d5ba3826a4583c3d422b2",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
@@ -390,7 +680,7 @@
   "promo_token": {
     "body": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "content_type": "",
-    "location": "/pages/homepage.html",
+    "location": "/?partner=seattlewolf",
     "session": {
       "promo_image_url": "/static/images/partners/1007TheWolf.png",
       "promo_title": "Working together to serve our communities!"
@@ -398,7 +688,7 @@
     "status": 307
   },
   "promo_unknown_token": {
-    "body": "sha256:71a9519232ed9a3ea56d1d0941f69607bd6e5ef9f1fdf72d68f33c33b8169297",
+    "body": "sha256:0522d90befff3744983532083e04ea68742201b6cf9d5ba3826a4583c3d422b2",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
@@ -424,12 +714,19 @@
     },
     "status": 200
   },
-  "root": {
-    "body": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "content_type": "",
-    "location": "/pages/homepage.html",
+  "robots_txt": {
+    "body": "User-agent: *\nDisallow: /internal/\nDisallow: /account/\nDisallow: /admin\nDisallow: /validation\nDisallow: /forum/new\nDisallow: /reset-password\n\nSitemap: https://www.helpteachers.net/sitemap.xml\n",
+    "content_type": "text/plain; charset=utf-8",
+    "location": null,
     "session": {},
-    "status": 307
+    "status": 200
+  },
+  "root": {
+    "body": "sha256:ad0f7cd97f6a9f74962e7ecaa19f71ca346ab5e9ac82f7f5368c32f645a4bc16",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 200
   },
   "sgo_admin_states": {
     "body": [
@@ -466,7 +763,7 @@
     "status": 200
   },
   "sgo_admin_states_teacher": {
-    "body": "sha256:13302032ef1cbd8411c142309bc90d59c8a3a36ac0af984534a5a4e1b065e88f",
+    "body": "sha256:0da14deb5c9cc6d70cb63328192559208c5eee4718df82b72b028beee6a7aa1b",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -536,7 +833,7 @@
     "status": 200
   },
   "sgo_applications_teacher": {
-    "body": "sha256:13302032ef1cbd8411c142309bc90d59c8a3a36ac0af984534a5a4e1b065e88f",
+    "body": "sha256:0da14deb5c9cc6d70cb63328192559208c5eee4718df82b72b028beee6a7aa1b",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -548,7 +845,7 @@
     "status": 403
   },
   "sgo_buckets_logged_out": {
-    "body": "sha256:13302032ef1cbd8411c142309bc90d59c8a3a36ac0af984534a5a4e1b065e88f",
+    "body": "sha256:800f0c9033a229b178eee1cf1c3836033365f93849dd82ef28eb48b9a8cc2dd5",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
@@ -584,7 +881,7 @@
     "status": 200
   },
   "sgo_document_missing": {
-    "body": "sha256:71a9519232ed9a3ea56d1d0941f69607bd6e5ef9f1fdf72d68f33c33b8169297",
+    "body": "sha256:94bd06acbd34d024cb7bc3df4cdf46b239cc1cac4baf5519b6f0b3880ac54c1a",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -608,7 +905,7 @@
     "status": 200
   },
   "sgo_document_teacher": {
-    "body": "sha256:13302032ef1cbd8411c142309bc90d59c8a3a36ac0af984534a5a4e1b065e88f",
+    "body": "sha256:0da14deb5c9cc6d70cb63328192559208c5eee4718df82b72b028beee6a7aa1b",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -618,6 +915,20 @@
       "user_role": "teacher"
     },
     "status": 403
+  },
+  "sgo_page_file": {
+    "body": "sha256:72f821d8900dd135ac6572d3135dccc14f42a8028181e99e415125cb49a2e7ba",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "sgo_page_unknown": {
+    "body": "sha256:0522d90befff3744983532083e04ea68742201b6cf9d5ba3826a4583c3d422b2",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 404
   },
   "sgo_states_old": {
     "body": [
@@ -636,7 +947,7 @@
     "status": 200
   },
   "sitemap_xml": {
-    "body": "sha256:be4e27972495e4aa4f0a7b7568cef8c8041dcf8a95dfe507444fbe57c830a580",
+    "body": "sha256:1d744b4c8740d5a2f2719cd5d9400a5767db35a59f4fbdbca5cf48313c68063d",
     "content_type": "application/xml",
     "location": null,
     "session": {},
@@ -665,7 +976,7 @@
     "status": 200
   },
   "teacher_info_no_session": {
-    "body": "sha256:71a9519232ed9a3ea56d1d0941f69607bd6e5ef9f1fdf72d68f33c33b8169297",
+    "body": "sha256:0522d90befff3744983532083e04ea68742201b6cf9d5ba3826a4583c3d422b2",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
@@ -693,24 +1004,18 @@
     "status": 200
   },
   "teacher_page": {
-    "body": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "content_type": "",
-    "location": "/pages/teacher.html",
-    "session": {
-      "county": "Sangamon",
-      "district": "Springfield District",
-      "school": "Lincoln Elementary",
-      "state": "Illinois",
-      "teacher": "Alice Adams"
-    },
-    "status": 307
+    "body": "sha256:c1ef19b3b1b62f878d9b476251697c714028c01449a06b77d41460229aa266a0",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 200
   },
   "teacher_page_missing": {
-    "body": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "content_type": "",
-    "location": "/pages/404.html",
+    "body": "sha256:0522d90befff3744983532083e04ea68742201b6cf9d5ba3826a4583c3d422b2",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
     "session": {},
-    "status": 307
+    "status": 404
   },
   "teacher_url": {
     "body": {
@@ -728,7 +1033,7 @@
     "status": 200
   },
   "teacher_url_no_session": {
-    "body": "sha256:71a9519232ed9a3ea56d1d0941f69607bd6e5ef9f1fdf72d68f33c33b8169297",
+    "body": "sha256:0522d90befff3744983532083e04ea68742201b6cf9d5ba3826a4583c3d422b2",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
@@ -1362,7 +1667,7 @@
     "status": 200
   },
   "validation_list_logged_out": {
-    "body": "sha256:13302032ef1cbd8411c142309bc90d59c8a3a36ac0af984534a5a4e1b065e88f",
+    "body": "sha256:800f0c9033a229b178eee1cf1c3836033365f93849dd82ef28eb48b9a8cc2dd5",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},

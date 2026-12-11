@@ -103,7 +103,14 @@ def test_no_admin_or_login_route_is_listed():
 
 def test_teacher_site_is_unchanged():
     assert helpers.client().get("/pages/sgo_admin.html").status_code == 200
-    assert helpers.client().get("/", headers={"host": "www.helpteachers.net"}).status_code == 307
+    assert helpers.client().get("/about", headers={"host": "www.helpteachers.net"}).status_code == 200
+
+
+def test_each_site_has_its_own_robots_txt():
+    students = helpers.client().get("/robots.txt", headers={"host": "www.helpstudents.net"}).text
+    teachers = helpers.client().get("/robots.txt", headers={"host": "www.helpteachers.net"}).text
+    assert "Allow: /" in students and "https://www.helpstudents.net/sitemap.xml" in students
+    assert "https://www.helpteachers.net/sitemap.xml" in teachers and "helpstudents" not in teachers
 
 
 def test_helpstudents_pages_cannot_read_teacher_site_answers():

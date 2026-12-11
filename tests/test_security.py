@@ -116,6 +116,19 @@ def test_wishlist_must_be_a_web_link(fresh_db):
                    json={"wishlist": "https://www.amazon.com/hz/wishlist/ls/OK"}).status_code == 200
 
 
+def test_teacher_page_hides_a_wishlist_link_that_is_not_http(fresh_db):
+    """Rows saved before the rule above must not render as a live javascript: link either."""
+    from sqlalchemy import update
+    from app.models import TeacherList
+
+    with _db() as db:
+        db.execute(update(TeacherList).where(TeacherList.url_id == "alice1234")
+                   .values(wishlist_url="javascript:alert(1)//&tag=h0mer00mher0-20"))
+        db.commit()
+    html = helpers.client().get("/teacher/alice1234").text
+    assert "javascript:" not in html.lower()
+
+
 # --- Passwords --------------------------------------------------------------------
 
 def test_new_passwords_need_eight_characters(fresh_db):
@@ -139,3 +152,10 @@ def test_security_headers_on_every_response(no_rate_limits):
         assert headers["x-content-type-options"] == "nosniff", path
         assert headers["x-frame-options"] == "SAMEORIGIN", path
         assert headers["referrer-policy"] == "strict-origin-when-cross-origin", path
+
+
+def test_reset_page_never_loads_analytics(no_rate_limits):
+    """The reset link's token is in the page URL; browser analytics would record it
+    (Justin took the Google tag off this page on Dec 3; base.html keeps it off)."""
+    assert "googletagmanager" in helpers.client().get("/about").text
+    assert "googletagmanager" not in helpers.client().get("/reset-password?token=abc").text

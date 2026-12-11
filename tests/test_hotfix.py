@@ -150,7 +150,8 @@ def test_escape_html_is_defined_once_and_loaded_where_used():
     import re
 
     defines = re.compile(r"function\s+escapeHtml\s*\(|escapeHtml\s*=")
-    files = sorted((ROOT / "pages").glob("*.html")) + sorted((ROOT / "static").rglob("*.js"))
+    files = (sorted((ROOT / "pages").glob("*.html")) + sorted((ROOT / "app" / "templates").rglob("*.html"))
+             + sorted((ROOT / "static").rglob("*.js")))
     owners = [str(p.relative_to(ROOT)) for p in files if defines.search(p.read_text(encoding="utf-8"))]
     assert owners == ["static/js/common.js"]
     not_loading = [p.name for p in sorted((ROOT / "pages").glob("*.html"))
@@ -168,26 +169,43 @@ HOSTILE_TEACHER = {
 }
 
 
-@pytest.mark.parametrize("box, endpoint, loader", [
-    ("#randomTeacherInfo", "/api/random_teacher/", "randomTeacher()"),
-    ("#teacherDay", "/api/teacher_of_the_day", "getTeacherDay()"),
+def _homepage_html(monkeypatch):
+    """The homepage as the server draws it, with the hostile teacher as Teacher of the Day."""
+    from types import SimpleNamespace
+
+    from app.database import get_db
+    from app.routers import pages
+
+    featured = SimpleNamespace(url_id="x1", image_data=None, **{k: v for k, v in HOSTILE_TEACHER.items() if k != "image_data"})
+    monkeypatch.setattr(pages.teachers, "latest_teacher_of_the_day", lambda db: featured)
+    app.dependency_overrides[get_db] = lambda: None
+    try:
+        return client.get("/").text
+    finally:
+        app.dependency_overrides.pop(get_db)
+
+
+@pytest.mark.parametrize("box, loader", [
+    ("#randomTeacherInfo", "randomTeacher()"),   # filled by static/js/pages/homepage.js
+    ("#teacherDay", None),                       # drawn by the server (Jinja escapes it)
 ])
-def test_homepage_boxes_show_teacher_fields_as_text(box, endpoint, loader):
+def test_homepage_boxes_show_teacher_fields_as_text(box, loader, monkeypatch):
     """A teacher picks their own name and school. Inserted as HTML, a name like the one above
     runs script for every homepage visitor. This loads the real page in Chromium with the API
     answered by the test, so no server or database is needed."""
     sync_playwright = pytest.importorskip("playwright.sync_api").sync_playwright
-    page_html = (ROOT / "pages" / "homepage.html").read_text(encoding="utf-8")
+    page_html = _homepage_html(monkeypatch)
 
     def answer(route):
         url = route.request.url
-        if url.endswith("/pages/homepage.html"):
+        if url == "https://test.invalid/":
             return route.fulfill(status=200, content_type="text/html", body=page_html)
-        if url.endswith("/static/js/common.js"):  # the one shared escapeHtml
-            return route.fulfill(status=200, content_type="text/javascript",
-                                 body=(ROOT / "static" / "js" / "common.js").read_text(encoding="utf-8"))
-        if endpoint in url:
-            return route.fulfill(status=200, content_type="application/json", body=json.dumps(HOSTILE_TEACHER))
+        if url.startswith("https://test.invalid/static/js/"):
+            path = ROOT / url.removeprefix("https://test.invalid/").split("?")[0]
+            return route.fulfill(status=200, content_type="text/javascript", body=path.read_text(encoding="utf-8"))
+        if url.startswith("https://test.invalid/api/v1/teachers/random"):
+            return route.fulfill(status=200, content_type="application/json",
+                                 body=json.dumps({**HOSTILE_TEACHER, "url_id": "x1"}))
         if url.startswith("https://test.invalid/api/"):
             return route.fulfill(status=404, content_type="application/json", body="{}")
         return route.fulfill(status=404, body="")  # images, ads, CDNs: not needed
@@ -200,8 +218,10 @@ def test_homepage_boxes_show_teacher_fields_as_text(box, endpoint, loader):
             pytest.skip(f"Chromium not available ({e}); run: python -m playwright install chromium")
         page = browser.new_page()
         page.route("**/*", answer)
-        page.goto("https://test.invalid/pages/homepage.html")
-        page.evaluate(loader)
+        page.goto("https://test.invalid/")
+        if loader:
+            page.wait_for_function("typeof randomTeacher === 'function'")
+            page.evaluate(loader)
         page.wait_for_function(f"document.querySelector('{box}').innerText.includes('Bold School')")
         text = page.inner_text(box)
         html = page.inner_html(box)
