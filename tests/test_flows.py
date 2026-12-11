@@ -6,16 +6,15 @@ through the HTTP API, each on a freshly seeded database:
   - forgot password > reset > log in with the new password
   - forum post > comment > vote > edit > delete
 
-They assert today's behaviour, including responses that look wrong
-(noted inline), so the refactor can't change them silently. When a
-later task fixes one of those on purpose, update the assertion with it.
+They assert today's behaviour, so the refactor can't change it silently.
+When a task changes behaviour on purpose, the assertion changes with it.
 """
 import re
 
 import pytest
 
 from tests import helpers
-from tests.helpers import fresh_db, outbox, requires_db  # noqa: F401  (fixtures)
+from tests.helpers import fresh_db, no_rate_limits, outbox, requires_db  # noqa: F401  (fixtures)
 from tests.seed import SEED_PASSWORD
 
 pytestmark = requires_db
@@ -138,6 +137,13 @@ def test_forgot_and_reset_password(fresh_db, monkeypatch):
     assert r.json() == {"message": "If an account exists, a reset link will be sent to your email."}
     token = re.search(r"token=([\w-]+)", outbox.sent[-1]["content"]["plainText"]).group(1)
 
+    # BE2-11: the table holds only the token's hash, never the mailed token.
+    from app import database, models
+    from app.passwords import hash_reset_token
+    with database.SessionLocal() as db:
+        stored = [t.token for t in db.query(models.PasswordResetToken).all()]
+    assert token not in stored and hash_reset_token(token) in stored
+
     # Unknown address: same answer, no email.
     monkeypatch.setattr(auth.time, "sleep", lambda s: None)
     sent_before = len(outbox.sent)
@@ -169,8 +175,11 @@ def test_forum_post_comment_vote_edit_delete(fresh_db):
     login(bob, "bob@example.com")
     login(admin, "admin@example.com")
 
-    # Logged out can't post.
-    assert helpers.client().post("/forum/create_post", data={"title": "x", "content": "y"}).status_code == 401
+    # Logged out can't post, comment or vote.
+    anon = helpers.client()
+    assert anon.post("/forum/create_post", data={"title": "x", "content": "y"}).status_code == 401
+    assert anon.post("/forum/posts/1/comment", data={"content": "x"}).status_code == 401
+    assert anon.post("/forum/posts/1/vote", json={"vote_type": 1}).status_code == 401
 
     r = alice.post("/forum/create_post", data={
         "title": "Field trip <script>x</script>ideas", "content": "<p>Where do you <b>go</b>?</p>"})
@@ -197,7 +206,7 @@ def test_forum_post_comment_vote_edit_delete(fresh_db):
     assert bob.post(f"/forum/posts/{post_id}/vote", json={"vote_type": 1}).json()["upvote_count"] == 2
     assert bob.post(f"/forum/posts/{post_id}/vote", json={"vote_type": 5}).status_code == 400
 
-    # Edit: only the author. (Others used to get 500; since Dec 3 it is 403.)
+    # Edit: only the author.
     r = bob.patch(f"/forum/post/{post_id}/update", json={"title": "Hacked", "content": "x"})
     assert r.status_code == 403
     r = alice.patch(f"/forum/post/{post_id}/update", json={"title": "Field trips", "content": "<p>Updated</p>"})
@@ -222,8 +231,8 @@ def test_forum_post_comment_vote_edit_delete(fresh_db):
 def test_delete_post_with_comments(fresh_db):
     """Deleting a post that still has comments and votes.
 
-    This used to fail on the foreign keys. Since Dec 3 the route deletes the
-    votes and comments first, so the post goes with all of them.
+    This used to fail on the foreign keys. Since Dec 3 the post goes with
+    its votes and comments (Justin's fix, kept in the forum service).
     """
     admin = helpers.client()
     login(admin, "admin@example.com")
@@ -279,9 +288,44 @@ def test_teacher_of_the_day_when_everyone_was_featured_recently(fresh_db):
             teacher.last_TOD = now - datetime.timedelta(days=1, hours=i)
         db.commit()
         oldest = db.query(TeacherList).order_by(TeacherList.last_TOD).first().url_id
-    picked = teachers.fetch_teacher_for_tod()
-    assert picked is not None and picked.url_id == oldest
+        picked = teachers.fetch_teacher_for_tod(db)
+        assert picked is not None and picked.url_id == oldest
 
     outbox = fresh_db
-    jobs.daily_job()
+    assert jobs.run_job("teacher-of-the-day")
     assert len(outbox.sent) == 1
+
+
+DENIED = [
+    # (who, method, path, form data or JSON) -> expect 403
+    (None, "post", "/validation/validate_user/pending@example.com", None),
+    (None, "post", "/validation/report_user/pending@example.com", None),
+    (None, "post", "/validation/emailed_user/pending@example.com", None),
+    ("alice@example.com", "post", "/validation/delete_user/pending@example.com", None),
+    (None, "post", "/profile/update_info/", {"aboutMe": "x"}),
+    (None, "post", "/profile/update_teacher_name/", {"teacher": "x"}),
+    (None, "post", "/profile/update_wishlist/", {"wishlist": "x"}),
+    (None, "post", "/profile/update_url_id/", {"url_id": "xyz123"}),
+    (None, "post", "/profile/update_teacher_school/",
+     {"state": "x", "county": "x", "district": "x", "school": "x"}),
+    (None, "post", "/profile/create_teacher_profile/",
+     {"name": "x", "state": "x", "county": "x", "district": "x", "school": "x", "aboutMe": "x", "wishlist": "x"}),
+    ("alice@example.com", "post", "/admin/generate_teacher_report/", {"state": "Illinois"}),
+    ("alice@example.com", "post", "/profile/delete/", {"target_email": "bob@example.com", "admin_secret_input": "x"}),
+    ("alice@example.com", "post", "/admin/create_admin/",
+     {"email": "x@example.com", "password": "x", "confirm_password": "x", "admin_secret_input": "x"}),
+    ("alice@example.com", "delete", "/forum/post/1/delete", None),
+    ("alice@example.com", "delete", "/forum/comment/1/delete", None),
+    (None, "get", "/api/validation_list/", None),
+    ("admin@example.com", "get", "/api/check_access_teacher/", None),
+]
+
+
+@pytest.mark.parametrize("who,method,path,data", DENIED, ids=[f"{d[0] or 'anon'} {d[2]}" for d in DENIED])
+def test_denied_calls_return_403(no_rate_limits, who, method, path, data):
+    """BE3-1: every refused call answers 403, not 200 or 500."""
+    c = helpers.client()
+    if who:
+        login(c, who)
+    r = getattr(c, method)(path, data=data) if data else getattr(c, method)(path)
+    assert r.status_code == 403, f"{path} answered {r.status_code}"

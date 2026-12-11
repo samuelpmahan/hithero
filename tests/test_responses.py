@@ -90,18 +90,60 @@ CASES = [
     ("validation_list_logged_out", None, ["/api/validation_list/"]),
     ("validation_list_teacher", ALICE, ["/api/validation_list/"]),
     ("validation_list_admin", ADMIN, ["/api/validation_list/"]),
-    # SGO (added on main in Dec 2026). Every admin route answers 403 to anyone else.
-    ("sgo_approved_states", None, ["/api/sgo/get_approved_states/"]),
-    ("sgo_states_admin", ADMIN, ["/api/sgo/admin/states/"]),
-    ("sgo_states_teacher", ALICE, ["/api/sgo/admin/states/"]),
-    ("sgo_buckets_admin", ADMIN, ["/api/sgo/admin/buckets/"]),
+    # /api/v1 (S-1): no session browsing state; errors are JSON.
+    ("v1_states", None, ["/api/v1/locations/states"]),
+    ("v1_states_with_teachers", None, ["/api/v1/locations/states?has_teachers=true"]),
+    ("v1_counties", None, ["/api/v1/locations/counties?state=Illinois"]),
+    ("v1_counties_none", None, ["/api/v1/locations/counties?state=Nowhere"]),
+    ("v1_districts", None, ["/api/v1/locations/districts?state=Illinois&county=Sangamon"]),
+    ("v1_schools", None, ["/api/v1/locations/schools?state=Illinois&county=Sangamon&district=Springfield District"]),
+    ("v1_schools_with_teachers", None,
+     ["/api/v1/locations/schools?state=Illinois&county=Sangamon&district=Springfield District&has_teachers=true"]),
+    ("v1_teachers_in_school", None,
+     ["/api/v1/teachers?state=Illinois&county=Sangamon&district=Springfield District&school=Lincoln Elementary"]),
+    ("v1_teachers_none", None, ["/api/v1/teachers?state=Nowhere"]),
+    ("v1_featured", None, ["/api/v1/teachers/featured"]),
+    ("v1_random", None, ["/api/v1/teachers/random"]),
+    ("v1_teacher", None, ["/api/v1/teachers/alice1234"]),
+    ("v1_teacher_own", ALICE, ["/api/v1/teachers/alice1234"]),
+    ("v1_teacher_other", ALICE, ["/api/v1/teachers/bob5678"]),
+    ("v1_teacher_missing", None, ["/api/v1/teachers/nobody"]),
+    ("v1_teacher_image_none", None, ["/api/v1/teachers/alice1234/image"]),
+    ("v1_me_logged_out", None, ["/api/v1/me"]),
+    ("v1_me_teacher", ALICE, ["/api/v1/me"]),
+    ("v1_my_profile_teacher", ALICE, ["/api/v1/me/teacher-profile"]),
+    ("v1_my_profile_admin", ADMIN, ["/api/v1/me/teacher-profile"]),
+    ("v1_pending_logged_out", None, ["/api/v1/pending-teachers"]),
+    ("v1_pending_teacher", ALICE, ["/api/v1/pending-teachers"]),
+    ("v1_pending_admin", ADMIN, ["/api/v1/pending-teachers"]),
+    ("v1_forum_posts", None, ["/api/v1/forum/posts"]),
+    ("v1_forum_post", None, ["/api/v1/forum/posts/1"]),
+    ("v1_forum_post_missing", None, ["/api/v1/forum/posts/999"]),
+    ("v1_forum_comments", None, ["/api/v1/forum/posts/1/comments"]),
+    ("v1_validation_log_admin", ADMIN, ["/api/v1/admin/validation-log"]),
+    ("v1_validation_log_teacher", ALICE, ["/api/v1/admin/validation-log"]),
+    # SGO: the public state list, and the admin queue (403 for a teacher).
+    ("sgo_states_old", None, ["/api/sgo/get_approved_states/"]),
+    ("v1_sgo_states", None, ["/api/v1/sgo/states"]),
+    ("sgo_buckets_old", ADMIN, ["/api/sgo/admin/buckets/"]),
     ("sgo_buckets_logged_out", None, ["/api/sgo/admin/buckets/"]),
     ("sgo_applications_admin", ADMIN, ["/api/sgo/admin/applications/"]),
     ("sgo_applications_teacher", ALICE, ["/api/sgo/admin/applications/"]),
     ("sgo_document_missing", ADMIN, ["/api/sgo/admin/applications/999/document/"]),
     ("sgo_document_teacher", ALICE, ["/api/sgo/admin/applications/999/document/"]),
+    ("sgo_applications_old", ADMIN, ["/api/sgo/admin/applications/?status=approved"]),
+    ("sgo_document_old", ADMIN, ["/api/sgo/admin/applications/1/document/"]),
+    ("v1_sgo_buckets", ADMIN, ["/api/v1/admin/sgo/buckets"]),
+    ("v1_sgo_buckets_teacher", ALICE, ["/api/v1/admin/sgo/buckets"]),
+    ("v1_sgo_applications", ADMIN, ["/api/v1/admin/sgo/applications"]),
+    ("v1_sgo_applications_il_approved", ADMIN, ["/api/v1/admin/sgo/applications?state=il&status=approved"]),
+    ("v1_sgo_applications_bad_status", ADMIN, ["/api/v1/admin/sgo/applications?status=lost"]),
+    ("v1_sgo_document", ADMIN, ["/api/v1/admin/sgo/applications/1/document"]),
+    ("v1_sgo_document_missing", ADMIN, ["/api/v1/admin/sgo/applications/999/document"]),
+    ("v1_sgo_document_logged_out", None, ["/api/v1/admin/sgo/applications/1/document"]),
+    ("sgo_admin_states", ADMIN, ["/api/sgo/admin/states/"]),
+    ("sgo_admin_states_teacher", ALICE, ["/api/sgo/admin/states/"]),
 ]
-
 
 def _digest(data: bytes) -> str:
     return "sha256:" + hashlib.sha256(data).hexdigest()
@@ -135,6 +177,9 @@ def normalize(name: str, result: dict) -> dict:
             if key in result["session"] or key == "name":
                 session_key = "teacher" if key == "name" else key
                 result["session"][session_key] = f"<random teacher {key}>"
+    if name == "v1_random" and result["status"] == 200:
+        assert result["body"]["name"] in SEEDED_TEACHERS
+        result["body"] = {key: f"<random teacher {key}>" for key in result["body"]}
     return result
 
 
@@ -175,13 +220,26 @@ def test_every_get_route_has_a_case():
         "/api/get_teacher_info/": "teacher_info", "/api/teacher_url/": "teacher_url",
         "/forum/get_posts": "forum_posts", "/forum/get_post": "forum_post",
         "/forum/comments/{post_id}/": "forum_comments",
-        "/promo/get_promo_info/": "promo_info_empty", "/{token}": "promo_token",
+        "/promo/get_promo_info/": "promo_info_empty",
+        "/{token}": "promo_token",
         "/api/profile/": "profile_teacher", "/profile/myinfo/": "myinfo_teacher",
         "/api/check_access_teacher/": "check_access_own_page",
         "/api/validation_list/": "validation_list_admin",
-        "/api/sgo/get_approved_states/": "sgo_approved_states", "/api/sgo/admin/states/": "sgo_states_admin",
-        "/api/sgo/admin/buckets/": "sgo_buckets_admin", "/api/sgo/admin/applications/": "sgo_applications_admin",
-        "/api/sgo/admin/applications/{application_id}/document/": "sgo_document_missing",
+        "/api/v1/locations/states": "v1_states", "/api/v1/locations/counties": "v1_counties",
+        "/api/v1/locations/districts": "v1_districts", "/api/v1/locations/schools": "v1_schools",
+        "/api/v1/teachers": "v1_teachers_in_school", "/api/v1/teachers/featured": "v1_featured",
+        "/api/v1/teachers/random": "v1_random", "/api/v1/teachers/{url_id}": "v1_teacher",
+        "/api/v1/teachers/{url_id}/image": "v1_teacher_image_none", "/api/v1/me": "v1_me_teacher",
+        "/api/v1/me/teacher-profile": "v1_my_profile_teacher", "/api/v1/pending-teachers": "v1_pending_admin",
+"/api/v1/forum/posts": "v1_forum_posts",
+        "/api/v1/forum/posts/{post_id}": "v1_forum_post", "/api/v1/forum/posts/{post_id}/comments": "v1_forum_comments",
+        "/api/v1/admin/validation-log": "v1_validation_log_admin",
+        "/api/sgo/get_approved_states/": "sgo_states_old", "/api/v1/sgo/states": "v1_sgo_states",
+        "/api/sgo/admin/buckets/": "sgo_buckets_old", "/api/sgo/admin/applications/": "sgo_applications_old",
+        "/api/sgo/admin/applications/{application_id}/document/": "sgo_document_old",
+        "/api/v1/admin/sgo/buckets": "v1_sgo_buckets", "/api/v1/admin/sgo/applications": "v1_sgo_applications",
+        "/api/v1/admin/sgo/applications/{application_id}/document": "v1_sgo_document",
+        "/api/sgo/admin/states/": "sgo_admin_states",
     }
     case_names = {c[0] for c in CASES}
     assert get_routes == set(covered), sorted(get_routes ^ set(covered))

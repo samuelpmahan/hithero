@@ -10,7 +10,7 @@ from fastapi.params import File as FileParam, Form as FormParam
 from fastapi.routing import APIRoute
 from pydantic import BaseModel
 
-PATH_VALUES = {"user_email": "nobody@example.com", "state_code": "ZZ", "url_id": "nobody", "token": "nope",
+PATH_VALUES = {"user_email": "nobody@example.com", "email": "nobody@example.com", "name": "profile-reminders", "state_code": "ZZ", "url_id": "nobody", "token": "nope",
                "state": "Illinois", "county": "Sangamon", "district": "Springfield District"}
 TINY_PNG = bytes.fromhex(
     "89504e470d0a1a0a0000000d4948445200000001000000010806000000"

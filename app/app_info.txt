@@ -1,28 +1,108 @@
-main.py            app, middleware, security headers, mounts, error handlers, router registration, table creation at startup
-config.py          .env loading (required settings are checked at startup) and constants
-database.py        engine, SessionLocal, Base
+main.py            app, middleware (sessions, CORS, security headers, helpstudents.net host
+                   routing), /pages and /static mounts, error pages, the one 500 handler,
+                   router registration; creates missing tables at startup (not on import)
+hosts.py           which site a request is for (helpteachers.net or helpstudents.net)
+sessions.py        login sessions: start/end, and the per-request check against the database
+config.py          every setting in one Settings object (settings.*), plus shared constants
+database.py        engine, SessionLocal, Base, and get_db (one session per request)
 limiter.py         the shared rate limiter
-models.py          8 tables
-sgo_models.py      SGO tables (sgo_states, sgo_applications, sgo_application_documents, sgo_fulfillments)
+models.py          9 tables (validation_audit is new; created at startup)
+sgo_models.py      the 4 SGO tables (state buckets, applications, proof files, fulfillment ledger);
+                   models.py imports it, so startup creates them too
 schemas.py         4 Pydantic models
-dependencies.py    get_db, session getters, require_login / require_admin, cron-secret check
-utils.py           verify_recaptcha, model_to_dict, utcnow
-security.py        reset-token hashing, constant-time secret compare (password hashing stays in auth.py / admin.py)
-__init__.py        ...it inits...what did you expect
-services/
-  emailer.py       template renderer (escapes values) + all email senders
-  teachers.py      random / teacher-of-the-day picking
-  jobs.py          the 4 scheduled jobs and their helpers
-  sgo.py           SGO validation rules, input cleaners, status constants, proof file checks
-routers/
-  site.py          ads.txt, sitemap, "/", contact_us
-  internal.py      cron endpoints
+passwords.py       password hashing (argon2id if the columns fit, checked at startup; old
+                   sha256_crypt hashes still verify and upgrade at login) and reset-token hashing
+dependencies.py    who is calling (CurrentUser, require_login, require_role,
+                   require_admin, require_member), session getters, cron-secret check
+utils.py           site_url/teacher_url links, verify_recaptcha (5s timeout), model_to_dict
+__init__.py        ...it inits...what did you expect (also lets `uvicorn app:app` work)
+templates/emails/base.html  the HTML email template (Jinja2)
+../pages/*.html    the site's pages, served as static files at /pages/... (unchanged)
+repositories/      every database query, one small function each; never commits
+  users.py         new_users, registered_users, password reset tokens
+  teachers.py      teacher_list (lookups, search, Teacher of the Day)
+  schools.py       the schools directory (dropdowns, admin add-school)
+  forum.py         posts, comments, votes
+  audit.py         the validation audit log
+  sgo.py           SGO buckets, applications, proof files, the ledger (status moves are single guarded UPDATEs)
+services/          the rules; call repositories, commit when a unit of work is done
+  accounts.py      register, login check, passwords, reset links, admin accounts
+  profiles.py      creating and editing a teacher page (url_id, wishlist tag, photo checks)
+  validation.py    who may validate whom; logs every validation action (audit log)
+  forum.py         HTML cleaning, vote counting, who may edit what
+  reports.py       the admin teacher report PDF
+  teachers.py      random / teacher-of-the-day picking, region image by state
+  schools.py       admins add a school (names cleaned, duplicates refused)
+  jobs.py          the 4 scheduled jobs (JOBS) and run_job, which logs each run
+  emailer.py       send_email (Azure), send_templated_email, and all 8 email types
+  sgo.py           SGO (IRC 25F): Justin's input rules, then apply / approve / reject / fulfill,
+                   and admins add or switch SGO states
+  errors.py        Invalid (400), Forbidden (403), NotFound (404), Conflict (409)
+routers/           read the request, call a service, shape the answer
+  site.py          ads.txt, sitemap (sitemap_students.xml on helpstudents.net), contact
+  internal.py      POST /api/v1/internal/jobs/{name}, and the old run-*-job paths
+                   that cron-job.org calls today
   auth.py          register, login, logout, passwords, /api/profile
   validation.py    validate, list, delete, report, emailed
-  teachers.py      profile edits, image, TOD, teacher pages
+  teachers.py      profile edits, image, TOD, /teacher/{url_id} share links
   locations.py     state/county/district/school lookups
   forum.py         posts, comments, votes
-  admin.py         report PDF, delete user, create admin
-  sgo.py           public SGO approved-state list & student tech application
-  sgo_admin.py     admin SGO state management, bucket balances, application queue, approvals, fulfillment, proof docs
-  promo.py         /{token} and promo info, registered last
+  admin.py         report PDF, delete user, create admin, add school
+  promo.py         the catch-all /{token} partner link and promo info (registered LAST)
+  sgo.py           SGO state list and the student tech application (multipart, reCAPTCHA)
+  sgo_admin.py     SGO states and buckets, application queue, approve/reject, fulfillment,
+                   proof download (admin)
+
+The API:
+  /api/v1/...      the current API (resource-style paths, JSON bodies, response models
+                   in schemas.py, JSON errors). The plan's "API schema" tab lists every path.
+  everything else  the old paths. Still working, unchanged, and each call is logged
+                   ("Old API path used: ...", logger app.old_api) via dependencies=[OLD_PATH].
+                   Delete them once that log stays empty for two weeks.
+  New routes go under /api/v1 only. No page calls /api/v1 yet: the pages move
+  to it in the next PR.
+
+How a route is written now:
+  def my_route(..., user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+  - plain def, not async def, unless it awaits something
+  - get the session from get_db; never open SessionLocal() in a route
+  - say who may call it with a require_* dependency (403 for everyone else)
+  - no try/except Exception: raise HTTPException for 400/403/404, and let
+    anything unexpected reach the 500 handler in main.py, which logs it
+  - read settings from app.config.settings, never os.getenv
+  - no queries in the route: call a service (rules) or a repository (plain reads)
+
+Adding a feature, e.g. "teachers can hide their page":
+  1. repositories/teachers.py   def set_hidden(db, user_id, hidden): db.execute(update(...))
+  2. services/profiles.py       def hide(db, user_id): rules, then repositories call, then db.commit()
+  3. routers/teachers.py        @router.post(...) def hide_page(user = Depends(require_member), db = Depends(get_db))
+  4. a test in tests/test_flows.py
+  A rule that says no raises Invalid / Forbidden / NotFound from services/errors.py.
+
+Adding a scheduled job:
+  write def my_job(db) -> str in services/jobs.py and add it to JOBS. A scheduler
+  POSTs to /api/v1/internal/jobs/my-job with the x-secret-key header.
+
+Security review fixes (Dec 2026)
+- Login sessions (app/sessions.py): the cookie is signed, HttpOnly, Secure,
+  SameSite=Lax and lasts 7 days. Every request from a logged-in browser is
+  checked against registered_users: a deleted account is logged out, the
+  current role and email are used (a demoted admin loses admin at once), and
+  a password change or reset signs out every other browser (the cookie holds
+  an HMAC fingerprint of the password hash). Everyone logs in once more after
+  this deploys. Login clears the old session first.
+- Security headers on every response: HSTS, nosniff, X-Frame-Options
+  SAMEORIGIN, Referrer-Policy strict-origin-when-cross-origin.
+- Wishlist links must start with http:// or https:// (a javascript: link
+  would run script on click).
+- New passwords need 8+ characters (register, reset, change, new admin).
+- /profile/myinfo/, /profile/update_password/ and the old forum edit routes
+  answer 401 when logged out.
+- SGO proof-of-income downloads as an attachment with CSP sandbox.
+
+Justin's changes on main (Dec 3-6) kept in the layers: helpstudents.net routing,
+admin add-school, SGO state management, sitemap_students.xml, the SGO form's
+hardware list and state-name school match, createCount defaulting to 0, profile
+reminders skipping admins, model_to_dict leaving out password and image_data,
+forum deletes taking replies/votes with them, a new reset link cancelling older
+ones, and the contact email escaping (not stripping) what was typed.

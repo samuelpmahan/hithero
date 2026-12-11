@@ -18,6 +18,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.database import get_db
 from app.main import app
 from app.models import School
 from app.routers import sgo as sgo_router
@@ -79,7 +80,11 @@ def sgo_db(monkeypatch):
         db.add(School(state="Texas", county="BEXAR", district="SAN ANTONIO ISD", school_name="ALAMO ELEMENTARY"))
         db.add(SgoState(code="TX", name="Texas", is_active=True, total_raised=0, total_spent=0))
         db.commit()
-    monkeypatch.setattr(sgo_router, "SessionLocal", Session)
+    def test_db():
+        with Session() as db:
+            yield db
+
+    monkeypatch.setitem(app.dependency_overrides, get_db, test_db)
     monkeypatch.setattr(sgo_router, "verify_recaptcha", lambda token: True)
     return Session
 
@@ -218,8 +223,8 @@ def test_homepage_boxes_show_teacher_fields_as_text(box, endpoint, loader):
     ("https://a.co/d/abc123", "https://a.co/d/abc123?tag=h0mer00mher0-20"),
 ])
 def test_amazon_wishlist_links_are_saved_with_the_tag(link, saved):
-    from app.routers.teachers import amazon_wishlist_link
-    assert amazon_wishlist_link(link) == saved
+    from app.services.profiles import wishlist_link
+    assert wishlist_link(link) == saved
 
 
 @pytest.mark.parametrize("link", [
@@ -234,16 +239,14 @@ def test_amazon_wishlist_links_are_saved_with_the_tag(link, saved):
     "https://www.amazon.com/hz/wishlist/collab/invite?token=Xy12AbC",
 ])
 def test_links_that_are_not_amazon_are_refused(link):
-    from fastapi import HTTPException
-
-    from app.routers.teachers import amazon_wishlist_link
-    with pytest.raises(HTTPException) as refused:
-        amazon_wishlist_link(link)
-    assert refused.value.status_code == 400
+    from app.services.errors import Invalid
+    from app.services.profiles import wishlist_link
+    with pytest.raises(Invalid):
+        wishlist_link(link)
 
 
 def test_both_wishlist_routes_use_the_amazon_check():
-    """Creating a profile and changing the wishlist are the two ways a link gets saved."""
-    source = (ROOT / "app/routers/teachers.py").read_text()
-    assert source.count("amazon_wishlist_link(wishlist)") == 2
-    assert "+ AFFILIATE_SUFFIX" not in source
+    """Every way a wishlist gets saved goes through profiles.wishlist_link."""
+    source = (ROOT / "app/services/profiles.py").read_text()
+    assert source.count("wishlist_link(wishlist)") == 2
+    assert source.count('wishlist_link(changes.pop("wishlist"))') == 1

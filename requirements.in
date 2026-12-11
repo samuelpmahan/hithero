@@ -1,0 +1,26 @@
+# Direct dependencies of the app. Edit this file, then regenerate the pinned
+# requirements.txt with:
+#   pip install pip-tools
+#   pip-compile requirements.in
+fastapi
+starlette
+uvicorn
+gunicorn
+python-multipart
+email-validator
+itsdangerous
+jinja2
+python-dotenv
+pydantic
+pydantic-settings
+SQLAlchemy
+greenlet
+pyodbc
+passlib
+argon2-cffi
+requests
+azure-communication-email
+slowapi
+bleach
+puremagic
+reportlab

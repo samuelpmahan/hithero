@@ -1,50 +1,54 @@
-"""Central configuration: environment variables and constants shared across the app."""
-import logging
-import os
-from dotenv import load_dotenv
+"""Central configuration: every setting the app reads, plus constants shared across the app.
 
-# Must run before any os.getenv() call below
-load_dotenv()
+Settings come from environment variables, or from a .env file for local runs.
+They are read once, when this module is imported, into one typed `settings`
+object. A missing required setting (SECRET_KEY or a database value) stops the
+app at startup and names the variable, instead of failing mid-request later.
 
-logger = logging.getLogger(__name__)
-
-
-def _require(name: str) -> str:
-    """Returns the environment variable, or stops startup with a clear message if it is missing."""
-    value = os.getenv(name)
-    if not value:
-        raise RuntimeError(f"Missing required environment variable: {name}")
-    return value
+Use it anywhere with:  from app.config import settings
+"""
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-# --- Required: the app cannot run safely (or at all) without these ---
-# (A missing SECRET_KEY used to silently become the string "None" as the session signing key.)
-SECRET_KEY = _require("SECRET_KEY")
-DATABASE_SERVER = _require("DATABASE_SERVER")
-DATABASE_NAME = _require("DATABASE_NAME")
-DATABASE_UID = _require("DATABASE_UID")
-DATABASE_PASSWORD = _require("DATABASE_PASSWORD")
-DATABASE_PORT = _require("DATABASE_PORT")
+class Settings(BaseSettings):
+    # Names are case-insensitive: SECRET_KEY and secret_key are the same setting.
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-# --- Optional: features that depend on these fail on their own if missing, so only warn ---
-RECAPTCHA_SECRET_KEY = os.getenv("SERVER_KEY_CAPTCHA")
-INTERNAL_JOB_SECRET = os.getenv("INTERNAL_JOB_SECRET")
-ADMIN_SECRET = os.getenv("admin_secret")  # note: lowercase name, kept exactly as it was
-AZURE_EMAIL_CONNECTION_STRING = os.getenv("AZURE_EMAIL_CONNECTION_STRING")
-AZURE_EMAIL_SENDER = os.getenv("AZURE_EMAIL_SENDER")
+    # Sessions
+    secret_key: str
 
-for _name in ("SERVER_KEY_CAPTCHA", "INTERNAL_JOB_SECRET", "admin_secret",
-              "AZURE_EMAIL_CONNECTION_STRING", "AZURE_EMAIL_SENDER"):
-    if not os.getenv(_name):
-        logger.warning("Environment variable %s is not set; the feature that uses it will not work.", _name)
+    # Database
+    database_server: str
+    database_name: str
+    database_uid: str
+    database_password: str
+    database_port: int = 1433
+    database_driver: str = "ODBC Driver 18 for SQL Server"
+    # Extra ODBC connection options as JSON, e.g. {"TrustServerCertificate": "yes"}
+    database_options: dict[str, str] = {}
 
-# Affiliate tag appended to teachers' wishlist links (can be overridden with the AFFILIATE_TAG env var)
-AFFILIATE_TAG = os.getenv("AFFILIATE_TAG", "h0mer00mher0-20")
+    # Azure Communication Services email
+    azure_email_connection_string: str | None = None
+    azure_email_sender: str | None = None
 
-# Contact details and site address used in emails
-CONTACT_EMAIL = "homeroom.heroes.contact@gmail.com"
-SITE_HOST = "www.HelpTeachers.net"
-SITE_BASE_URL = "https://www.helpteachers.net"
+    # reCAPTCHA server key
+    server_key_captcha: str | None = None
+
+    # Shared secrets for the cron job endpoints and admin-only actions
+    internal_job_secret: str | None = None
+    admin_secret: str | None = None
+
+    # Public site
+    # Every link the app writes (emails, share links) starts with this; see utils.site_url
+    base_url: str = "https://www.helpteachers.net"
+    # Both domains are served by this app (see hosts.py)
+    cors_origins: list[str] = [
+        "https://www.helpteachers.net", "https://helpteachers.net",
+        "https://www.helpstudents.net", "https://helpstudents.net",
+    ]
+
+
+settings = Settings()
 
 ###content cleanup and formatting for forum
 ALLOWED_TAGS = ["b", "i", "em", "strong", "a", "p", "br"]
@@ -63,18 +67,6 @@ PROMO_IMAGE_MAPPING = {
     "basecamp": "images/partners/BaseCamp.png",
     "coastal": "images/partners/Coastal.png"
 }
-
-###cronjob ip white list (not enforced anywhere yet; left as-is pending your decision)
-CRONJOB_ALLOWED_IPS = {
-    "116.203.129.16",
-    "116.203.134.67",
-    "23.88.105.37",
-    "128.140.8.200",
-    "91.99.23.109",
-}
-
-# Construct SQLAlchemy database URL
-SQLALCHEMY_DATABASE_URL = f"mssql+pyodbc://{DATABASE_UID}:{DATABASE_PASSWORD}@{DATABASE_SERVER}:{DATABASE_PORT}/{DATABASE_NAME}?driver=ODBC+Driver+18+for+SQL+Server"
 
 # Maximum allowed file size in bytes (e.g., 1MB)
 MAX_FILE_SIZE = 1 * 1024 * 1024
