@@ -1,9 +1,5 @@
 {
-  "pages/forum.html": 3,
-  "pages/homepage.html": 2,
-  "pages/post.html": 16,
   "pages/sgo_admin.html": 1,
   "pages/sgo_donate.html": 1,
-  "pages/sgo_validation.html": 6,
-  "pages/validation.html": 1
+  "pages/sgo_validation.html": 6
 }
