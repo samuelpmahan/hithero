@@ -1,8 +1,26 @@
 {
-  "body": [],
+  "body": [
+    {
+      "annual_income": 40000.0,
+      "hardware_cost": null,
+      "hardware_type": "Laptop",
+      "household_size": 4,
+      "id": 1,
+      "school_name": "Lincoln Elementary",
+      "shipping_city": "Springfield",
+      "shipping_street": "1 Main St",
+      "shipping_zip": "62701",
+      "state_code": "IL",
+      "status": "pending",
+      "student_grade": "5",
+      "student_name": "Sam Student",
+      "verification_doc_url": "/api/v1/admin/sgo/applications/1/document"
+    }
+  ],
   "content_type": "application/json",
   "location": null,
   "session": {
+    "pw": "8c9f3b96ce9955a50ae510d291584146",
     "user_email": "admin@example.com",
     "user_id": 1,
     "user_role": "admin"

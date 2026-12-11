@@ -1,121 +1,130 @@
 """Application entry point: creates the app, adds middleware, mounts static files,
 registers the error pages, and plugs in every router."""
-import os
+import logging
 from contextlib import asynccontextmanager
-from functools import lru_cache
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-# config must be imported first: it runs load_dotenv() and checks the required settings
-from app import config
-from app.database import Base, engine
+# config must be imported first: it reads every setting and fails fast if one is missing
+from app.config import settings
+from app.database import SessionLocal, engine
 from app.limiter import limiter
-from app import models      # makes sure every core table is defined at startup
-from app import sgo_models  # makes sure every SGO table is defined at startup
+from app.sessions import SESSION_MAX_AGE, SessionCheckMiddleware
+from app import models
+from app.hosts import is_sgo_site
+from app.services import accounts
 from app.routers import site, internal, auth, validation, teachers, locations, forum, admin, sgo, sgo_admin, promo
 
-SGO_HOSTS = {"helpstudents.net", "www.helpstudents.net"}
-
-
-def _request_host(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-host")
-    host = forwarded or request.headers.get("host") or ""
-    return host.split(",")[0].strip().split(":")[0].lower()
-
-
-@lru_cache(maxsize=None)
-def _sgo_home_page() -> str:
-    with open(os.path.join("pages", "sgo_home.html"), "r", encoding="utf-8") as file:
-        return file.read()
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Creates any missing tables at startup (this used to run at import time inside models.py / sgo_models.py)
-    Base.metadata.create_all(bind=engine)
+    # Creates any table that doesn't exist yet (password_reset_tokens, on a
+    # database that predates it). It never changes a table that exists.
+    # This used to run when models.py was imported, so merely importing the
+    # app needed a database.
+    models.Base.metadata.create_all(bind=engine)
+    # argon2 for new passwords only if the password columns can hold it
+    # (see passwords.py). Startup is the one place outside a request that
+    # needs a session, so it opens its own.
+    with SessionLocal() as db:
+        accounts.choose_password_scheme(db)
     yield
 
 
-# The documentation routes are registered inside the constructor, so they must be switched off here.
+# The documentation routes are registered inside the constructor, so they are switched off here.
 app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None, lifespan=lifespan)
-app.add_middleware(
-    SessionMiddleware,
-    secret_key=config.SECRET_KEY,
-    https_only=True,
-    # Lax (the default): the browser won't send the login cookie on POSTs from other websites,
-    # which is what stops cross-site request forgery. "none" let any site post as the visitor.
-    # The SGO pages on helpstudents.net call the API on their own domain instead (same app).
-    same_site="lax",
-)
+# Starlette runs the last-added middleware first, so SessionCheckMiddleware (added
+# first) sees the session SessionMiddleware has already decoded. See sessions.py.
+app.add_middleware(SessionCheckMiddleware)
+# The login cookie: signed, HttpOnly (Starlette always sets it), Secure, and
+# SameSite=Lax (the default), so other websites can't send it on POSTs (CSRF).
+app.add_middleware(SessionMiddleware, secret_key=settings.secret_key, https_only=True,
+                   same_site="lax", max_age=SESSION_MAX_AGE)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "https://www.helpteachers.net",
-        "https://helpteachers.net",
-        "https://www.helpstudents.net",
-        "https://helpstudents.net",
-    ],
+    allow_origins=settings.cors_origins,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["*"],
 )
 
 
 @app.middleware("http")
-async def route_by_host(request: Request, call_next):
-    """Serves SGO pages by default when accessed via helpstudents.net."""
-    if _request_host(request) in SGO_HOSTS:
-        path = request.url.path
-        if path == "/":
-            return HTMLResponse(content=_sgo_home_page(), status_code=200)
-        if path.startswith("/pages/") and not path.startswith("/pages/sgo_"):
-            return RedirectResponse(url="/pages/sgo_home.html", status_code=307)
-    return await call_next(request)
-
-
-@app.middleware("http")
 async def add_security_headers(request: Request, call_next):
-    """Basic hardening headers on every response (a route that sets its own value wins)."""
+    """Hardening headers on every response (a route that sets its own value wins).
+    The first three are Justin's (main, Dec 3); Referrer-Policy keeps the path and
+    query string (a password-reset token, for one) out of requests to other sites."""
     response = await call_next(request)
     response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     return response
 
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
-# Determine the path to the directory
+
+@app.middleware("http")
+async def route_by_host(request: Request, call_next):
+    """helpstudents.net shows the SGO pages: its "/" is the SGO home page, and
+    its other non-SGO pages redirect there (Justin, Dec 2026)."""
+    if is_sgo_site(request):
+        path = request.url.path
+        if path == "/":
+            return FileResponse("pages/sgo_home.html", media_type="text/html")
+        if path.startswith("/pages/") and not path.startswith("/pages/sgo_"):
+            return RedirectResponse(url="/pages/sgo_home.html", status_code=307)
+    return await call_next(request)
+
+
 app.mount("/pages", StaticFiles(directory="pages"), name="pages")
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 
-@lru_cache(maxsize=None)
-def _error_page(code: int) -> str:
-    """Reads an error page from disk the first time it is needed, then keeps it in memory."""
-    with open(os.path.join("pages/", f"{code}.html"), "r", encoding="utf-8") as file:
-        return file.read()
+@app.get("/", include_in_schema=False)
+def read_root():
+    return RedirectResponse("/pages/homepage.html")
+
+
+def _api_v1(request: Request) -> bool:
+    """/api/v1 callers get JSON errors; everything else gets the site's error pages."""
+    return request.url.path.startswith("/api/v1/")
 
 
 # Custom 404 error handler
 @app.exception_handler(404)
 async def not_found(request: Request, exc: HTTPException):
-    return HTMLResponse(content=_error_page(404), status_code=404)
+    if _api_v1(request):
+        return JSONResponse(status_code=404, content={"detail": getattr(exc, "detail", "Not Found")})
+    return FileResponse("pages/404.html", status_code=404, media_type="text/html")
 
 # Custom 403 error handler
 @app.exception_handler(403)
 async def forbidden(request: Request, exc: HTTPException):
-    return HTMLResponse(content=_error_page(403), status_code=403)
+    if _api_v1(request):
+        return JSONResponse(status_code=403, content={"detail": getattr(exc, "detail", "Forbidden")})
+    return FileResponse("pages/403.html", status_code=403, media_type="text/html")
 
-# Router order matters: promo holds the catch-all /{token} route, so it MUST stay last.
-# (site holds /ads.txt and /sitemap.xml, which the catch-all would otherwise swallow.)
+# The one catch-all. Routes don't wrap their bodies in try/except Exception any
+# more: anything unexpected lands here, is logged with the request path and the
+# full traceback, and answers a plain 500. HTTPExceptions (400/403/404...) never
+# reach this handler, so a route's own 404 stays a 404.
+@app.exception_handler(Exception)
+async def server_error(request: Request, exc: Exception):
+    logger.error(f"Internal Server Error on {request.method} {request.url.path}: {exc!r}", exc_info=exc)
+    return JSONResponse(status_code=500, content={"detail": "Internal Server Error"})
+
+# Router order matters: promo holds the catch-all /{token} partner link, so it MUST stay last.
 app.include_router(site.router)
 app.include_router(internal.router)
 app.include_router(auth.router)
@@ -127,7 +136,6 @@ app.include_router(admin.router)
 app.include_router(sgo.router)
 app.include_router(sgo_admin.router)
 app.include_router(promo.router)
-
 
 
 if __name__ == "__main__":

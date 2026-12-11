@@ -1,216 +1,146 @@
-"""Account routes: registration, login/logout, session info, and password changes/resets."""
-import logging
-import secrets
-import time
-import datetime
-from fastapi import APIRouter, Depends, Form, HTTPException, Request
-from fastapi.responses import JSONResponse, RedirectResponse
-from passlib.hash import sha256_crypt
-from sqlalchemy import String
-from sqlalchemy.sql import select, cast, update
+"""Account routes: registration, login/logout, session info, and password changes/resets.
 
-from app.config import SITE_BASE_URL
-from app.database import SessionLocal
-from app.dependencies import get_current_id, get_current_role, get_current_email, require_login
+The account rules (duplicate checks, hashing, reset tokens) live in services/accounts.py.
+"""
+import logging
+import time
+
+from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response, status
+from fastapi.responses import JSONResponse, RedirectResponse
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.dependencies import OLD_PATH, CurrentUser, get_current_email, get_current_id, get_current_role, require_login
 from app.limiter import limiter
-from app.models import NewUsers, RegisteredUsers, PasswordResetToken
-from app.security import hash_reset_token
-from app.services.emailer import render_email_template, send_email, send_registration_email
-from app.utils import utcnow, verify_recaptcha
+from app.schemas import Login, LoginResult, Me, Message, PasswordChange, PasswordResetConfirm, PasswordResetRequest, Registration
+from app import sessions
+from app.services import accounts
+from app.utils import verify_recaptcha
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-
 ###api used to register a new user (and only a new user) into the new_user list
-@router.post("/profile/register/")
+@router.post("/profile/register/", dependencies=[OLD_PATH])
 @limiter.limit("5/minute")
-async def register_user(request: Request, name: str = Form(...), email: str = Form(...), phone_number: str = Form(...), password: str = Form(...), confirm_password: str = Form(...), state: str = Form(...),county: str = Form(...),district: str = Form(...), school: str = Form(...), recaptcha_response: str = Form(...)):
-    # Verify reCAPTCHA
+def register_user(request: Request, name: str = Form(...), email: str = Form(...), phone_number: str = Form(...), password: str = Form(...), confirm_password: str = Form(...), state: str = Form(...),county: str = Form(...),district: str = Form(...), school: str = Form(...), recaptcha_response: str = Form(...), db: Session = Depends(get_db)):
     if not verify_recaptcha(recaptcha_response):
         raise HTTPException(status_code=400, detail="reCAPTCHA verification failed. Please try again.")
-
-    db = SessionLocal()
+    # Kept on purpose: the register page shows this message rather than an error page.
     try:
-        query = select(RegisteredUsers.id).where(cast(RegisteredUsers.email, String) == cast(email, String))
-        result = db.execute(query)
-        existing_user = result.fetchone()
-        if existing_user:
-            return {"message": "User with this email already exists."}
-        query = select(NewUsers.id).where(cast(NewUsers.email, String) == cast(email, String))
-        result = db.execute(query)
-        existing_user = result.fetchone()
-        if existing_user:
-            return {"message": "User with this email is already in the registration queue."}
-        if password != confirm_password:
-            return {"message": "Password do not match."}
-        hashed_password = sha256_crypt.hash(password)
-        role = 'teacher'
-        new_user = NewUsers(name=name, email=email, state=state, county=county, district=district, school=school, phone_number=phone_number, password=hashed_password, role=role, report=0, emailed=0)
-        db.add(new_user)
-        db.commit()
-        send_registration_email(email)
-        return {"message": "User registered successfully. You should recieve an email shortly. Please check your spam folder"}
+        message = accounts.register(db, name=name, email=email, phone_number=phone_number, password=password,
+                                    confirm_password=confirm_password, state=state, county=county, district=district, school=school)
     except Exception:
-        db.rollback()
-        logger.exception("Registration error")
+        logger.exception("Registration failed")
         return {"message": "Registration unsuccessful. Please try again later."}
-    finally:
-        db.close()
+    return {"message": message}
 
 ###api used to create cookie based session via authentication with registered_user table
-@router.post("/profile/login/")
+@router.post("/profile/login/", dependencies=[OLD_PATH])
 @limiter.limit("5/minute")
-async def login_user(request: Request, email: str = Form(...), password: str = Form(...)):
-    db = SessionLocal()
-    try:
-        query = select(RegisteredUsers).where(cast(RegisteredUsers.email, String) == cast(email, String))
-        result = db.execute(query)
-        user = result.fetchone()
-        if user:
-            user_id = user[0].id
-            user_role = user[0].role
-            create_count = user[0].createCount
-            hashed_password = user[0].password
-            if sha256_crypt.verify(password, hashed_password):
-                message = "Login successful as " + user_role
-                request.session["user_email"] = email
-                request.session["user_role"] = user_role
-                request.session["user_id"] = user_id
-                return JSONResponse(content={"message": message, "createCount": create_count, "role": user_role})
-            else:
-                message = "Invalid login credentials."
-        else:
-            message = "Invalid login credentials."
-        return JSONResponse(content={"message": message})
-    except Exception:
-        logger.exception("Internal Server Error in login")
-        raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
+def login_user(request: Request, email: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
+    user = accounts.authenticate(db, email, password)
+    if not user:
+        return JSONResponse(content={"message": "Invalid login credentials."})
+    sessions.start(request.session, user)
+    return JSONResponse(content={"message": "Login successful as " + user.role, "createCount": user.createCount, "role": user.role})
 
 ##end cookie session
-@router.post("/profile/logout/")
-async def logout_user(request: Request):
-    # Remove only the login keys (the other session keys hold the teacher page being browsed).
-    # pop(..., None) avoids the KeyError the old `del` raised if one of the keys was missing.
-    for key in ("user_id", "user_role", "user_email"):
-        request.session.pop(key, None)
+@router.post("/profile/logout/", dependencies=[OLD_PATH])
+def logout_user(request: Request):
+    sessions.end(request.session)
     return RedirectResponse(url="/", status_code=303)
 
 ###api gets the current session info of the logged in user
-@router.get("/api/profile/")
-async def get_user_profile(email: str = Depends(get_current_email), role: str = Depends(get_current_role), id: str = Depends(get_current_id)):
-    if email:
-        user_info = {
-            "user_id": id,
-            "user_role": role,
-            "user_email": email
-        }
-        return JSONResponse(content=user_info)
-    else:
+@router.get("/api/profile/", dependencies=[OLD_PATH])
+def get_user_profile(email: str = Depends(get_current_email), role: str = Depends(get_current_role), id: str = Depends(get_current_id)):
+    if not email:
         raise HTTPException(status_code=404, detail="No user logged in.")
+    return JSONResponse(content={"user_id": id, "user_role": role, "user_email": email})
 
 ##api lets the logged in user update their password
-@router.post("/profile/update_password/")
-async def update_password(request: Request, id: int = Depends(require_login), old_password: str = Form(...), new_password: str = Form(...), new_password_confirmed: str = Form(...)):
-    db = SessionLocal()
-    try:
-        if new_password == new_password_confirmed:
-            query = select(RegisteredUsers.password).where(RegisteredUsers.id == id)
-            result = db.execute(query)
-            old_pass = result.scalar()
-            if old_pass and sha256_crypt.verify(old_password, old_pass):
-                hashed_new_password = sha256_crypt.hash(new_password)
-                update_query = update(RegisteredUsers).where(RegisteredUsers.id == id).values(password=hashed_new_password)
-                db.execute(update_query)
-                db.commit()
-                return {"status": "success", "message": "Password updated successfully"}
-            else:
-                return {"message": "Invalid old password"}
-        else:
-            return {"message": "New passwords do not match."}
-    except Exception:
-        db.rollback()
-        logger.exception("Internal Server Error in update_password")
-        raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
+@router.post("/profile/update_password/", dependencies=[OLD_PATH])
+def update_password(request: Request, user: CurrentUser = Depends(require_login), old_password: str = Form(...), new_password: str = Form(...), new_password_confirmed: str = Form(...), db: Session = Depends(get_db)):
+    if new_password != new_password_confirmed:
+        return {"message": "New passwords do not match."}
+    new_hash = accounts.change_password(db, user.id, old_password, new_password)
+    if not new_hash:
+        return {"message": "Invalid old password"}
+    sessions.keep_after_password_change(request.session, new_hash)
+    return {"status": "success", "message": "Password updated successfully"}
 
-@router.post("/profile/forgot_password/")
+@router.post("/profile/forgot_password/", dependencies=[OLD_PATH])
 @limiter.limit("5/minute")
-async def forgot_password(request: Request, email: str = Form(...)):
-    db = SessionLocal()
-    try:
-        query = select(RegisteredUsers.id).where(cast(RegisteredUsers.email, String) == cast(email, String))
-        result = db.execute(query)
-        user = result.fetchone()
-        if user:
-            # Generate a secure token
-            token = secrets.token_urlsafe(32)
-            expires_at = utcnow() + datetime.timedelta(hours=1)
-            # A new request cancels any reset links that were sent earlier and not yet used
-            db.execute(
-                update(PasswordResetToken)
-                .where((cast(PasswordResetToken.email, String) == cast(email, String)) & (PasswordResetToken.used == 0))
-                .values(used=1)
-            )
-            # Store only a hash of the token; the real token only ever exists in the email
-            reset_token = PasswordResetToken(email=email, token=hash_reset_token(token), expires_at=expires_at)
-            db.add(reset_token)
-            db.commit()
-            # Send email with link instead of temp password
-            reset_link = f"{SITE_BASE_URL}/pages/reset_password.html?token={token}"
-            template_data = {
-                'recipient_name': email,
-                'message_body': (
-                    f"We received a request to reset your password. "
-                    f"Click the link below to reset it (expires in 1 hour):\n\n"
-                    f"{reset_link}\n\n"
-                    f"If you did not request this, you can ignore this email."
-                )
-            }
-            html_message = render_email_template('static/email_template.html', template_data)
-            plain_message = f"Dear {email},\n\nReset your password here: {reset_link}\n\nExpires in 1 hour."
-            send_email(email, 'Password Reset Request', html_message, plain_message)
-        else:
-            time.sleep(1)
-        return JSONResponse(content={"message": "If an account exists, a reset link will be sent to your email."})
-    except Exception:
-        db.rollback()
-        logger.exception("Internal Server Error in forgot_password")
-        raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
+def forgot_password(request: Request, email: str = Form(...), db: Session = Depends(get_db)):
+    if not accounts.request_password_reset(db, email):
+        time.sleep(1)  # unknown address: take about as long, answer the same
+    return JSONResponse(content={"message": "If an account exists, a reset link will be sent to your email."})
 
-@router.post("/profile/reset_password/")
-async def reset_password(token: str = Form(...), new_password: str = Form(...), confirm_password: str = Form(...)):
-    db = SessionLocal()
-    try:
-        if new_password != confirm_password:
-            raise HTTPException(status_code=400, detail="Passwords do not match.")
-        # Look up the token (stored as a hash)
-        reset = db.query(PasswordResetToken).filter(
-            PasswordResetToken.token == hash_reset_token(token),
-            PasswordResetToken.used == 0,
-            PasswordResetToken.expires_at > utcnow()
-        ).first()
-        if not reset:
-            raise HTTPException(status_code=400, detail="Invalid or expired reset token.")
-        # Update the password
-        hashed = sha256_crypt.hash(new_password)
-        db.execute(update(RegisteredUsers).where(
-            cast(RegisteredUsers.email, String) == cast(reset.email, String)
-        ).values(password=hashed))
-        # Mark token as used
-        reset.used = 1
-        db.commit()
-        return JSONResponse(content={"message": "Password reset successfully. You can now log in."})
-    except HTTPException:
-        raise
-    except Exception:
-        db.rollback()
-        logger.exception("Internal Server Error in reset_password")
-        raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
+@router.post("/profile/reset_password/", dependencies=[OLD_PATH])
+def reset_password(token: str = Form(...), new_password: str = Form(...), confirm_password: str = Form(...), db: Session = Depends(get_db)):
+    accounts.reset_password(db, token, new_password, confirm_password)
+    return JSONResponse(content={"message": "Password reset successfully. You can now log in."})
+
+
+# --- /api/v1 (S-1) ---------------------------------------------------------------
+
+def _start_session(request: Request, user) -> None:
+    sessions.start(request.session, user)
+
+
+@router.post("/api/v1/auth/register", response_model=Message)
+@limiter.limit("5/minute")
+def register(request: Request, body: Registration, db: Session = Depends(get_db)):
+    """Queue a new teacher for validation. Duplicates and mismatched passwords answer 200 with a message the page shows."""
+    if not verify_recaptcha(body.recaptcha_response):
+        raise HTTPException(status_code=400, detail="reCAPTCHA verification failed. Please try again.")
+    return {"message": accounts.register(db, **body.model_dump(exclude={"recaptcha_response"}))}
+
+
+@router.post("/api/v1/auth/login", response_model=LoginResult)
+@limiter.limit("5/minute")
+def login(request: Request, body: Login, db: Session = Depends(get_db)):
+    """401 for wrong credentials."""
+    user = accounts.authenticate(db, body.email, body.password)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid login credentials.")
+    _start_session(request, user)
+    return {"message": "Login successful as " + user.role, "role": user.role, "createCount": user.createCount}
+
+
+@router.post("/api/v1/auth/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(request: Request):
+    sessions.end(request.session)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/api/v1/auth/password-reset", response_model=Message)
+@limiter.limit("5/minute")
+def request_password_reset(request: Request, body: PasswordResetRequest, db: Session = Depends(get_db)):
+    """Same answer whether or not the address has an account."""
+    if not accounts.request_password_reset(db, body.email):
+        time.sleep(1)
+    return {"message": "If an account exists, a reset link will be sent to your email."}
+
+
+@router.post("/api/v1/auth/password-reset/confirm", response_model=Message)
+def confirm_password_reset(body: PasswordResetConfirm, db: Session = Depends(get_db)):
+    accounts.reset_password(db, body.token, body.new_password, body.confirm_password)
+    return {"message": "Password reset successfully. You can now log in."}
+
+
+@router.get("/api/v1/me", response_model=Me)
+def me(user: CurrentUser = Depends(require_login)):
+    """Who is logged in; 401 if nobody."""
+    return {"user_id": user.id, "role": user.role, "email": user.email}
+
+
+@router.put("/api/v1/me/password", response_model=Message)
+def change_password(request: Request, body: PasswordChange, user: CurrentUser = Depends(require_login), db: Session = Depends(get_db)):
+    if body.new_password != body.new_password_confirmed:
+        raise HTTPException(status_code=400, detail="New passwords do not match.")
+    new_hash = accounts.change_password(db, user.id, body.old_password, body.new_password)
+    if not new_hash:
+        raise HTTPException(status_code=400, detail="Invalid old password")
+    sessions.keep_after_password_change(request.session, new_hash)
+    return {"message": "Password updated successfully"}
