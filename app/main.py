@@ -1,11 +1,12 @@
 """Application entry point: creates the app, adds middleware, mounts static files,
 registers the error pages, and plugs in every router."""
 import os
+from urllib.parse import urlsplit
 from contextlib import asynccontextmanager
 from functools import lru_cache
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
@@ -65,6 +66,30 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["*"],
 )
+
+
+# Our own sites. A browser sends one of these as Origin on every POST, PATCH and DELETE our pages make.
+OUR_ORIGINS = {
+    "https://www.helpteachers.net", "https://helpteachers.net",
+    "https://www.helpstudents.net", "https://helpstudents.net",
+}
+STATE_CHANGING = {"POST", "PUT", "PATCH", "DELETE"}
+
+
+@app.middleware("http")
+async def refuse_cross_site_writes(request: Request, call_next):
+    """A second lock against cross-site request forgery, behind the SameSite=Lax cookie:
+    a request that changes something and was started by another website is refused, even
+    if the cookie setting is ever loosened again. Browsers say where a request came from
+    (Origin, Sec-Fetch-Site); requests without those headers (cron jobs, curl) are not
+    browser requests made on a visitor's behalf, so they pass. tests/test_security_invariants.py"""
+    if request.method in STATE_CHANGING:
+        origin = request.headers.get("origin")
+        own_hosts = {_request_host(request), (request.headers.get("host") or "").split(":")[0].lower()}
+        foreign_origin = origin is not None and origin not in OUR_ORIGINS and urlsplit(origin).hostname not in own_hosts
+        if foreign_origin or request.headers.get("sec-fetch-site") == "cross-site":
+            return JSONResponse(status_code=403, content={"detail": "Cross-site request refused."})
+    return await call_next(request)
 
 
 @app.middleware("http")
