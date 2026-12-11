@@ -103,7 +103,7 @@ def test_every_hardware_choice_on_the_form_is_accepted(sgo_db):
         assert response.status_code == 200, (choice, response.json())
 
 
-@pytest.mark.parametrize("select_id, enum_name", [("hardware_type", "HardwareType"), ("student_grade", "Grade")])
+@pytest.mark.parametrize("select_id, enum_name", [("hardware_type", "HardwareType"), ("student_grade", "K12Grade")])
 def test_form_choices_and_server_enum_are_the_same_list(select_id, enum_name):
     """Both directions: no option the server would refuse, and no allowed value missing from
     the form. Changing either one alone fails here, before it can reach the live site."""
