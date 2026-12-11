@@ -115,11 +115,7 @@
     </main>
 
     <script>
-        // Admin pages run on helpteachers.net, where the admin's login cookie lives.
-        // (The session cookie is SameSite=Lax, so helpstudents.net pages can't send it cross-site.)
-        if (window.location.hostname.endsWith("helpstudents.net")) {
-            window.location.replace("https://www.helpteachers.net" + window.location.pathname + window.location.search);
-        }
+        // Admin pages run on helpteachers.net only: the server sends helpstudents.net visitors there (app/hosts.py).
             
         const US_STATES = [
             { code: "AL", name: "Alabama" }, { code: "AK", name: "Alaska" }, { code: "AZ", name: "Arizona" },

@@ -42,7 +42,11 @@ def active_state(db: Session, code: str) -> SgoState | None:
 
 def find_school(db: Session, state_names: tuple[str, ...], school: str) -> str | None:
     """The school's name as the schools table spells it, or None. state_names: every
-    spelling the table might use for the state (code and name); all matching ignores case."""
+    spelling the table might use for the state (code and name); all matching ignores case.
+
+    SEAM: the only place SGO code reads a teacher-site table (the school
+    directory). When the SGO moves to its own app, give it its own copy of
+    the schools list and change only this function (app/sgo_info.txt)."""
     query = select(School.school_name).where(
         func.lower(School.state).in_([n.lower() for n in state_names])
         & (func.lower(School.school_name) == school.lower())
