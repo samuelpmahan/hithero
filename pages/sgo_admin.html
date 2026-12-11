@@ -114,6 +114,7 @@
 
     </main>
 
+    <script src="/static/js/common.js"></script>
     <script>
         // Admin pages run on helpteachers.net, where the admin's login cookie lives.
         // (The session cookie is SameSite=Lax, so helpstudents.net pages can't send it cross-site.)
@@ -141,15 +142,6 @@
             { code: "WV", name: "West Virginia" }, { code: "WI", name: "Wisconsin" }, { code: "WY", name: "Wyoming" }
         ];
 
-        function escapeHtml(str) {
-            if (str === null || str === undefined) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
 
         function populateStateOptions(existingCodes = new Set()) {
             const select = document.getElementById('stateSelect');

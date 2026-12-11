@@ -148,6 +148,7 @@
         </div>
     </div>
 
+    <script src="/static/js/common.js"></script>
     <script>
         // Admin pages run on helpteachers.net, where the admin's login cookie lives.
         // (The session cookie is SameSite=Lax, so helpstudents.net pages can't send it cross-site.)
@@ -155,15 +156,6 @@
             window.location.replace("https://www.helpteachers.net" + window.location.pathname + window.location.search);
         }
 
-        function escapeHtml(str) {
-            if (str === null || str === undefined) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
 
         function toggleMenu() {
             const menuItems = document.getElementById('menuItems');

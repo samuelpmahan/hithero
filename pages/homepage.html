@@ -195,11 +195,9 @@
         </div>
     </footer>
 
+    <script src="/static/js/common.js"></script>
     <script>
         // Teachers type their own name and school, so they must never be inserted as HTML.
-        function escapeHtml(value) {
-            return String(value ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-        }
         // Your existing JavaScript functions
         function redirectTo(url) {
             window.location.href = url;
