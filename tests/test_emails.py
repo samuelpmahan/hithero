@@ -2,13 +2,13 @@
 
 BE5-1 merges the 8 email functions into one sender; the wording must
 survive. Each test triggers one email with the Azure client replaced by
-a fake (tests/helpers.py) and compares with tests/golden/emails/:
-  <name>.json  sender, recipients, subject and plain text
-  <name>.html  HTML body
+a fake (tests/helpers.py) and compares with its entry in
+tests/golden/emails.json: sender, recipients, subject, plain text, and
+the HTML body (one list item per line, so diffs stay readable).
 
 After an intended wording change, regenerate with:
     UPDATE_GOLDEN=1 TEST_DATABASE=1 pytest tests/test_emails.py
-and review the diff under tests/golden/emails/.
+and review the diff of tests/golden/emails.json.
 """
 import json
 from pathlib import Path
@@ -17,7 +17,7 @@ from tests import helpers
 from tests.helpers import no_profile_teacher, outbox, requires_db  # noqa: F401  (fixture)
 from tests.testenv import update_golden
 
-GOLDEN_DIR = Path(__file__).parent / "golden" / "emails"
+GOLDEN = Path(__file__).parent / "golden" / "emails.json"
 FIXED_TOKEN = "TEST-RESET-TOKEN"
 
 
@@ -35,14 +35,14 @@ def check_golden(name: str, messages: list[dict]) -> None:
     # Every message of one kind uses the same HTML template; keep the first.
     html = messages[0]["content"]["html"]
 
-    meta_path = GOLDEN_DIR / f"{name}.json"
-    html_path = GOLDEN_DIR / f"{name}.html"
+    actual = {"messages": meta, "html": html.splitlines()}
     if update_golden():
-        GOLDEN_DIR.mkdir(parents=True, exist_ok=True)
-        meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        html_path.write_text(html, encoding="utf-8")
-    assert meta == json.loads(meta_path.read_text(encoding="utf-8")), f"{name}: subject, recipients or text changed"
-    assert html == html_path.read_text(encoding="utf-8"), f"{name}: HTML changed"
+        saved = json.loads(GOLDEN.read_text(encoding="utf-8")) if GOLDEN.exists() else {}
+        saved[name] = actual
+        GOLDEN.write_text(json.dumps(saved, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+    expected = json.loads(GOLDEN.read_text(encoding="utf-8")).get(name, {})
+    assert actual["messages"] == expected.get("messages"), f"{name}: subject, recipients or text changed"
+    assert actual["html"] == expected.get("html"), f"{name}: HTML changed"
 
 
 def test_registration_email(outbox):

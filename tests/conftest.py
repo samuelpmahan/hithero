@@ -5,7 +5,7 @@ database when it is imported. tests/testenv.py supplies test settings.
 
 By default no database is used, so only tests that never query run
 (for example the route golden test). With TEST_DATABASE=1 the app talks
-to the local SQL Server started by scripts/test_db.sh, and the
+to the local SQL Server in compose.test.yaml, and the
 database-backed tests run too.
 """
 from tests import testenv

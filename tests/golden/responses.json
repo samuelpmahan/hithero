@@ -1,0 +1,1402 @@
+{
+  "ads_txt": {
+    "body": "google.com, pub-2827692846371935, DIRECT, f08c47fec0942fa0",
+    "content_type": "text/plain; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "check_access_admin": {
+    "body": "sha256:13302032ef1cbd8411c142309bc90d59c8a3a36ac0af984534a5a4e1b065e88f",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {
+      "county": "Sangamon",
+      "district": "Springfield District",
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "school": "Lincoln Elementary",
+      "state": "Illinois",
+      "teacher": "Alice Adams",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 403
+  },
+  "check_access_logged_out": {
+    "body": "sha256:13302032ef1cbd8411c142309bc90d59c8a3a36ac0af984534a5a4e1b065e88f",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {
+      "county": "Sangamon",
+      "district": "Springfield District",
+      "school": "Lincoln Elementary",
+      "state": "Illinois",
+      "teacher": "Alice Adams"
+    },
+    "status": 403
+  },
+  "check_access_other_page": {
+    "body": "sha256:13302032ef1cbd8411c142309bc90d59c8a3a36ac0af984534a5a4e1b065e88f",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {
+      "county": "Sangamon",
+      "district": "Springfield District",
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "school": "Lincoln Elementary",
+      "state": "Illinois",
+      "teacher": "Bob Brown",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 403
+  },
+  "check_access_own_page": {
+    "body": {
+      "message": "Access granted",
+      "status": "success"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "county": "Sangamon",
+      "district": "Springfield District",
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "school": "Lincoln Elementary",
+      "state": "Illinois",
+      "teacher": "Alice Adams",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 200
+  },
+  "forum_comments": {
+    "body": [
+      {
+        "content": "Agreed, they fly off the shelf.",
+        "created_at": "2026-02-01T14:00:00",
+        "id": 2,
+        "parent_comment_id": 1,
+        "post_id": 1,
+        "user_id": 2
+      },
+      {
+        "content": "Graphic novels!",
+        "created_at": "2026-02-01T13:00:00",
+        "id": 1,
+        "parent_comment_id": null,
+        "post_id": 1,
+        "user_id": 3
+      }
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "forum_comments_missing": {
+    "body": "sha256:71a9519232ed9a3ea56d1d0941f69607bd6e5ef9f1fdf72d68f33c33b8169297",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 404
+  },
+  "forum_post": {
+    "body": {
+      "comment_count": 2,
+      "content": "<p>What books do your students love?</p>",
+      "created_at": "2026-02-01T12:00:00",
+      "id": 1,
+      "title": "Classroom library ideas",
+      "upvote_count": 2,
+      "user_id": 2
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "forum_post_missing": {
+    "body": "sha256:71a9519232ed9a3ea56d1d0941f69607bd6e5ef9f1fdf72d68f33c33b8169297",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 404
+  },
+  "forum_posts": {
+    "body": [
+      {
+        "comment_count": 1,
+        "content": "<p>Share what worked for you.</p>",
+        "created_at": "2026-02-02T12:00:00",
+        "id": 2,
+        "title": "Fundraising tips",
+        "upvote_count": 0,
+        "user_id": 4
+      },
+      {
+        "comment_count": 2,
+        "content": "<p>What books do your students love?</p>",
+        "created_at": "2026-02-01T12:00:00",
+        "id": 1,
+        "title": "Classroom library ideas",
+        "upvote_count": 2,
+        "user_id": 2
+      }
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "get_counties": {
+    "body": [
+      "Champaign",
+      "Sangamon"
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "get_counties_none": {
+    "body": {
+      "message": "No counties found for state: Nowhere"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "get_districts": {
+    "body": [
+      "Springfield District"
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "get_districts_none": {
+    "body": {
+      "message": "No districts found for state: Illinois and county: Nowhere"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "get_schools": {
+    "body": [
+      "Douglas Middle",
+      "Lincoln Elementary"
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "get_schools_none": {
+    "body": {
+      "message": "No schools found for state: Illinois, county: Sangamon, and district: Nowhere"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "get_states": {
+    "body": [
+      "Illinois",
+      "Texas"
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "index_counties": {
+    "body": [
+      "Sangamon"
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "index_counties_none": {
+    "body": {
+      "message": "No counties found for state: Nowhere"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "index_districts": {
+    "body": [
+      "Springfield District"
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "index_districts_none": {
+    "body": {
+      "message": "No districts found for state: Illinois and county: Nowhere"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "index_schools": {
+    "body": [
+      "Lincoln Elementary"
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "index_schools_none": {
+    "body": {
+      "message": "No schools found for state: Illinois, county: Sangamon, and district: Nowhere"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "index_states": {
+    "body": [
+      "Illinois",
+      "Texas"
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "myinfo_admin": {
+    "body": {
+      "message": "Your account does not have a database listing"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 200
+  },
+  "myinfo_logged_out": {
+    "body": {
+      "detail": "You must be logged in."
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 401
+  },
+  "myinfo_teacher": {
+    "body": {
+      "county": "Sangamon",
+      "district": "Springfield District",
+      "school": "Lincoln Elementary",
+      "state": "Illinois",
+      "teacher": "Alice Adams"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "county": "Sangamon",
+      "district": "Springfield District",
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "school": "Lincoln Elementary",
+      "state": "Illinois",
+      "teacher": "Alice Adams",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 200
+  },
+  "profile_admin": {
+    "body": {
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 200
+  },
+  "profile_logged_out": {
+    "body": "sha256:71a9519232ed9a3ea56d1d0941f69607bd6e5ef9f1fdf72d68f33c33b8169297",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 404
+  },
+  "profile_teacher": {
+    "body": {
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 200
+  },
+  "promo_info_after_token": {
+    "body": {
+      "promo_image_url": "/static/images/partners/1007TheWolf.png",
+      "promo_title": "Working together to serve our communities!"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "promo_info_empty": {
+    "body": {
+      "promo_image_url": null,
+      "promo_title": null
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "promo_token": {
+    "body": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "content_type": "",
+    "location": "/pages/homepage.html",
+    "session": {
+      "promo_image_url": "/static/images/partners/1007TheWolf.png",
+      "promo_title": "Working together to serve our communities!"
+    },
+    "status": 307
+  },
+  "promo_unknown_token": {
+    "body": "sha256:71a9519232ed9a3ea56d1d0941f69607bd6e5ef9f1fdf72d68f33c33b8169297",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 404
+  },
+  "random_teacher": {
+    "body": {
+      "county": "<random teacher county>",
+      "district": "<random teacher district>",
+      "image_data": null,
+      "name": "<random teacher name>",
+      "school": "<random teacher school>",
+      "state": "<random teacher state>"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "county": "<random teacher county>",
+      "district": "<random teacher district>",
+      "school": "<random teacher school>",
+      "state": "<random teacher state>",
+      "teacher": "<random teacher name>"
+    },
+    "status": 200
+  },
+  "root": {
+    "body": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "content_type": "",
+    "location": "/pages/homepage.html",
+    "session": {},
+    "status": 307
+  },
+  "sgo_admin_states": {
+    "body": [
+      {
+        "code": "ID",
+        "is_active": false,
+        "name": "Idaho",
+        "total_raised": 0.0,
+        "total_spent": 0.0
+      },
+      {
+        "code": "IL",
+        "is_active": true,
+        "name": "Illinois",
+        "total_raised": 1000.0,
+        "total_spent": 0.0
+      },
+      {
+        "code": "TX",
+        "is_active": true,
+        "name": "Texas",
+        "total_raised": 0.0,
+        "total_spent": 0.0
+      }
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 200
+  },
+  "sgo_admin_states_teacher": {
+    "body": "sha256:13302032ef1cbd8411c142309bc90d59c8a3a36ac0af984534a5a4e1b065e88f",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 403
+  },
+  "sgo_applications_admin": {
+    "body": [
+      {
+        "annual_income": 40000.0,
+        "hardware_cost": null,
+        "hardware_type": "Laptop",
+        "household_size": 4,
+        "id": 1,
+        "school_name": "Lincoln Elementary",
+        "shipping_city": "Springfield",
+        "shipping_street": "1 Main St",
+        "shipping_zip": "62701",
+        "state_code": "IL",
+        "status": "pending",
+        "student_grade": "5",
+        "student_name": "Sam Student",
+        "verification_doc_url": "/api/v1/admin/sgo/applications/1/document"
+      }
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 200
+  },
+  "sgo_applications_old": {
+    "body": [
+      {
+        "annual_income": 40000.0,
+        "hardware_cost": null,
+        "hardware_type": "Laptop",
+        "household_size": 4,
+        "id": 2,
+        "school_name": "Lincoln Elementary",
+        "shipping_city": "Springfield",
+        "shipping_street": "1 Main St",
+        "shipping_zip": "62701",
+        "state_code": "IL",
+        "status": "approved",
+        "student_grade": "5",
+        "student_name": "Ada Approved",
+        "verification_doc_url": "/api/v1/admin/sgo/applications/2/document"
+      }
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 200
+  },
+  "sgo_applications_teacher": {
+    "body": "sha256:13302032ef1cbd8411c142309bc90d59c8a3a36ac0af984534a5a4e1b065e88f",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 403
+  },
+  "sgo_buckets_logged_out": {
+    "body": "sha256:13302032ef1cbd8411c142309bc90d59c8a3a36ac0af984534a5a4e1b065e88f",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 403
+  },
+  "sgo_buckets_old": {
+    "body": [
+      {
+        "available_balance": 1000.0,
+        "is_active": true,
+        "state_code": "IL",
+        "state_name": "Illinois",
+        "total_raised": 1000.0,
+        "total_spent": 0.0
+      },
+      {
+        "available_balance": 0.0,
+        "is_active": true,
+        "state_code": "TX",
+        "state_name": "Texas",
+        "total_raised": 0.0,
+        "total_spent": 0.0
+      }
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 200
+  },
+  "sgo_document_missing": {
+    "body": "sha256:71a9519232ed9a3ea56d1d0941f69607bd6e5ef9f1fdf72d68f33c33b8169297",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 404
+  },
+  "sgo_document_old": {
+    "body": "sha256:ecaf58a2d17205360315d79135b778f32d8972799a37bf1ad8f31de5bc9b4b79",
+    "content_type": "application/pdf",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 200
+  },
+  "sgo_document_teacher": {
+    "body": "sha256:13302032ef1cbd8411c142309bc90d59c8a3a36ac0af984534a5a4e1b065e88f",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 403
+  },
+  "sgo_states_old": {
+    "body": [
+      {
+        "code": "IL",
+        "name": "Illinois"
+      },
+      {
+        "code": "TX",
+        "name": "Texas"
+      }
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "sitemap_xml": {
+    "body": "sha256:be4e27972495e4aa4f0a7b7568cef8c8041dcf8a95dfe507444fbe57c830a580",
+    "content_type": "application/xml",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "teacher_info": {
+    "body": {
+      "about_me": "I teach 3rd grade.",
+      "county": "Sangamon",
+      "district": "Springfield District",
+      "image_data": null,
+      "name": "Alice Adams",
+      "school": "Lincoln Elementary",
+      "state": "Illinois",
+      "wishlist_url": "https://www.amazon.com/hz/wishlist/ls/ALICE1234&tag=h0mer00mher0-20"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "county": "Sangamon",
+      "district": "Springfield District",
+      "school": "Lincoln Elementary",
+      "state": "Illinois",
+      "teacher": "Alice Adams"
+    },
+    "status": 200
+  },
+  "teacher_info_no_session": {
+    "body": "sha256:71a9519232ed9a3ea56d1d0941f69607bd6e5ef9f1fdf72d68f33c33b8169297",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 404
+  },
+  "teacher_of_the_day": {
+    "body": {
+      "county": "Sangamon",
+      "district": "Springfield District",
+      "image_data": null,
+      "name": "Alice Adams",
+      "school": "Lincoln Elementary",
+      "state": "Illinois",
+      "url_id": "alice1234"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "county": "Sangamon",
+      "district": "Springfield District",
+      "school": "Lincoln Elementary",
+      "state": "Illinois",
+      "teacher": "Alice Adams"
+    },
+    "status": 200
+  },
+  "teacher_page": {
+    "body": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "content_type": "",
+    "location": "/pages/teacher.html",
+    "session": {
+      "county": "Sangamon",
+      "district": "Springfield District",
+      "school": "Lincoln Elementary",
+      "state": "Illinois",
+      "teacher": "Alice Adams"
+    },
+    "status": 307
+  },
+  "teacher_page_missing": {
+    "body": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "content_type": "",
+    "location": "/pages/404.html",
+    "session": {},
+    "status": 307
+  },
+  "teacher_url": {
+    "body": {
+      "url": "https://www.helpteachers.net/teacher/alice1234"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "county": "Sangamon",
+      "district": "Springfield District",
+      "school": "Lincoln Elementary",
+      "state": "Illinois",
+      "teacher": "Alice Adams"
+    },
+    "status": 200
+  },
+  "teacher_url_no_session": {
+    "body": "sha256:71a9519232ed9a3ea56d1d0941f69607bd6e5ef9f1fdf72d68f33c33b8169297",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 404
+  },
+  "v1_counties": {
+    "body": [
+      "Champaign",
+      "Sangamon"
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "v1_counties_none": {
+    "body": [],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "v1_districts": {
+    "body": [
+      "Springfield District"
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "v1_featured": {
+    "body": {
+      "county": "Sangamon",
+      "district": "Springfield District",
+      "image_url": null,
+      "name": "Alice Adams",
+      "school": "Lincoln Elementary",
+      "state": "Illinois",
+      "url_id": "alice1234"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "v1_forum_comments": {
+    "body": [
+      {
+        "content": "Agreed, they fly off the shelf.",
+        "created_at": "2026-02-01T14:00:00",
+        "id": 2,
+        "parent_comment_id": 1,
+        "post_id": 1,
+        "user_id": 2
+      },
+      {
+        "content": "Graphic novels!",
+        "created_at": "2026-02-01T13:00:00",
+        "id": 1,
+        "parent_comment_id": null,
+        "post_id": 1,
+        "user_id": 3
+      }
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "v1_forum_post": {
+    "body": {
+      "comment_count": 2,
+      "content": "<p>What books do your students love?</p>",
+      "created_at": "2026-02-01T12:00:00",
+      "id": 1,
+      "title": "Classroom library ideas",
+      "upvote_count": 2,
+      "user_id": 2
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "v1_forum_post_missing": {
+    "body": {
+      "detail": "Post with ID 999 not found."
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 404
+  },
+  "v1_forum_posts": {
+    "body": [
+      {
+        "comment_count": 1,
+        "content": "<p>Share what worked for you.</p>",
+        "created_at": "2026-02-02T12:00:00",
+        "id": 2,
+        "title": "Fundraising tips",
+        "upvote_count": 0,
+        "user_id": 4
+      },
+      {
+        "comment_count": 2,
+        "content": "<p>What books do your students love?</p>",
+        "created_at": "2026-02-01T12:00:00",
+        "id": 1,
+        "title": "Classroom library ideas",
+        "upvote_count": 2,
+        "user_id": 2
+      }
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "v1_me_logged_out": {
+    "body": {
+      "detail": "You must be logged in."
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 401
+  },
+  "v1_me_teacher": {
+    "body": {
+      "email": "alice@example.com",
+      "role": "teacher",
+      "user_id": 2
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 200
+  },
+  "v1_my_profile_admin": {
+    "body": {
+      "detail": "Your account does not have a teacher page yet."
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 404
+  },
+  "v1_my_profile_teacher": {
+    "body": {
+      "about_me": "I teach 3rd grade.",
+      "can_edit": true,
+      "county": "Sangamon",
+      "district": "Springfield District",
+      "image_url": null,
+      "name": "Alice Adams",
+      "school": "Lincoln Elementary",
+      "share_url": "https://www.helpteachers.net/teacher/alice1234",
+      "state": "Illinois",
+      "url_id": "alice1234",
+      "wishlist_url": "https://www.amazon.com/hz/wishlist/ls/ALICE1234&tag=h0mer00mher0-20"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 200
+  },
+  "v1_pending_admin": {
+    "body": [
+      {
+        "county": "Sangamon",
+        "district": "Springfield District",
+        "email": "pending@example.com",
+        "emailed": 0,
+        "id": 1,
+        "name": "Pat Pending",
+        "phone_number": "5550000002",
+        "report": 0,
+        "school": "Douglas Middle",
+        "state": "Illinois"
+      }
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 200
+  },
+  "v1_pending_logged_out": {
+    "body": {
+      "detail": "Permission denied."
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 403
+  },
+  "v1_pending_teacher": {
+    "body": [
+      {
+        "county": "Sangamon",
+        "district": "Springfield District",
+        "email": "pending@example.com",
+        "emailed": 0,
+        "id": 1,
+        "name": "Pat Pending",
+        "phone_number": "5550000002",
+        "report": 0,
+        "school": "Douglas Middle",
+        "state": "Illinois"
+      }
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 200
+  },
+  "v1_random": {
+    "body": {
+      "county": "<random teacher county>",
+      "district": "<random teacher district>",
+      "image_url": "<random teacher image_url>",
+      "name": "<random teacher name>",
+      "school": "<random teacher school>",
+      "state": "<random teacher state>",
+      "url_id": "<random teacher url_id>"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "v1_schools": {
+    "body": [
+      "Douglas Middle",
+      "Lincoln Elementary"
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "v1_schools_with_teachers": {
+    "body": [
+      "Lincoln Elementary"
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "v1_sgo_applications": {
+    "body": [
+      {
+        "annual_income": 40000.0,
+        "hardware_cost": null,
+        "hardware_type": "Laptop",
+        "household_size": 4,
+        "id": 1,
+        "school_name": "Lincoln Elementary",
+        "shipping_city": "Springfield",
+        "shipping_street": "1 Main St",
+        "shipping_zip": "62701",
+        "state_code": "IL",
+        "status": "pending",
+        "student_grade": "5",
+        "student_name": "Sam Student",
+        "verification_doc_url": "/api/v1/admin/sgo/applications/1/document"
+      }
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 200
+  },
+  "v1_sgo_applications_bad_status": {
+    "body": {
+      "detail": "Unknown status filter."
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 400
+  },
+  "v1_sgo_applications_il_approved": {
+    "body": [
+      {
+        "annual_income": 40000.0,
+        "hardware_cost": null,
+        "hardware_type": "Laptop",
+        "household_size": 4,
+        "id": 2,
+        "school_name": "Lincoln Elementary",
+        "shipping_city": "Springfield",
+        "shipping_street": "1 Main St",
+        "shipping_zip": "62701",
+        "state_code": "IL",
+        "status": "approved",
+        "student_grade": "5",
+        "student_name": "Ada Approved",
+        "verification_doc_url": "/api/v1/admin/sgo/applications/2/document"
+      }
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 200
+  },
+  "v1_sgo_buckets": {
+    "body": [
+      {
+        "available_balance": 1000.0,
+        "is_active": true,
+        "state_code": "IL",
+        "state_name": "Illinois",
+        "total_raised": 1000.0,
+        "total_spent": 0.0
+      },
+      {
+        "available_balance": 0.0,
+        "is_active": true,
+        "state_code": "TX",
+        "state_name": "Texas",
+        "total_raised": 0.0,
+        "total_spent": 0.0
+      }
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 200
+  },
+  "v1_sgo_buckets_teacher": {
+    "body": {
+      "detail": "Permission denied."
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 403
+  },
+  "v1_sgo_document": {
+    "body": "sha256:ecaf58a2d17205360315d79135b778f32d8972799a37bf1ad8f31de5bc9b4b79",
+    "content_type": "application/pdf",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 200
+  },
+  "v1_sgo_document_logged_out": {
+    "body": {
+      "detail": "Permission denied."
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 403
+  },
+  "v1_sgo_document_missing": {
+    "body": {
+      "detail": "Document not found."
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 404
+  },
+  "v1_sgo_states": {
+    "body": [
+      {
+        "code": "IL",
+        "name": "Illinois"
+      },
+      {
+        "code": "TX",
+        "name": "Texas"
+      }
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "v1_states": {
+    "body": [
+      "Illinois",
+      "Texas"
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "v1_states_with_teachers": {
+    "body": [
+      "Illinois",
+      "Texas"
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "v1_teacher": {
+    "body": {
+      "about_me": "I teach 3rd grade.",
+      "can_edit": false,
+      "county": "Sangamon",
+      "district": "Springfield District",
+      "image_url": null,
+      "name": "Alice Adams",
+      "school": "Lincoln Elementary",
+      "share_url": "https://www.helpteachers.net/teacher/alice1234",
+      "state": "Illinois",
+      "url_id": "alice1234",
+      "wishlist_url": "https://www.amazon.com/hz/wishlist/ls/ALICE1234&tag=h0mer00mher0-20"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "v1_teacher_image_none": {
+    "body": {
+      "detail": "No photo for this teacher."
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 404
+  },
+  "v1_teacher_missing": {
+    "body": {
+      "detail": "Teacher not found"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 404
+  },
+  "v1_teacher_other": {
+    "body": {
+      "about_me": "Art teacher.",
+      "can_edit": false,
+      "county": "Sangamon",
+      "district": "Springfield District",
+      "image_url": null,
+      "name": "Bob Brown",
+      "school": "Lincoln Elementary",
+      "share_url": "https://www.helpteachers.net/teacher/bob5678",
+      "state": "Illinois",
+      "url_id": "bob5678",
+      "wishlist_url": "https://www.amazon.com/hz/wishlist/ls/BOB5678&tag=h0mer00mher0-20"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 200
+  },
+  "v1_teacher_own": {
+    "body": {
+      "about_me": "I teach 3rd grade.",
+      "can_edit": true,
+      "county": "Sangamon",
+      "district": "Springfield District",
+      "image_url": null,
+      "name": "Alice Adams",
+      "school": "Lincoln Elementary",
+      "share_url": "https://www.helpteachers.net/teacher/alice1234",
+      "state": "Illinois",
+      "url_id": "alice1234",
+      "wishlist_url": "https://www.amazon.com/hz/wishlist/ls/ALICE1234&tag=h0mer00mher0-20"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 200
+  },
+  "v1_teachers_in_school": {
+    "body": [
+      {
+        "county": "Sangamon",
+        "district": "Springfield District",
+        "image_url": null,
+        "name": "Alice Adams",
+        "school": "Lincoln Elementary",
+        "state": "Illinois",
+        "url_id": "alice1234"
+      },
+      {
+        "county": "Sangamon",
+        "district": "Springfield District",
+        "image_url": null,
+        "name": "Bob Brown",
+        "school": "Lincoln Elementary",
+        "state": "Illinois",
+        "url_id": "bob5678"
+      }
+    ],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "v1_teachers_none": {
+    "body": [],
+    "content_type": "application/json",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "v1_validation_log_admin": {
+    "body": [],
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 200
+  },
+  "v1_validation_log_teacher": {
+    "body": {
+      "detail": "Permission denied."
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 403
+  },
+  "validation_list_admin": {
+    "body": {
+      "new_users": [
+        {
+          "district": "Springfield District",
+          "email": "pending@example.com",
+          "emailed": 0,
+          "name": "Pat Pending",
+          "phone_number": "5550000002",
+          "report": 0,
+          "school": "Douglas Middle",
+          "state": "Illinois"
+        }
+      ],
+      "role": "admin"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "user_email": "admin@example.com",
+      "user_id": 1,
+      "user_role": "admin"
+    },
+    "status": 200
+  },
+  "validation_list_logged_out": {
+    "body": "sha256:13302032ef1cbd8411c142309bc90d59c8a3a36ac0af984534a5a4e1b065e88f",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 403
+  },
+  "validation_list_teacher": {
+    "body": {
+      "new_users": [
+        {
+          "district": "Springfield District",
+          "email": "pending@example.com",
+          "emailed": 0,
+          "name": "Pat Pending",
+          "phone_number": "5550000002",
+          "report": 0,
+          "school": "Douglas Middle",
+          "state": "Illinois"
+        }
+      ],
+      "role": "teacher"
+    },
+    "content_type": "application/json",
+    "location": null,
+    "session": {
+      "county": "Sangamon",
+      "district": "Springfield District",
+      "pw": "8c9f3b96ce9955a50ae510d291584146",
+      "school": "Lincoln Elementary",
+      "state": "Illinois",
+      "teacher": "Alice Adams",
+      "user_email": "alice@example.com",
+      "user_id": 2,
+      "user_role": "teacher"
+    },
+    "status": 200
+  }
+}

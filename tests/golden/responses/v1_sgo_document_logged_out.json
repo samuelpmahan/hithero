@@ -1,9 +1,0 @@
-{
-  "body": {
-    "detail": "Permission denied."
-  },
-  "content_type": "application/json",
-  "location": null,
-  "session": {},
-  "status": 403
-}
