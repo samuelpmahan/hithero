@@ -1,12 +1,12 @@
 """Tests for the security hotfix. Each one fails on main as of 14b7777 and passes with the fix.
 
-Run them from the repository root:
+They need no database server: the SGO tests use an in-memory SQLite database.
+From the repository root:
 
     pip install -r requirements.txt -r requirements-dev.txt
     python -m playwright install chromium      # only for the homepage test
-    pytest -v
+    pytest tests/test_hotfix.py -v
 
-No database server or .env file is needed.
 """
 import json
 import os
