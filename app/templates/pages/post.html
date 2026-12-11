@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Homeroom Heroes - {{ post.title | striptags }}{% endblock %}
+{% block content %}
+<main class="container mx-auto px-4 py-8">
+        <section class="max-w-4xl mx-auto">
+            <h2 class="text-4xl font-extrabold text-white mb-8 border-b border-green-700 pb-4">Discussion Detail</h2>
+            
+            <div class="mb-6">
+                <button 
+                    id="back-to-forum-button"
+                    onclick="redirectTo('/forum')" 
+                    class="flex items-center text-green-300 hover:text-green-100 transition duration-200 bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg shadow-md font-semibold"
+                >
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Back to Forum
+                </button>
+            </div>
+            {#- Drawn here, so Jinja escapes the title and text. Buttons follow the
+                server's rules (author edits, admin deletes); the server enforces them. -#}
+            <div id="post-detail-card" data-post-id="{{ post.id }}" class="bg-white p-8 rounded-xl shadow-2xl text-gray-800 min-h-[300px]">
+                <div class="border-b pb-4 mb-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between text-base text-gray-500">
+                        <div class="flex items-center space-x-3 mb-3 md:mb-0">
+                            <button id="upvote-btn" type="button" data-vote="1" title="Upvote"
+                                    class="text-gray-500 hover:text-green-600 active:text-green-800 transition duration-150 ease-in-out p-2 rounded-full bg-gray-100 hover:bg-green-100 shadow-md"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg></button>
+                            <span id="upvote-count" class="text-2xl font-bold text-gray-800">{{ post.upvote_count }}</span>
+                            <button id="downvote-btn" type="button" data-vote="-1" title="Downvote"
+                                    class="text-gray-500 hover:text-red-600 active:text-red-800 transition duration-150 ease-in-out p-2 rounded-full bg-gray-100 hover:bg-red-100 shadow-md"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></button>
+                        </div>
+                        <p class="mt-2 md:mt-0">Posted by <span class="font-semibold text-gray-700">{{ post.user_id }}</span> on <time data-local datetime="{{ post.created_at.isoformat() }}">{{ post.created_at.strftime('%b %d, %Y') }}</time></p>
+                    </div>
+                    <div class="flex items-center">
+                        {% if user and user.id == post.user_id %}
+                        <button id="edit-post-btn" type="button" title="Edit Post" class="mt-4 mr-2 px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 transition duration-300 ease-in-out flex items-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg><span class="ml-1">Edit Post</span></button>
+                        {% endif %}
+                        {% if user and user.role == 'admin' %}
+                        <button id="delete-post-btn" type="button" title="Delete Post" class="mt-4 px-4 py-2 bg-red-600 text-white font-semibold rounded-lg shadow-md hover:bg-red-700 transition duration-300 ease-in-out flex items-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg><span class="ml-1">Delete Post</span></button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div id="post-display-area">
+                    <div id="post-title-display" class="pt-4 text-lg">
+                        <h1 class="text-4xl font-extrabold text-green-800 mb-2">{{ post.title }}</h1>
+                    </div>
+                    <div class="pt-4 text-lg">
+                        <p id="post-content" style="white-space: pre-wrap; overflow-wrap: break-word;">{{ post.content }}</p>
+                    </div>
+                </div>
+                <form id="edit-post-form" class="hidden">
+                    <div class="mb-4">
+                        <label for="edit-title" class="block text-xl font-bold text-green-700 mb-2">Title</label>
+                        <input type="text" id="edit-title" name="title" required
+                               class="w-full p-3 border border-gray-300 rounded-lg text-gray-800 focus:ring-green-500 focus:border-green-500">
+                    </div>
+                    <div class="mb-6">
+                        <label for="edit-content" class="block text-xl font-bold text-green-700 mb-2">Content</label>
+                        <textarea id="edit-content" name="content" required
+                                  class="w-full p-4 border border-gray-300 rounded-lg text-gray-800 focus:ring-green-500 focus:border-green-500 resize-y min-h-[200px]"></textarea>
+                    </div>
+                    <div class="flex space-x-4">
+                        <button type="submit" class="px-6 py-3 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition duration-300">Save Changes</button>
+                        <button type="button" id="cancel-edit" class="px-6 py-3 bg-gray-500 text-white font-semibold rounded-lg shadow-md hover:bg-gray-600 transition duration-300">Cancel</button>
+                    </div>
+                </form>
+
+                <div class="pt-8 mt-8 border-t border-gray-200">
+                    <h3 class="text-2xl font-bold text-green-700 mb-4">Leave a Comment</h3>
+                    <form id="comment-form">
+                        <textarea id="comment-content" name="content" required placeholder="Share your thoughts..."
+                                  class="w-full p-4 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 resize-y min-h-[100px] text-gray-800"></textarea>
+                        <button type="submit" class="mt-3 px-6 py-3 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition duration-300 ease-in-out">Post Comment</button>
+                    </form>
+                    <div id="comments-list" class="mt-8 space-y-4">
+                        <h3 class="text-2xl font-bold text-green-700 mb-4"><span id="comment-count-display">{{ post.comment_count or 0 }}</span> Comments</h3>
+                        <div id="comments-list-container" class="space-y-4">
+                            <p class="text-gray-500 p-4">Loading existing comments...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <template id="comment-card">
+                <div class="comment bg-gray-50 p-4 rounded-lg shadow-inner border-l-4 border-green-500">
+                    <div class="comment-display">
+                        <p class="comment-content text-sm text-gray-700 whitespace-pre-wrap overflow-wrap break-word" data-field="content"></p>
+                        <div class="text-xs text-gray-500 mt-2 flex justify-between items-center">
+                            <span>Comment by User ID: <span class="font-semibold" data-field="author"></span></span>
+                            <span class="flex items-center"><span data-field="date"></span>
+                                <button type="button" data-edit-comment title="Edit Comment" hidden
+                                        class="text-blue-500 hover:text-blue-700 transition duration-150 ease-in-out p-1 rounded-full hover:bg-blue-100 mr-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg></button>
+                                <button type="button" data-delete-comment title="Delete Comment" hidden
+                                        class="text-red-500 hover:text-red-700 transition duration-150 ease-in-out p-1 rounded-full hover:bg-red-100"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>
+                            </span>
+                        </div>
+                    </div>
+                    <form class="comment-edit hidden">
+                        <textarea name="content" required
+                                  class="w-full p-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 resize-y min-h-[80px] text-gray-800"></textarea>
+                        <div class="flex justify-end space-x-2 mt-2">
+                            <button type="button" class="cancel px-3 py-1 text-sm bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition duration-150">Cancel</button>
+                            <button type="submit" class="px-3 py-1 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-150">Save</button>
+                        </div>
+                    </form>
+                </div>
+            </template>
+            <template id="no-comments">
+                <p class="no-comments text-gray-500 p-4">No comments yet. Be the first to start the discussion!</p>
+            </template>
+            <template id="comments-error">
+                <p class="text-red-500 p-4">Failed to load comments: <span data-field="message"></span></p>
+            </template>
+        </section>
+    </main>
+
+    
+    
+    <div id="floating-message" class="fixed top-4 right-4 z-50 p-4 rounded-lg shadow-xl text-white font-semibold transition-opacity duration-300"></div>
+
+    <div id="modal-backdrop" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden z-50 transition-opacity duration-300"></div>
+    <div id="confirmation-modal" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white p-8 rounded-xl shadow-2xl z-50 w-full max-w-sm hidden text-gray-800">
+        <h3 class="text-xl font-bold mb-4" id="modal-title">Confirm Deletion</h3>
+        <p class="mb-6" id="modal-message">This action cannot be undone. Are you absolutely sure you want to permanently delete this item?</p>
+        <div class="flex justify-end space-x-4">
+            <button onclick="closeConfirmModal()" class="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition duration-150">Cancel</button>
+            <button id="modal-confirm-button" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-150">Delete</button>
+        </div>
+    </div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/pages/post.js"></script>
+{% endblock %}

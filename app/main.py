@@ -20,7 +20,8 @@ from app.sessions import SESSION_MAX_AGE, SessionCheckMiddleware
 from app import models
 from app.hosts import is_page_visit, is_sgo_site, requested_host, sgo_site_allows, teacher_site_url
 from app.services import accounts
-from app.routers import site, internal, auth, validation, teachers, locations, forum, admin, sgo, sgo_admin, promo
+from app.dependencies import current_user
+from app.routers import site, internal, auth, validation, teachers, locations, forum, admin, sgo, sgo_admin, promo, pages
 
 logger = logging.getLogger(__name__)
 
@@ -117,13 +118,9 @@ app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
-app.mount("/pages", StaticFiles(directory="pages"), name="pages")
 app.mount("/static", StaticFiles(directory="static"), name="static")
-
-
-@app.get("/", include_in_schema=False)
-def read_root():
-    return RedirectResponse("/pages/homepage.html")
+# The pages are templates now (routers/pages.py); pages/ holds only the SGO pages, served by
+# routers/pages.py too, so no folder is served as a whole.
 
 
 def _api_v1(request: Request) -> bool:
@@ -131,19 +128,23 @@ def _api_v1(request: Request) -> bool:
     return request.url.path.startswith("/api/v1/")
 
 
+def _error_page(request: Request, page: str, status_code: int):
+    return pages.render(request, page, current_user(request), status_code=status_code)
+
+
 # Custom 404 error handler
 @app.exception_handler(404)
 async def not_found(request: Request, exc: HTTPException):
     if _api_v1(request):
         return JSONResponse(status_code=404, content={"detail": getattr(exc, "detail", "Not Found")})
-    return FileResponse("pages/404.html", status_code=404, media_type="text/html")
+    return _error_page(request, "404", 404)
 
 # Custom 403 error handler
 @app.exception_handler(403)
 async def forbidden(request: Request, exc: HTTPException):
     if _api_v1(request):
         return JSONResponse(status_code=403, content={"detail": getattr(exc, "detail", "Forbidden")})
-    return FileResponse("pages/403.html", status_code=403, media_type="text/html")
+    return _error_page(request, "403", 403)
 
 # The one catch-all. Routes don't wrap their bodies in try/except Exception any
 # more: anything unexpected lands here, is logged with the request path and the
@@ -155,6 +156,7 @@ async def server_error(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"detail": "Internal Server Error"})
 
 # Router order matters: promo holds the catch-all /{token} partner link, so it MUST stay last.
+app.include_router(pages.router)
 app.include_router(site.router)
 app.include_router(internal.router)
 app.include_router(auth.router)

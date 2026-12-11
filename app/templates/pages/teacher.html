@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{#- FE3-2: drawn by the server from the url_id, so the name is in View Source,
+    shared links and search engines get the right teacher, and two tabs can
+    show two teachers. Context: teacher, image_url, region_image, share_url, can_edit. -#}
+{% block title %}{{ teacher.name }} - Homeroom Heroes{% endblock %}
+{% block description %}Support {{ teacher.name }} at {{ teacher.school }} in {{ teacher.county }}, {{ teacher.state }}: send something from their classroom wishlist.{% endblock %}
+{% block head %}
+    <meta property="og:title" content="{{ teacher.name }} - Homeroom Heroes">
+    <meta property="og:url" content="{{ share_url }}">
+    <link rel="canonical" href="{{ share_url }}">
+{% endblock %}
+{% block content %}
+<main id="main-container" class="container mx-auto px-4 py-8">
+
+        <section id="profile-header-bg" class="bg-white p-8 rounded-lg shadow-xl text-gray-900 max-w-4xl mx-auto mb-10"
+            {% if region_image %}style="background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('{{ region_image }}'); background-size: cover; background-position: center;"{% endif %}>
+            <div class="flex flex-col items-center space-y-6" id="teacher-info">
+
+                <div class="flex-shrink-0">
+                    <img id="teacher-image" src="{{ image_url }}" alt="Photo of {{ teacher.name }}" class="w-48 h-48 object-cover rounded-full border-4 border-green-500 shadow-lg">
+                    <button id="updateImgBtn" class="{% if not can_edit %}hidden {% endif %}mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" onclick="updateImage()">Update Image</button>
+                </div>
+
+                <div class="text-center">
+                    <h1 id="teacher-name" class="text-4xl font-bold text-green-800 mb-2 text-outline-black">{{ teacher.name }}</h1>
+                    <p id="school-name" class="text-xl text-gray-900 font-bold mb-1">School: {{ teacher.school }}</p>
+                    <p id="location" class="text-lg text-gray-900 font-bold">Location: {{ teacher.county }}, {{ teacher.state }}</p>
+                </div>
+
+                {% if teacher.wishlist_url and teacher.wishlist_url.lower().startswith(('https://', 'http://')) %}
+                <div class="text-center pt-6">
+                    <a id="wishlistLink" href="{{ teacher.wishlist_url }}" target="_blank" rel="noopener noreferrer" class="bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-bold py-3 px-8 rounded-full transition duration-300 ease-in-out transform hover:scale-105 shadow-lg text-xl">
+                        View Wishlist
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="bg-white p-8 rounded-lg shadow-md text-gray-900 max-w-4xl mx-auto mb-8 flex flex-col justify-between" id="about-me-section">
+            <div>
+                <h2 class="text-3xl font-bold text-green-700 mb-4 text-center">About Me</h2>
+                <p id="about-me" class="text-gray-700 text-lg leading-relaxed mb-8 whitespace-pre-line">{{ teacher.about_me or "" }}</p>
+            </div>
+        </section>
+
+        <div class="flex flex-col space-y-4 max-w-md mx-auto">
+            <a id="editButton" href="/account/edit-page" class="{% if not can_edit %}hidden {% endif %}block text-center w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Edit Info</a>
+            <a id="updateButton" href="/account/password" class="{% if not can_edit %}hidden {% endif %}block text-center w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Update Password</a>
+            <button id="shareButton" data-url="{{ share_url }}" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" onclick="shareTeacherPage(this)">Share Page</button>
+        </div>
+
+    </main>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/pages/teacher.js"></script>
+{% endblock %}

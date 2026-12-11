@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}404 - Page Not Found - Homeroom Heroes{% endblock %}
+{% block body_class %}bg-gray-800 text-gray-50 flex flex-col min-h-screen{% endblock %}
+{% block footer_margin %}mt-auto{% endblock %}
+{% block content %}
+<main class="flex-grow container mx-auto px-4 py-8 flex items-center justify-center">
+        <section class="bg-white p-8 rounded-lg shadow-md text-center max-w-lg w-full">
+            <h1 class="text-6xl font-extrabold text-red-600 mb-4">404</h1>
+            <p class="text-gray-700 text-2xl font-semibold mb-6">Page Does Not Exist</p>
+            <p class="text-gray-600 text-xl leading-relaxed">The page you are looking for does not exist or may have moved.</p>
+            <p class="mt-8">
+                <a href="/" class="inline-block bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md text-lg">
+                    Go to Homepage
+                </a>
+            </p>
+        </section>
+    </main>
+{% endblock %}

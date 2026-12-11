@@ -9,3 +9,4 @@ __pycache__/
 sql_query/
 .vscode/
 venv/
+static/css/site.css

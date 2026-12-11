@@ -19,6 +19,7 @@ from fastapi import Request
 
 SGO_HOSTS = {"helpstudents.net", "www.helpstudents.net"}
 TEACHER_SITE = "https://www.helpteachers.net"
+SGO_SITE = "https://www.helpstudents.net"
 
 # Public SGO pages (served from pages/) and the API calls they make.
 SGO_PUBLIC_PAGES = {
@@ -37,6 +38,7 @@ SGO_PUBLIC_ROUTES = {
     ("POST", "/api/v1/sgo/applications"),
     ("GET", "/sitemap.xml"),  # answers sitemap_students.xml on this domain
     ("GET", "/ads.txt"),
+    ("GET", "/robots.txt"),
     # sgo_donate.html / sgo_success.html also call /api/sgo/create_checkout_session/
     # and /api/sgo/receipt/: add them here when the Stripe routes are built.
 }
