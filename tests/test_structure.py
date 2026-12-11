@@ -17,7 +17,7 @@ def _files_containing(text, allowed=()):
 
 def test_sessions_come_from_get_db():
     """BE2-4: request handlers take db = Depends(get_db); only the jobs and startup open their own."""
-    assert _files_containing("SessionLocal()", allowed=("app/database.py", "app/services/jobs.py", "app/main.py")) == []
+    assert _files_containing("SessionLocal()", allowed=("app/database.py", "app/services/jobs.py", "app/main.py", "app/sessions.py")) == []
 
 
 def test_no_per_route_catch_alls():

@@ -27,8 +27,9 @@
     {#- Azure Application Insights (page views, users, sessions, browser errors and
         timings of the /api/v1 calls). Only when APPLICATIONINSIGHTS_CONNECTION_STRING
         is set; see app/telemetry.py for the server half. The SDK loads async from
-        Microsoft's CDN and sends the first page view once it has loaded. -#}
-    {% if appinsights_connection_string %}
+        Microsoft's CDN and sends the first page view once it has loaded.
+        Not on the reset-password page: its URL carries the reset token. -#}
+    {% if appinsights_connection_string and not (request is defined and request.url.path == '/reset-password') %}
     <script>
     (function () {
         var sdk = document.createElement("script");

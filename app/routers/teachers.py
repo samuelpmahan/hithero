@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import OLD_PATH, CurrentUser, get_current_email, get_current_id, get_index_cookie, require_member, require_role
+from app.dependencies import OLD_PATH, CurrentUser, get_current_email, get_current_id, get_index_cookie, require_login, require_member, require_role
 from app.models import TeacherList
 from app.repositories import teachers
 from app.schemas import Message, NewTeacherProfile, Teacher, TeacherCard, TeacherProfileChanges
@@ -135,8 +135,8 @@ def edit_teacher_image(request: Request, image: UploadFile = Form(...), user: Cu
 
 ##api gets your page based on the id in reg_users and and regUserID in teacher_list
 @router.get("/profile/myinfo/", dependencies=[OLD_PATH])
-def get_myinfo(request: Request, id: int = Depends(get_current_id), db: Session = Depends(get_db)):
-    teacher = teachers.get_by_user_id(db, id)
+def get_myinfo(request: Request, user: CurrentUser = Depends(require_login), db: Session = Depends(get_db)):
+    teacher = teachers.get_by_user_id(db, user.id)
     if not teacher:
         return {"message": "Your account does not have a database listing"}
     _remember_page(request, teacher)

@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Form, Path, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import OLD_PATH, CurrentUser, get_current_id, require_admin, require_login
+from app.dependencies import OLD_PATH, CurrentUser, require_admin, require_login
 from app.limiter import limiter
 from app.repositories import forum as forum_repo
 from app.schemas import CommentEdit, CommentIn, CommentOut, CreatePostRequest, PostDisplay, PostUpdate, VoteInput
@@ -66,14 +66,14 @@ def delete_comment(comment_id: int, user: CurrentUser = Depends(require_admin), 
     return {"detail": f"Comment ID {comment_id} successfully deleted."}
 
 @router.patch("/forum/post/{post_id}/update", dependencies=[OLD_PATH])
-def update_post(post_id: int, post_data: PostUpdate, id: int = Depends(get_current_id), db: Session = Depends(get_db)):
+def update_post(post_id: int, post_data: PostUpdate, user: CurrentUser = Depends(require_login), db: Session = Depends(get_db)):
     """Only the post's author may edit it."""
-    return forum.edit_post(db, post_id, id, post_data.title, post_data.content)
+    return forum.edit_post(db, post_id, user.id, post_data.title, post_data.content)
 
 @router.patch("/forum/comment/{comment_id}/update", dependencies=[OLD_PATH])
-def update_comment(comment_id: int, content: str = Form(...), user: int = Depends(get_current_id), db: Session = Depends(get_db)):
+def update_comment(comment_id: int, content: str = Form(...), user: CurrentUser = Depends(require_login), db: Session = Depends(get_db)):
     """Only the comment's author may edit it."""
-    return forum.edit_comment(db, comment_id, user, content)
+    return forum.edit_comment(db, comment_id, user.id, content)
 
 
 # --- /api/v1 (S-1) ---------------------------------------------------------------

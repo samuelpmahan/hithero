@@ -17,6 +17,13 @@ from app.utils import site_url
 logger = logging.getLogger(__name__)
 
 RESET_TOKEN_LIFETIME = datetime.timedelta(hours=1)
+MIN_PASSWORD_LENGTH = 8
+
+
+def check_new_password(password: str) -> None:
+    """Rules for a password being set now (existing passwords are never re-checked)."""
+    if len(password) < MIN_PASSWORD_LENGTH:
+        raise Invalid(f"Password must be at least {MIN_PASSWORD_LENGTH} characters long.")
 
 
 def choose_password_scheme(db: Session) -> bool:
@@ -38,6 +45,8 @@ def register(db: Session, *, name, email, phone_number, password, confirm_passwo
         return "User with this email is already in the registration queue."
     if password != confirm_password:
         return "Password do not match."
+    if len(password) < MIN_PASSWORD_LENGTH:
+        return f"Password must be at least {MIN_PASSWORD_LENGTH} characters long."
     users.add_pending(db, name=name, email=email, state=state, county=county, district=district, school=school,
                       phone_number=phone_number, password=hash_password(password), role="teacher", report=0, emailed=0)
     db.commit()
@@ -65,13 +74,16 @@ def _upgrade_hash(db: Session, user_id: int, password: str) -> None:
         logger.warning("Could not upgrade the password hash of user %s; it stays as it was.", user_id, exc_info=True)
 
 
-def change_password(db: Session, user_id: int, old_password: str, new_password: str) -> bool:
-    """False if old_password is wrong."""
+def change_password(db: Session, user_id: int, old_password: str, new_password: str) -> str | None:
+    """The new hash (sessions.py keeps the caller's own browser logged in with it),
+    or None if old_password is wrong."""
     if not verify_password(old_password, users.password_hash(db, user_id)):
-        return False
-    users.set_password_by_id(db, user_id, hash_password(new_password))
+        return None
+    check_new_password(new_password)
+    new_hash = hash_password(new_password)
+    users.set_password_by_id(db, user_id, new_hash)
     db.commit()
-    return True
+    return new_hash
 
 
 def request_password_reset(db: Session, email: str) -> bool:
@@ -92,6 +104,7 @@ def reset_password(db: Session, token: str, new_password: str, confirm_password:
     """Set a new password from a mailed token. Each token works once."""
     if new_password != confirm_password:
         raise Invalid("Passwords do not match.")
+    check_new_password(new_password)
     reset = users.get_usable_reset_token(db, token, datetime.datetime.utcnow())
     if not reset:
         raise Invalid("Invalid or expired reset token.")
@@ -133,5 +146,6 @@ def check_new_admin_password(password: str, confirm_password: str) -> None:
 def create_admin(db: Session, email: str, password: str) -> None:
     if users.email_registered(db, email) or users.email_pending(db, email):
         raise Invalid("An account with this email already exists.")
+    check_new_password(password)
     users.create_admin(db, email, hash_password(password))
     db.commit()

@@ -3,7 +3,8 @@
 
 function safeNext() {
     const next = new URLSearchParams(location.search).get('next');
-    return next && next.startsWith('/') && !next.startsWith('//') ? next : null;
+    // Browsers read "/\\evil.example" like "//evil.example" (another site), so backslashes are refused too.
+    return next && next.startsWith('/') && !next.startsWith('//') && !next.includes('\\') ? next : null;
 }
 
 document.getElementById('login-form').addEventListener('submit', async (event) => {

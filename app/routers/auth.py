@@ -13,6 +13,7 @@ from app.database import get_db
 from app.dependencies import OLD_PATH, CurrentUser, get_current_email, get_current_id, get_current_role, require_login
 from app.limiter import limiter
 from app.schemas import Login, LoginResult, Me, Message, PasswordChange, PasswordResetConfirm, PasswordResetRequest, Registration
+from app import sessions
 from app.services import accounts
 from app.utils import verify_recaptcha
 
@@ -41,18 +42,13 @@ def login_user(request: Request, email: str = Form(...), password: str = Form(..
     user = accounts.authenticate(db, email, password)
     if not user:
         return JSONResponse(content={"message": "Invalid login credentials."})
-    request.session["user_email"] = email
-    request.session["user_role"] = user.role
-    request.session["user_id"] = user.id
+    sessions.start(request.session, user)
     return JSONResponse(content={"message": "Login successful as " + user.role, "createCount": user.createCount, "role": user.role})
 
 ##end cookie session
 @router.post("/profile/logout/", dependencies=[OLD_PATH])
 def logout_user(request: Request):
-    if "user_id" in request.session:
-        del request.session["user_id"]
-        del request.session["user_role"]
-        del request.session["user_email"]
+    sessions.end(request.session)
     return RedirectResponse(url="/", status_code=303)
 
 ###api gets the current session info of the logged in user
@@ -64,11 +60,13 @@ def get_user_profile(email: str = Depends(get_current_email), role: str = Depend
 
 ##api lets the logged in user update their password
 @router.post("/profile/update_password/", dependencies=[OLD_PATH])
-def update_password(request: Request, id: int = Depends(get_current_id), old_password: str = Form(...), new_password: str = Form(...), new_password_confirmed: str = Form(...), db: Session = Depends(get_db)):
+def update_password(request: Request, user: CurrentUser = Depends(require_login), old_password: str = Form(...), new_password: str = Form(...), new_password_confirmed: str = Form(...), db: Session = Depends(get_db)):
     if new_password != new_password_confirmed:
         return {"message": "New passwords do not match."}
-    if not accounts.change_password(db, id, old_password, new_password):
+    new_hash = accounts.change_password(db, user.id, old_password, new_password)
+    if not new_hash:
         return {"message": "Invalid old password"}
+    sessions.keep_after_password_change(request.session, new_hash)
     return {"status": "success", "message": "Password updated successfully"}
 
 @router.post("/profile/forgot_password/", dependencies=[OLD_PATH])
@@ -87,9 +85,7 @@ def reset_password(token: str = Form(...), new_password: str = Form(...), confir
 # --- /api/v1 (S-1) ---------------------------------------------------------------
 
 def _start_session(request: Request, user) -> None:
-    request.session["user_email"] = user.email
-    request.session["user_role"] = user.role
-    request.session["user_id"] = user.id
+    sessions.start(request.session, user)
 
 
 @router.post("/api/v1/auth/register", response_model=Message)
@@ -114,7 +110,7 @@ def login(request: Request, body: Login, db: Session = Depends(get_db)):
 
 @router.post("/api/v1/auth/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(request: Request):
-    request.session.clear()
+    sessions.end(request.session)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -140,9 +136,11 @@ def me(user: CurrentUser = Depends(require_login)):
 
 
 @router.put("/api/v1/me/password", response_model=Message)
-def change_password(body: PasswordChange, user: CurrentUser = Depends(require_login), db: Session = Depends(get_db)):
+def change_password(request: Request, body: PasswordChange, user: CurrentUser = Depends(require_login), db: Session = Depends(get_db)):
     if body.new_password != body.new_password_confirmed:
         raise HTTPException(status_code=400, detail="New passwords do not match.")
-    if not accounts.change_password(db, user.id, body.old_password, body.new_password):
+    new_hash = accounts.change_password(db, user.id, body.old_password, body.new_password)
+    if not new_hash:
         raise HTTPException(status_code=400, detail="Invalid old password")
+    sessions.keep_after_password_change(request.session, new_hash)
     return {"message": "Password updated successfully"}

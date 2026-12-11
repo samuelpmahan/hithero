@@ -52,4 +52,4 @@ def test_server_telemetry_instruments_the_app_when_set(monkeypatch):
     assert telemetry.setup(app) is True
     assert calls["configure"]["connection_string"] == CONNECTION_STRING
     assert calls["configure"]["instrumentation_options"] == {"fastapi": {"enabled": False}}
-    assert calls["instrument"] == (app, {"excluded_urls": "/static/"})
+    assert calls["instrument"] == (app, {"excluded_urls": "/static/,/reset-password,/pages/reset_password.html"})

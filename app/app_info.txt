@@ -125,3 +125,22 @@ Analytics (Azure Application Insights):
   Where to look: the resource's Usage > Users / Sessions / Events / Funnels /
   Retention for visitors; Failures and Performance for the server.
   Server traces are sampled at 5 per second by default, far above this site's traffic.
+
+Security review fixes (Dec 2026)
+- Login sessions (app/sessions.py): the cookie is signed, HttpOnly, Secure,
+  SameSite=Lax and lasts 7 days. Every request from a logged-in browser is
+  checked against registered_users: a deleted account is logged out, the
+  current role and email are used (a demoted admin loses admin at once), and
+  a password change or reset signs out every other browser (the cookie holds
+  an HMAC fingerprint of the password hash). Everyone logs in once more after
+  this deploys. Login clears the old session first.
+- Security headers on every response: HSTS, nosniff, X-Frame-Options
+  SAMEORIGIN, Referrer-Policy strict-origin-when-cross-origin.
+- Wishlist links must start with http:// or https://; teacher.html also hides
+  any older non-web link (a javascript: link would run script on click).
+- New passwords need 8+ characters (register, reset, change, new admin).
+- /profile/myinfo/, /profile/update_password/ and the old forum edit routes
+  answer 401 when logged out.
+- SGO proof-of-income downloads as an attachment with CSP sandbox.
+- The reset-password page sends no analytics (its URL carries the token).
+- Login's ?next= refuses backslashes (they would lead off the site).

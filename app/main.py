@@ -16,6 +16,7 @@ from app.config import settings
 from app.database import SessionLocal, engine
 from app.dependencies import current_user
 from app.limiter import limiter
+from app.sessions import SESSION_MAX_AGE, SessionCheckMiddleware
 from app import models, telemetry
 from app.services import accounts
 from app.routers import site, internal, auth, validation, teachers, locations, forum, admin, sgo, sgo_admin, promo, pages
@@ -42,7 +43,13 @@ app = FastAPI(lifespan=lifespan)
 # Application Insights request/exception telemetry; does nothing unless
 # APPLICATIONINSIGHTS_CONNECTION_STRING is set (see telemetry.py).
 telemetry.setup(app)
-app.add_middleware(SessionMiddleware, secret_key=settings.secret_key, https_only=True)
+# Starlette runs the last-added middleware first, so SessionCheckMiddleware (added
+# first) sees the session SessionMiddleware has already decoded. See sessions.py.
+app.add_middleware(SessionCheckMiddleware)
+# The login cookie: signed, HttpOnly (Starlette always sets it), Secure, and
+# SameSite=Lax (the default), so other websites can't send it on POSTs (CSRF).
+app.add_middleware(SessionMiddleware, secret_key=settings.secret_key, https_only=True,
+                   same_site="lax", max_age=SESSION_MAX_AGE)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
@@ -50,6 +57,20 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    """Hardening headers on every response (a route that sets its own value wins).
+    The first three are Justin's (main, Dec 3); Referrer-Policy keeps the path and
+    query string (a password-reset token, for one) out of requests to other sites."""
+    response = await call_next(request)
+    response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    return response
+
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)

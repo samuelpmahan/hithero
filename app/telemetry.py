@@ -19,7 +19,9 @@ from app.config import settings
 logger = logging.getLogger(__name__)
 
 # Static files would be most of the requests and tell us nothing.
-EXCLUDED_URLS = "/static/"
+# Comma-separated patterns. The reset-password page's URL carries the reset token,
+# which must not end up in Application Insights (base.html skips that page too).
+EXCLUDED_URLS = "/static/,/reset-password,/pages/reset_password.html"
 
 
 def setup(app: FastAPI) -> bool:

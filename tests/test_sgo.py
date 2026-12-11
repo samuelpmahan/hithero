@@ -51,7 +51,8 @@ def test_apply_then_approve_and_fulfill(fresh_db):
     assert (kim["annual_income"], kim["hardware_type"], kim["state_code"]) == (52000.5, "Windows Laptop", "IL")
     doc = admin.get(kim["verification_doc_url"])
     assert (doc.content, doc.headers["content-type"]) == (PDF, "application/pdf")
-    assert doc.headers["content-disposition"] == 'inline; filename="my proof.pdf"'
+    assert doc.headers["content-disposition"] == 'attachment; filename="my proof.pdf"'
+    assert doc.headers["content-security-policy"] == "sandbox"
     assert doc.headers["cache-control"] == "no-store"
 
     assert admin.post(f"{V1}/admin/sgo/applications/{kim['id']}/approve").json() == {"message": "Application approved."}

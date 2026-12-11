@@ -56,8 +56,22 @@ def client(session: dict | None = None, raise_errors: bool = True) -> TestClient
     c = TestClient(fastapi_app, base_url="https://testserver", follow_redirects=False,
                    raise_server_exceptions=raise_errors)
     if session:
-        c.cookies.set("session", encode_session(session), domain="testserver.local")
+        c.cookies.set("session", encode_session(with_password_fingerprint(session)), domain="testserver.local")
     return c
+
+
+def with_password_fingerprint(session: dict) -> dict:
+    """A real login also stores a fingerprint of the password hash, and every
+    request checks it against the database (app/sessions.py). Add it here, from
+    the seeded account, unless the test set "pw" itself."""
+    if session.get("user_id") is None or "pw" in session or not testenv.use_database():
+        return session
+    from app.database import SessionLocal
+    from app.repositories import users
+    from app.sessions import password_fingerprint
+
+    with SessionLocal() as db:
+        return {**session, "pw": password_fingerprint(users.password_hash(db, session["user_id"]))}
 
 
 def session_of(c: TestClient) -> dict:

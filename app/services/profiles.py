@@ -18,7 +18,15 @@ URL_ID_PATTERN = re.compile(r"^[a-zA-Z0-9_-]{3,50}$")
 
 
 def wishlist_link(wishlist: str) -> str:
-    """The wishlist URL with the site's Amazon associate tag appended."""
+    """The wishlist URL with the site's Amazon associate tag appended.
+
+    Only http(s) links: the page puts this in an <a href>, and a "javascript:"
+    link there would run the teacher's script for whoever clicks it.
+    (The live site guards this in teacher.html's JavaScript; the template
+    checks it too, for rows saved before this rule.)"""
+    wishlist = wishlist.strip()
+    if not wishlist.lower().startswith(("https://", "http://")):
+        raise Invalid("The wishlist link must start with https://")
     return wishlist + AMAZON_TAG
 
 

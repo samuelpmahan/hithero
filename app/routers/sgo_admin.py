@@ -24,7 +24,10 @@ def _document(db: Session, application_id: int) -> Response:
         content=bytes(doc.data),
         media_type=doc.content_type,
         headers={
-            "Content-Disposition": f'inline; filename="{doc.filename}"',
+            # Downloaded, never shown inside the site: an uploaded PDF can carry script,
+            # and the sandbox policy stops it running with the site's origin if opened anyway.
+            "Content-Disposition": f'attachment; filename="{doc.filename}"',
+            "Content-Security-Policy": "sandbox",
             "X-Content-Type-Options": "nosniff",
             "Cache-Control": "no-store",
         },
