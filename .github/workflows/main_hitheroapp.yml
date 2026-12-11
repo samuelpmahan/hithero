@@ -16,8 +16,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
-    # Test database for the test suite (BE1-3). Deploy needs build, so a
-    # failing test means no deploy.
+    # Test database for the test suite. Deploy needs build, so a failing test means no deploy.
     services:
       db:
         image: mcr.microsoft.com/mssql/server:2022-latest
@@ -45,11 +44,7 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements.txt
-
-      - name: Upload artifact source
-        # Zip before test tools and caches are added to the checkout.
-        run: zip release.zip ./* -r
-
+        
       - name: Install test dependencies
         run: pip install -r requirements-dev.txt
 
@@ -75,6 +70,9 @@ jobs:
         env:
           TEST_DATABASE: "1"
         run: pytest
+
+      - name: Zip artifact for deployment
+        run: zip release.zip ./* -r
 
       - name: Upload artifact for deployment jobs
         uses: actions/upload-artifact@v4 # Updated to v4
