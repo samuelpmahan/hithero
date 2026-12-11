@@ -93,14 +93,16 @@ def apply_for_tech(
     db = SessionLocal()
     try:
         active_state = db.execute(
-            select(SgoState.code).where((SgoState.code == state_code) & (SgoState.is_active == True))  # noqa: E712
+            select(SgoState.code, SgoState.name).where((SgoState.code == state_code) & (SgoState.is_active == True))  # noqa: E712
         ).first()
         if not active_state:
             raise HTTPException(status_code=400, detail="That state is not currently participating in the SGO program.")
 
         school_match = db.execute(
             select(School.school_name).where(
-                (School.state == state_code)
+                # The schools table stores full state names ("Washington"), not codes ("WA"); comparing
+                # against the code alone matched nothing. Either spelling is accepted.
+                func.lower(School.state).in_([state_code.lower(), active_state.name.strip().lower()])
                 & (func.lower(School.school_name) == school_clean.lower())
             ).limit(1)
         ).first()

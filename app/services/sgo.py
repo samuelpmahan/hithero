@@ -11,7 +11,9 @@ STATUS_REJECTED = "rejected"
 STATUSES = (STATUS_PENDING, STATUS_APPROVED, STATUS_FULFILLED, STATUS_REJECTED)
 
 GRADES = ("Kindergarten",) + tuple(str(n) for n in range(1, 13))
-HARDWARE_TYPES = ("Chromebook", "Windows Laptop", "Internet Hotspot")
+# Must match the <option> values on pages/sgo_apply.html (they changed on Dec 5 and this list didn't,
+# so every application was rejected).
+HARDWARE_TYPES = ("Laptop", "Tablet", "Calculator")
 
 MAX_HOUSEHOLD_SIZE = 6                      # the form's last option is "6+"
 MAX_ANNUAL_INCOME = Decimal("10000000")

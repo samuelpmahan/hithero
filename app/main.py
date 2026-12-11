@@ -48,7 +48,10 @@ app.add_middleware(
     SessionMiddleware,
     secret_key=config.SECRET_KEY,
     https_only=True,
-    same_site="none",
+    # Lax (the default): the browser won't send the login cookie on POSTs from other websites,
+    # which is what stops cross-site request forgery. "none" let any site post as the visitor.
+    # The SGO pages on helpstudents.net call the API on their own domain instead (same app).
+    same_site="lax",
 )
 app.add_middleware(
     CORSMiddleware,
