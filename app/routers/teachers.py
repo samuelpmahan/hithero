@@ -184,17 +184,6 @@ def get_teacher_url(request: Request, db: Session = Depends(get_db)):
     return {"url": teacher_url(teacher.url_id)}
 
 
-@router.get("/teacher/{url_id}")
-def teacher_page_redirect(url_id: str, request: Request, db: Session = Depends(get_db)):
-    """A teacher's share link: remembers the teacher in the session, then opens
-    /pages/teacher.html, which reads it back."""
-    teacher = teachers.get_by_url_id(db, url_id)
-    if not teacher:
-        return RedirectResponse(url="/pages/404.html")
-    _remember_page(request, teacher)
-    return RedirectResponse(url="/pages/teacher.html")
-
-
 # --- /api/v1 (S-1, BE4-2, S-4) -------------------------------------------------
 # A teacher is addressed by url_id, never by what the session last looked at.
 # Photos are not inlined: each teacher carries image_url, which the browser

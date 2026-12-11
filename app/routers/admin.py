@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies import OLD_PATH, CurrentUser, require_admin
 from app.limiter import limiter
-from app.schemas import Message, NewAdmin, TeacherReportRequest, ValidationAuditEntry
+from app.schemas import Message, NewAdmin, NewSchool, TeacherReportRequest, ValidationAuditEntry
 from app.services import accounts, reports, schools, validation
 
 router = APIRouter()
@@ -81,6 +81,12 @@ def v1_create_admin(request: Request, body: NewAdmin, user: CurrentUser = Depend
     accounts.check_new_admin_password(body.password, body.confirm_password)
     accounts.create_admin(db, body.email, body.password)
     return {"message": f"Admin account created successfully for {body.email}."}
+
+
+@router.post("/api/v1/admin/schools", response_model=Message, status_code=status.HTTP_201_CREATED)
+def v1_add_school(body: NewSchool, caller: CurrentUser = Depends(require_admin), db: Session = Depends(get_db)):
+    """Adds a school to the location lists (state, county and district may be new too)."""
+    return {"message": schools.add(db, body.state, body.county, body.district, body.school_name)}
 
 
 @router.delete("/api/v1/admin/users/{email}", response_model=Message)

@@ -154,6 +154,12 @@ class NewAdmin(BaseModel):
     confirm_password: str
     admin_secret: str
 
+class NewSchool(BaseModel):
+    state: str
+    county: str
+    district: str
+    school_name: str
+
 class ContactMessage(BaseModel):
     name: str
     email: str

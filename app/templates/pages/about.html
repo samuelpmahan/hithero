@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Homeroom Heroes - About Us{% endblock %}
+{% block content %}
+<main class="container mx-auto px-4 py-8">
+        <section class="bg-white p-8 rounded-lg shadow-md mb-8 text-gray-800">
+            <h1 class="text-3xl font-bold text-green-800 mb-4">About Us</h1>
+            <p class="text-lg leading-relaxed">We are Homeroom Heroes, a 501(c)(3) registered charity dedicated to supporting K-12 educators, students, and classrooms across the nation.</p>
+        </section>
+
+        <section class="bg-white p-8 rounded-lg shadow-md mb-8 text-gray-800">
+            <h2 class="text-3xl font-bold text-green-800 mb-4">Our Mission</h2>
+            <p class="text-lg leading-relaxed">Homeroom Heroes supports K-12 teachers and students by connecting classrooms with community support. We help teachers get the supplies their classrooms need and provide eligible students with laptops and essential learning technology, with clear accountability for every dollar.</p>
+        </section>
+
+        <section class="bg-white p-8 rounded-lg shadow-md mb-8 text-gray-800">
+            <h2 class="text-3xl font-bold text-green-800 mb-4">How Do We Do That?</h2>
+            <ul class="list-disc pl-6 space-y-3 text-lg leading-relaxed">
+                <li><strong>For Teachers:</strong> Educators create profiles and share wishlists of needed classroom supplies so supporters can send items straight to their classrooms with no middlemen or extra fees.</li>
+                <li><strong>For Students:</strong> Through our Scholarship Granting Organization work, eligible K-12 students and families receive laptops and core educational technology backed by transparent tracking and program compliance.</li>
+            </ul>
+        </section>
+
+        <section class='bg-white p-8 rounded-lg shadow-md mb-8 text-gray-800'>
+            <h2 class="text-3xl font-bold text-green-800 mb-4">Website Terms and Conditions</h2>
+            <button id="termsButton" onclick="openTermsConditions()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Terms and Conditions</button>
+        </section>
+
+        <div id="termsConditionsModal" class="modal hidden">
+            <div class="modal-content">
+                <span class="close" onclick="closeTermsConditions()">&times;</span>
+                <iframe src="/terms" width="100%" height="500px" class="border-none"></iframe>
+            </div>
+        </div>
+
+        <section class="bg-white p-8 rounded-lg shadow-md mb-8 text-gray-800">
+            <h2 class="text-3xl font-bold text-green-800 mb-4 text-center">Meet the Team</h2>
+            <p class="text-lg leading-relaxed text-center mb-8">We are a passionate team dedicated to making a positive impact on education. Get to know the individuals behind the project.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="team-member flex flex-col items-center text-center p-4 bg-gray-100 rounded-lg shadow-sm">
+                    <img src="/static/images/about/peanut.jpg" alt="Team Member 1" class="w-32 h-32 object-cover rounded-full border-4 border-green-400 mb-4">
+                    <h5 class="text-xl font-semibold text-green-700 mb-2">Justin Brundage</h5>
+                    <p class="text-lg font-medium text-gray-700 mb-4">Founder, CEO, & President</p>
+                    <p class="text-base leading-relaxed text-gray-600">I'm Justin Brundage, Founder and CEO of Homeroom Heroes. My journey began in August 2023, where I was inspired by a local radio station's effort to support teachers by fulfilling their classroom wish lists. Learning that teachers face the brunt of an $850 supplies bill, drove me to find a solution.</p>
+                    <p class="text-base leading-relaxed text-gray-600 mt-2">Growing up in a close-knit community, I experienced firsthand the profound impact teachers have on shaping lives. That's what pushed me to start Homeroom Heroes: a direct bridge between people who want to help and the teachers who need it. Unlike traditional donor sites, there is no middleman, no red tape, just classrooms getting what they need.</p>
+                    <p class="text-base leading-relaxed text-gray-600 mt-2">When I'm not working on changing education, you can usually find me out exploring the Pacific Northwest with my family and cheering on my alma mater Wazzu.</p>
+                    <p class="text-base leading-relaxed text-gray-600 mt-2">Join me in honoring the dedication of our teachers and making a lasting impact on education.</p>
+                </div>
+
+                <div class="team-member flex flex-col items-center text-center p-4 bg-gray-100 rounded-lg shadow-sm">
+                    <img src="/static/images/about/grape.jpg" alt="Team Member 2" class="w-32 h-32 object-cover rounded-full border-4 border-green-400 mb-4">
+                    <h5 class="text-xl font-semibold text-green-700 mb-2">Sam Mahan</h5>
+                    <p class="text-lg font-medium text-gray-700 mb-4">Co-Founder, CTO, & Treasurer</p>
+                    <p class="text-base leading-relaxed text-gray-600">I'm Samuel Mahan, a software engineer dedicated to driving technological innovation and making a meaningful impact in the industry. With a background in Electrical and Electronics Engineering from Washington State University, I've honed my skills through various roles, including software development at Amazon and Adaptiva. My journey in the tech world began with a passion for problem-solving and a relentless drive to learn and adapt. Justin and I met during our freshman year at Washington State University, where our shared curiosity for technology sparked a lasting friendship and collaborative spirit. Today, I leverage my expertise to create robust backend services and firmware solutions, ensuring optimal performance and reliability. I'm committed to pushing boundaries and embracing new technologies to drive forward progress in the ever-evolving landscape of software engineering.</p>
+                </div>
+
+                <div class="team-member flex flex-col items-center text-center p-4 bg-gray-100 rounded-lg shadow-sm">
+                    <img src="/static/images/about/Tory.jpg" alt="Team Member 3" class="w-32 h-32 object-cover rounded-full border-4 border-green-400 mb-4">
+                    <h5 class="text-xl font-semibold text-green-700 mb-2">Tory Furr</h5>
+                    <p class="text-lg font-medium text-gray-700 mb-4">COO & Secretary of the Board</p>
+                    <p class="text-base leading-relaxed text-gray-600">Born and raised in the Pacific Northwest, I've seen firsthand the struggles many families face. Through my work as a property manager for income-restricted housing, I've witnessed the direct and profound impact that a good education has on a child's future. This experience ignited my passion for helping others, inspiring me to join Homeroom Heroes. My dedication to our community extends beyond my professional life, and in my free time, you can find me enjoying crafts, video games, hiking, and baking. I believe that by supporting our teachers, we're not just providing supplies; we're investing in the lives of our students and building a stronger, more resilient community for everyone.</p>
+                </div>
+        
+                 <div class="team-member flex flex-col items-center text-center p-4 bg-gray-100 rounded-lg shadow-sm">
+                    <img src="/static/images/about/jillian.jpg" alt="Team Member 4" class="w-32 h-32 object-cover rounded-full border-4 border-green-400 mb-4">
+                    <h5 class="text-xl font-semibold text-green-700 mb-2">Jillian Ortega</h5>
+                    <p class="text-lg font-medium text-gray-700 mb-4">Board Member</p>
+                    <p class="text-base leading-relaxed text-gray-600">I'm Jillian Ortega, I am an electrical engineer, a wife, and a mother of two children. As my children are nearing the age to enter the public school system the quality of education and the access to the tools they need to learn and thrive has become paramount. That is why I am honored to join this organization on the board of directors. I look forward to serving this community to the best of my abilities.</p>
+                </div> 
+        
+                 <div class="team-member flex flex-col items-center text-center p-4 bg-gray-100 rounded-lg shadow-sm">
+                    <img src="/static/images/about/william.jpg" alt="Team Member 5" class="w-32 h-32 object-cover rounded-full border-4 border-green-400 mb-4">
+                    <h5 class="text-xl font-semibold text-green-700 mb-2">William Chappell</h5>
+                    <p class="text-lg font-medium text-gray-700 mb-4">Board Member</p>
+                    <p class="text-base leading-relaxed text-gray-600">I'm William Chappell, a Spokane Falls Community College alumnus and the oldest of four brothers. All three of my younger brothers are still in the public school system, which means education isn't just something I care about in the abstract. It's something I think about for the people closest to me every single day. Joining Homeroom Heroes felt like a natural extension of that. I want to make sure students in our community have access to the supplies they need to learn and grow, and I'm excited to help make that happen.</p>
+                </div> 
+
+                 <div class="team-member flex flex-col items-center text-center p-4 bg-gray-100 rounded-lg shadow-sm">
+                    <img src="/static/images/about/majid.jpg" alt="Team Member 6" class="w-32 h-32 object-cover rounded-full border-4 border-green-400 mb-4">
+                    <h5 class="text-xl font-semibold text-green-700 mb-2">Majid Al-Hadrami</h5>
+                    <p class="text-lg font-medium text-gray-700 mb-4">Board Member</p>
+                    <p class="text-base leading-relaxed text-gray-600">I'm Majid Al-Hadrami, a 5th grade teacher, and it is my 4th year as a certificated public school employee. I have worked in several schools at both primary and secondary age levels across Washington state since 2018, primarily in Title 1 schools.</p>
+                    <p class="text-base leading-relaxed text-gray-600 mt-2">Coming from a family of educators, teaching is my passion. Supporting teachers, and by extension students, through this organization is a good way for me to get involved with the greater community.</p>
+                    <p class="text-base leading-relaxed text-gray-600 mt-2">Outside of school, you can find me swimming, lifting, at trivia or karaoke nights, or playing music and video games with friends and colleagues. I look forward to being involved with Homeroom Heroes!</p>
+                </div>
+        </section>
+    </main>
+{% endblock %}

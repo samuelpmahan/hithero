@@ -45,6 +45,16 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
         
+      - name: Build the stylesheet (Tailwind standalone CLI, no Node)
+        # Replaces the cdn.tailwindcss.com script, which built the CSS in every
+        # visitor's browser. Pinned version; see tailwind.config.js.
+        run: |
+          curl -sSL -o tailwindcss https://github.com/tailwindlabs/tailwindcss/releases/download/v3.4.17/tailwindcss-linux-x64
+          chmod +x tailwindcss
+          ./tailwindcss -c tailwind.config.js -i static/css/tailwind.input.css -o static/css/site.css --minify
+          rm tailwindcss
+          test -s static/css/site.css
+
       - name: Install test dependencies
         run: pip install -r requirements-dev.txt
 

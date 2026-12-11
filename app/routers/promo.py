@@ -27,7 +27,9 @@ def get_promotional_page_with_hero(request: Request, token: str):
     request.session["promo_title"] = "Working together to serve our communities!" # Example title
 
     # Redirect to the homepage
-    return RedirectResponse(url="/pages/homepage.html")
+    # The homepage draws the partner banner from ?partner= (the session values above stay
+    # for anything still calling /promo/get_promo_info/).
+    return RedirectResponse(url=f"/?partner={token.lower()}")
 
 # --- API to get promo info (called by JavaScript) ---
 @router.get("/promo/get_promo_info/")
