@@ -45,7 +45,8 @@ def test_sgo_pages_call_the_api_on_their_own_domain():
     so the SGO pages must not call https://www.helpteachers.net from helpstudents.net."""
     for page in ("sgo_admin", "sgo_apply", "sgo_donate", "sgo_validation"):
         html = (ROOT / "pages" / f"{page}.html").read_text(encoding="utf-8")
-        assert 'const TEACHER_API_BASE = "";' in html, page
+        assert "TEACHER_API_BASE" not in html and "helpteachers.net/api" not in html, page
+        assert "fetch(`/api/sgo/" in html or "fetch(\"/api/sgo/" in html, page
 
 
 # --- 2. SGO applications can be submitted ----------------------------------------------------------
@@ -67,10 +68,14 @@ def sgo_db(monkeypatch):
     return Session
 
 
-def _hardware_choices_on_the_form():
+def _choices_on_the_form(select_id):
     html = (ROOT / "pages" / "sgo_apply.html").read_text(encoding="utf-8")
-    select = html.split('id="hardware_type"', 1)[1].split("</select>", 1)[0]
+    select = html.split(f'id="{select_id}"', 1)[1].split("</select>", 1)[0]
     return [part.split('"', 1)[0] for part in select.split('<option value="')[1:] if not part.startswith('"')]
+
+
+def _hardware_choices_on_the_form():
+    return _choices_on_the_form("hardware_type")
 
 
 def _apply(hardware_type):
@@ -96,6 +101,15 @@ def test_every_hardware_choice_on_the_form_is_accepted(sgo_db):
             db.commit()
         response = _apply(choice)
         assert response.status_code == 200, (choice, response.json())
+
+
+@pytest.mark.parametrize("select_id, enum_name", [("hardware_type", "HardwareType"), ("student_grade", "Grade")])
+def test_form_choices_and_server_enum_are_the_same_list(select_id, enum_name):
+    """Both directions: no option the server would refuse, and no allowed value missing from
+    the form. Changing either one alone fails here, before it can reach the live site."""
+    from app.services import sgo as rules
+
+    assert _choices_on_the_form(select_id) == [member.value for member in getattr(rules, enum_name)]
 
 
 def test_school_check_matches_the_full_state_name(sgo_db):
