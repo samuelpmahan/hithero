@@ -20,9 +20,9 @@ from app.services.errors import Conflict, Invalid, NotFound
 from app.sgo_models import SgoApplication, SgoDocument, SgoState
 
 # Each list of allowed values is one enum, the single place it is written down. StrEnum members
-# are plain strings ("pending" == Status.PENDING), so the database and JSON see the same text.
+# are plain strings ("pending" == ApplicationStatus.PENDING), so the database and JSON see the same text.
 # The form's <option> values must equal these exactly: tests/test_hotfix.py compares them both ways.
-class Status(StrEnum):
+class ApplicationStatus(StrEnum):
     """An application's status: pending -> approved -> fulfilled, or pending -> rejected."""
     PENDING = "pending"
     APPROVED = "approved"
@@ -38,7 +38,7 @@ class HardwareType(StrEnum):
     CALCULATOR = "Calculator"
 
 
-class Grade(StrEnum):
+class K12Grade(StrEnum):
     """The student_grade <select> on pages/sgo_apply.html."""
     KINDERGARTEN = "Kindergarten"
     G1 = "1"
@@ -56,9 +56,9 @@ class Grade(StrEnum):
 
 
 # The names the routes already use, so nothing else had to change.
-STATUS_PENDING, STATUS_APPROVED, STATUS_FULFILLED, STATUS_REJECTED = Status
-STATUSES = tuple(Status)
-GRADES = tuple(Grade)
+STATUS_PENDING, STATUS_APPROVED, STATUS_FULFILLED, STATUS_REJECTED = ApplicationStatus
+STATUSES = tuple(ApplicationStatus)
+GRADES = tuple(K12Grade)
 HARDWARE_TYPES = tuple(HardwareType)
 
 MAX_HOUSEHOLD_SIZE = 6                      # the form's last option is "6+"
