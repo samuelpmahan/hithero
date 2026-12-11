@@ -1,0 +1,11 @@
+{
+  "body": "sha256:71a9519232ed9a3ea56d1d0941f69607bd6e5ef9f1fdf72d68f33c33b8169297",
+  "content_type": "text/html; charset=utf-8",
+  "location": null,
+  "session": {
+    "user_email": "admin@example.com",
+    "user_id": 1,
+    "user_role": "admin"
+  },
+  "status": 404
+}
