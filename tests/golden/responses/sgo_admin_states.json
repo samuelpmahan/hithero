@@ -1,0 +1,34 @@
+{
+  "body": [
+    {
+      "code": "ID",
+      "is_active": false,
+      "name": "Idaho",
+      "total_raised": 0.0,
+      "total_spent": 0.0
+    },
+    {
+      "code": "IL",
+      "is_active": true,
+      "name": "Illinois",
+      "total_raised": 1000.0,
+      "total_spent": 0.0
+    },
+    {
+      "code": "TX",
+      "is_active": true,
+      "name": "Texas",
+      "total_raised": 0.0,
+      "total_spent": 0.0
+    }
+  ],
+  "content_type": "application/json",
+  "location": null,
+  "session": {
+    "pw": "8c9f3b96ce9955a50ae510d291584146",
+    "user_email": "admin@example.com",
+    "user_id": 1,
+    "user_role": "admin"
+  },
+  "status": 200
+}

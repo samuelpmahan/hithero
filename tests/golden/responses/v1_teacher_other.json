@@ -1,0 +1,24 @@
+{
+  "body": {
+    "about_me": "Art teacher.",
+    "can_edit": false,
+    "county": "Sangamon",
+    "district": "Springfield District",
+    "image_url": null,
+    "name": "Bob Brown",
+    "school": "Lincoln Elementary",
+    "share_url": "https://www.helpteachers.net/teacher/bob5678",
+    "state": "Illinois",
+    "url_id": "bob5678",
+    "wishlist_url": "https://www.amazon.com/hz/wishlist/ls/BOB5678&tag=h0mer00mher0-20"
+  },
+  "content_type": "application/json",
+  "location": null,
+  "session": {
+    "pw": "8c9f3b96ce9955a50ae510d291584146",
+    "user_email": "alice@example.com",
+    "user_id": 2,
+    "user_role": "teacher"
+  },
+  "status": 200
+}

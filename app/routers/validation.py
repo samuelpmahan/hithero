@@ -1,165 +1,84 @@
-"""Validation routes: approving, listing, deleting, reporting, and marking new users as emailed."""
-import logging
-from fastapi import APIRouter, Depends, HTTPException, Request
-from sqlalchemy import String
-from sqlalchemy.sql import select, cast, delete, insert, update
+"""Validation routes: approving, listing, deleting, reporting, and marking new users as emailed.
 
-from app.database import SessionLocal
-from app.dependencies import get_current_id, get_current_role, get_index_cookie, store_my_cookies
-from app.models import NewUsers, RegisteredUsers, TeacherList
-from app.services.emailer import send_validation_email
+Who may approve whom is decided in services/validation.py.
+"""
+from fastapi import APIRouter, Depends, Request, Response, status
+from sqlalchemy.orm import Session
 
-logger = logging.getLogger(__name__)
+from app.database import get_db
+from app.dependencies import OLD_PATH, CurrentUser, require_admin, require_member, store_my_cookies
+from app.schemas import Message, PendingTeacher
+from app.services import validation
+
 router = APIRouter()
 
-
-def _enforce_district_scope(db, request: Request, role: str, target_user, detail: str):
-    """Admins may act on any pending user. A teacher may only act on pending users in their own district."""
-    if role != 'teacher':
-        return
-    teacher_record = db.execute(select(TeacherList).where(TeacherList.regUserID == get_current_id(request))).fetchone()
-    if not teacher_record or (
-        target_user.state != teacher_record[0].state or
-        target_user.county != teacher_record[0].county or
-        target_user.district != teacher_record[0].district
-    ):
-        raise HTTPException(status_code=403, detail=detail)
-
-
 # Endpoint to move a user from new_users to registered_users and delete item in new_users
-@router.post("/validation/validate_user/{user_email}")
-async def move_user(user_email: str, role: str = Depends(get_current_role), request: Request = None):
-    if role not in ('admin', 'teacher'):
-        raise HTTPException(status_code=403, detail="Access denied.")
-    db = SessionLocal()
-    try:
-        query = select(NewUsers).where(cast(NewUsers.email, String) == cast(user_email, String))
-        result = db.execute(query)
-        user = result.fetchone()
-        if not user:
-            raise HTTPException(status_code=404, detail="User not found in new_users")
-
-        # Teachers can only validate users within their own district
-        _enforce_district_scope(db, request, role, user[0], "You can only validate teachers in your own district.")
-
-        query = insert(RegisteredUsers).values(email=user[0].email, password=user[0].password, role=user[0].role, phone_number = user[0].phone_number)
-        db.execute(query)
-        delete_query = delete(NewUsers).where(cast(NewUsers.email, String) == cast(user_email, String))
-        db.execute(delete_query)
-        db.commit()
-        send_validation_email(user[0].email)
-        return {"message": "User validated."}
-    except HTTPException:
-        raise
-    except Exception:
-        db.rollback()
-        logger.exception("Internal Server Error in move_user")
-        raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
+@router.post("/validation/validate_user/{user_email}", dependencies=[OLD_PATH])
+def move_user(user_email: str, caller: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+    validation.validate(db, caller, user_email)
+    return {"message": "User validated."}
 
 #gets a list of unverified users to validate based on the role of the user
-@router.get("/api/validation_list/")
-async def validation_page(request: Request, role: str = Depends(get_current_role), id: int = Depends(get_current_id)):
-    db = SessionLocal()
-    try:
-        if role == "admin":
-            query = select(NewUsers)
-            result = db.execute(query)
-            new_users = result.fetchall()
-            return {"new_users": [{"name": user[0].name, "email": user[0].email, "state": user[0].state, "district": user[0].district, "school": user[0].school, "phone_number": user[0].phone_number, "report": user[0].report, "emailed": user[0].emailed} for user in new_users], "role": role}
-        if role == 'teacher':
-            store_my_cookies(request, id)
-            state = get_index_cookie('state', request)
-            county = get_index_cookie('county', request)
-            district = get_index_cookie('district', request)
-            query = select(NewUsers).where(
-                (cast(NewUsers.state, String) == state) &
-                (cast(NewUsers.county, String) == county) &
-                (cast(NewUsers.district, String) == district)
-            )
-            result = db.execute(query)
-            new_users = result.fetchall()
-            return {"new_users": [{"name": user[0].name, "email": user[0].email, "state": user[0].state, "district": user[0].district, "school": user[0].school, "phone_number": user[0].phone_number, "report": user[0].report, "emailed": user[0].emailed} for user in new_users], "role": role}
-        else:
-            raise HTTPException(status_code=403, detail="You don't have permission to access this page.")
-    except HTTPException:
-        raise  # keep the 403 (and store_my_cookies' 404) instead of turning them into a 500
-    except Exception:
-        logger.exception("Internal Server Error in validation_page")
-        raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
+@router.get("/api/validation_list/", dependencies=[OLD_PATH])
+def validation_page(request: Request, caller: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+    if caller.role == "teacher":
+        # Puts the teacher's own district in the session (404 if they have no page yet).
+        store_my_cookies(request, caller.id, db)
+    session = request.session
+    new_users = validation.pending_for(db, caller.role, session.get("state"), session.get("county"), session.get("district"))
+    return {"new_users": new_users, "role": caller.role}
 
 # Endpoint to  users
-@router.post("/validation/delete_user/{user_email}")
-async def delete_user(user_email: str, role: str = Depends(get_current_role)):
-    if role == 'admin':
-        db = SessionLocal()
-        try:
-            query = select(NewUsers).where(cast(NewUsers.email, String) == cast(user_email, String))
-            result = db.execute(query)
-            user = result.fetchone()
-            if not user:
-                raise HTTPException(status_code=404, detail="User not found in new_users")
-            delete_query = delete(NewUsers).where(cast(NewUsers.email, String) == cast(user_email, String))
-            db.execute(delete_query)
-            db.commit()
-            return {"message": "User deleted successfully."}
-        except HTTPException:
-            raise
-        except Exception:
-            db.rollback()
-            logger.exception("Internal Server Error in delete_user")
-            raise HTTPException(status_code=500, detail="Internal Server Error")
-        finally:
-            db.close()
-    else:
-        raise HTTPException(status_code=403, detail=f"No permission to to action.")
+@router.post("/validation/delete_user/{user_email}", dependencies=[OLD_PATH])
+def delete_user(user_email: str, caller: CurrentUser = Depends(require_admin), db: Session = Depends(get_db)):
+    validation.delete(db, caller, user_email)
+    return {"message": "User deleted successfully."}
 
 # Function to report a user in validation
-@router.post("/validation/report_user/{user_email}")
-async def report_user(request: Request, user_email: str, role: str = Depends(get_current_role)):
-    if role not in ('admin', 'teacher'):
-        raise HTTPException(status_code=403, detail="Access denied.")
-    db = SessionLocal()
-    try:
-        # A teacher may only report pending users in their own district (an unknown email is still a quiet no-op)
-        target = db.execute(select(NewUsers).where(cast(NewUsers.email, String) == cast(user_email, String))).fetchone()
-        if target:
-            _enforce_district_scope(db, request, role, target[0], "You can only report users in your own district.")
-        update_query = update(NewUsers).where(cast(NewUsers.email, String) == cast(user_email, String)).values(report=1)
-        db.execute(update_query)
-        db.commit()
-        return {"message": "User reported."}
-    except HTTPException:
-        raise
-    except Exception:
-        db.rollback()
-        logger.exception("Internal Server Error in report_user")
-        raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
+@router.post("/validation/report_user/{user_email}", dependencies=[OLD_PATH])
+def report_user(user_email: str, user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+    validation.flag(db, user, user_email, report=1)
+    return {"message": "User reported."}
 
 # Endpoint to mark that a new users has been emailed
-@router.post("/validation/emailed_user/{user_email}")
-async def emailed_user(request: Request, user_email: str, role: str = Depends(get_current_role)):
-    if role not in ('admin', 'teacher'):
-        raise HTTPException(status_code=403, detail="Access denied.")
-    db = SessionLocal()
-    try:
-        target = db.execute(select(NewUsers).where(cast(NewUsers.email, String) == cast(user_email, String))).fetchone()
-        if target:
-            _enforce_district_scope(db, request, role, target[0], "You can only update users in your own district.")
-        update_query = update(NewUsers).where(cast(NewUsers.email, String) == cast(user_email, String)).values(emailed=1)
-        db.execute(update_query)
-        db.commit()
-        return {"message": "User emailed."}
-    except HTTPException:
-        raise
-    except Exception:
-        db.rollback()
-        logger.exception("Internal Server Error in emailed_user")
-        raise HTTPException(status_code=500, detail="Internal Server Error")
-    finally:
-        db.close()
+@router.post("/validation/emailed_user/{user_email}", dependencies=[OLD_PATH])
+def emailed_user(user_email: str, user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+    validation.flag(db, user, user_email, emailed=1)
+    return {"message": "User emailed."}
+
+
+# --- /api/v1 (S-1) ---------------------------------------------------------------
+# Pending teachers are addressed by id, not by email in the URL. A teacher sees
+# and acts on people in the district of their own teacher page only.
+
+@router.get("/api/v1/pending-teachers", response_model=list[PendingTeacher])
+def list_pending_teachers(caller: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+    return validation.visible_to(db, caller)
+
+
+@router.post("/api/v1/pending-teachers/{pending_id}/approve", response_model=Message)
+def approve_pending_teacher(pending_id: int, caller: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+    validation.approve(db, caller, validation.get_pending(db, pending_id))
+    return {"message": "User validated."}
+
+
+@router.post("/api/v1/pending-teachers/{pending_id}/report", response_model=Message)
+def report_pending_teacher(pending_id: int, caller: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+    pending = validation.get_pending(db, pending_id)
+    validation.check_can_act_on(db, caller, pending)
+    validation.flag(db, caller, pending.email, report=1)
+    return {"message": "User reported."}
+
+
+@router.post("/api/v1/pending-teachers/{pending_id}/mark-emailed", response_model=Message)
+def mark_pending_teacher_emailed(pending_id: int, caller: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
+    pending = validation.get_pending(db, pending_id)
+    validation.check_can_act_on(db, caller, pending)
+    validation.flag(db, caller, pending.email, emailed=1)
+    return {"message": "User emailed."}
+
+
+@router.delete("/api/v1/pending-teachers/{pending_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_pending_teacher(pending_id: int, caller: CurrentUser = Depends(require_admin), db: Session = Depends(get_db)):
+    validation.delete(db, caller, validation.get_pending(db, pending_id).email)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
