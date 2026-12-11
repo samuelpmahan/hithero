@@ -1,5 +1,5 @@
 main.py            app, middleware (sessions, CORS, security headers, helpstudents.net host
-                   routing), /pages and /static mounts, error pages, the one 500 handler,
+                   routing), the /static mount, error pages, the one 500 handler,
                    router registration; creates missing tables at startup (not on import)
 hosts.py           which site a request is for, and the public-only list for helpstudents.net
 sessions.py        login sessions: start/end, and the per-request check against the database
@@ -17,8 +17,11 @@ dependencies.py    who is calling (CurrentUser, require_login, require_role,
                    require_admin, require_member), session getters, cron-secret check
 utils.py           site_url/teacher_url links, verify_recaptcha (5s timeout), model_to_dict
 __init__.py        ...it inits...what did you expect (also lets `uvicorn app:app` work)
-templates/emails/base.html  the HTML email template (Jinja2)
-../pages/*.html    the site's pages, served as static files at /pages/... (unchanged)
+templates/         Jinja2, rendered by this same app (no Node, no second server)
+  base.html        the one page layout: head, nav (chosen on the server from the login), footer
+  pages/<name>.html one per page; each extends base.html
+  emails/base.html the HTML email template
+../pages/sgo_*.html the SGO pages, still plain files at /pages/sgo_<name>.html until they are templated
 repositories/      every database query, one small function each; never commits
   users.py         new_users, registered_users, password reset tokens
   teachers.py      teacher_list (lookups, search, Teacher of the Day)
@@ -60,8 +63,7 @@ The API:
   everything else  the old paths. Still working, unchanged, and each call is logged
                    ("Old API path used: ...", logger app.old_api) via dependencies=[OLD_PATH].
                    Delete them once that log stays empty for two weeks.
-  New routes go under /api/v1 only. No page calls /api/v1 yet: the pages move
-  to it in the next PR.
+  New routes go under /api/v1 only. The pages call /api/v1 through static/js/api.js.
 
 How a route is written now:
   def my_route(..., user: CurrentUser = Depends(require_member), db: Session = Depends(get_db)):
@@ -107,3 +109,27 @@ hardware list and state-name school match, createCount defaulting to 0, profile
 reminders skipping admins, model_to_dict leaving out password and image_data,
 forum deletes taking replies/votes with them, a new reset link cancelling older
 ones, and the contact email escaping (not stripping) what was typed.
+
+The pages:
+  A page is a route in routers/pages.py + templates/pages/<name>.html + (if it
+  needs one) static/js/pages/<name>.js. The server draws what it can (nav,
+  teacher page, Teacher of the Day, a forum post); Jinja escapes it.
+  static/js/api.js             api.get/post/put/patch/delete: the only place that calls fetch()
+  static/js/common.js          each shared helper once: toggleMenu, logout, modals, setText,
+                               fromTemplate, messageRow, formatDate
+  static/js/location-picker.js the state > county > district > school dropdowns
+  window.currentUser           {id, role, email} or null, written into every page by base.html
+  Data fetched in the browser is shown as text: copy a <template> from the page
+  with fromTemplate(id, {field: text}) or set textContent. Never build HTML
+  strings (innerHTML); tests/test_structure.py fails the build if one appears.
+  Pages that need a login send visitors to /login?next=...; old /pages/x.html
+  addresses answer 301. The stylesheet is built by the deploy workflow
+  (Tailwind standalone CLI, static/css/site.css); without it pages use the CDN.
+
+Adding a page, e.g. "/thank-you":
+  1. templates/pages/thank_you.html   {% extends "base.html" %} {% block content %}...{% endblock %}
+  2. routers/pages.py                 @router.get("/thank-you") def thank_you(request, user=Depends(current_user)):
+                                          return render(request, "thank_you", user)
+     (or _guarded(request, "thank_you", user, roles=("admin",)) for a logged-in page)
+  3. its access in ACCESS (tests/test_security_invariants.py), a case in
+     tests/test_responses.py and a line in tests/e2e/test_pages.py

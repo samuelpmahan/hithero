@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+{#- The one layout every page extends (FE3-1): head, nav and footer live here only.
+    Blocks: title, description, head (extra tags), body_class, content, scripts.
+    `user` is the logged-in CurrentUser or None; the nav is chosen on the server.
+    The SGO pages (helpstudents.net) are still the static pages/sgo_*.html. -#}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Homeroom Heroes{% endblock %}</title>
+    <meta name="description" content="{% block description %}Homeroom Heroes connects generous donors with teachers in need of classroom supplies.{% endblock %}">
+    {% if noindex %}<meta name="robots" content="noindex">{% endif %}
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="shortcut icon" type="image/x-icon" href="/static/images/favicon.ico" />
+    {#- FE3-7: site.css is built from the templates and scripts by the Tailwind
+        standalone CLI in the deploy workflow (see tailwind.config.js). On a
+        laptop where it hasn't been built, the Tailwind CDN script stands in. -#}
+    {% if tailwind_built %}<link rel="stylesheet" href="/static/css/site.css">
+    {% else %}<script src="https://cdn.tailwindcss.com"></script>{% endif %}
+    <link rel="stylesheet" href="/static/style.css">
+    {#- The reset page leaves this out: its URL holds the reset token. -#}
+    {% block analytics %}
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17482080573"></script>
+    <script> window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'AW-17482080573'); </script>
+    <!-- Event snippet for Page view conversion page -->
+    <script> gtag('event', 'conversion', {'send_to': 'AW-17482080573/AK9bCInw2e4bEL3CjZBB'}); </script>
+    {% endblock %}
+    {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}bg-gray-800 text-gray-50{% endblock %}">
+    <header class="bg-gradient-to-r from-green-700 to-green-900 text-white shadow-lg py-4 md:py-6 relative">
+        <div class="container mx-auto px-4 flex justify-between items-center">
+            <div class="flex items-center">
+                <a href="/" class="flex items-center">
+                    <img src="/static/images/logo_transparent.png" alt="Homeroom Heroes Logo" class="h-16 md:h-20 mr-3">
+                </a>
+                <nav class="hidden md:flex ml-4">
+                    <ul class="flex space-x-4 md:space-x-8 text-lg">
+                        {% for href, label in nav_links %}
+                        <li><a href="{{ href }}" class="hover:text-green-200 transition duration-300 ease-in-out rounded-md p-2">{{ label }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </nav>
+            </div>
+
+            <div class="relative">
+                <button id="hamburgerButton" type="button" aria-label="Open menu" aria-controls="menuItems" aria-expanded="false" class="text-white text-3xl focus:outline-none" onclick="toggleMenu()">☰</button>
+
+                <div class="menu-items absolute right-0 top-full mt-2 w-48 bg-green-800 rounded-md shadow-lg py-1 z-20 hidden" id="menuItems">
+                    <nav class="md:hidden">
+                        <ul class="flex flex-col text-base p-1">
+                            {% for href, label in nav_links %}
+                            <li><a href="{{ href }}" class="listButton block">{{ label }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </nav>
+                    <a href="https://www.helpstudents.net/" class="listButton block">Student SGO</a>
+                    <hr class="my-1 border-green-700">
+                    {% if not user %}
+                    <a id="loginButton" class="listButton block" href="/login">Login</a>
+                    {% else %}
+                    {% if user.role == "teacher" %}<a id="mypageButton" class="listButton block" href="/account/my-page">My Page</a>{% endif %}
+                    <a id="forumButton" class="listButton block" href="/forum">Forum</a>
+                    <a id="validationButton" class="listButton block" href="/validation">Validation</a>
+                    {% if user.role == "admin" %}<a id="adminButton" class="listButton block" href="/admin">Admin</a>{% endif %}
+                    <button id="logoutButton" class="listButton block" onclick="logout()">Logout</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    {% block content %}{% endblock %}
+
+    <footer class="bg-gray-800 text-white py-6 {% block footer_margin %}mt-8{% endblock %} rounded-t-lg shadow-inner text-center">
+        <div class="container mx-auto px-4 text-sm">
+            <p>&copy; {{ current_year }} Homeroom Heroes. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>window.currentUser = {{ (user and {"id": user.id, "role": user.role, "email": user.email}) | tojson }};</script>
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/common.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
