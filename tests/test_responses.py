@@ -2,7 +2,7 @@
 
 Each case calls one GET route as a given user (logged out, teacher or
 admin) and compares status, redirect target, body and the session the
-response leaves behind with tests/golden/responses/<case>.json.
+response leaves behind with that case's entry in tests/golden/responses.json.
 Moving code between layers must not change what the pages receive.
 
 Large static bodies (HTML pages, ads.txt, sitemap.xml) are stored as a
@@ -10,7 +10,7 @@ SHA-256 so the golden files stay readable.
 
 After an intended change, regenerate with:
     UPDATE_GOLDEN=1 TEST_DATABASE=1 pytest tests/test_responses.py
-and review the diff under tests/golden/responses/.
+and review the diff of tests/golden/responses.json.
 """
 import hashlib
 import json
@@ -23,7 +23,11 @@ from tests.helpers import ADMIN, ALICE, ALICE_PAGE, BOB_PAGE, requires_db
 from tests import testenv
 from tests.testenv import update_golden
 
-GOLDEN_DIR = Path(__file__).parent / "golden" / "responses"
+GOLDEN = Path(__file__).parent / "golden" / "responses.json"
+
+
+def _saved() -> dict:
+    return json.loads(GOLDEN.read_text()) if GOLDEN.exists() else {}
 
 SEEDED_TEACHERS = {"Alice Adams", "Bob Brown", "Carol Cruz"}
 
@@ -142,12 +146,16 @@ def test_get_response_matches_golden(name, session, paths):
         response = c.get(path)
     actual = normalize(name, record(response, helpers.session_of(c)))
 
-    golden = GOLDEN_DIR / f"{name}.json"
     if update_golden():
-        golden.parent.mkdir(parents=True, exist_ok=True)
-        golden.write_text(json.dumps(actual, indent=2, sort_keys=True) + "\n")
-    expected = json.loads(golden.read_text())
-    assert actual == expected, f"Response for {name} differs from {golden.name}"
+        saved = _saved()
+        saved[name] = actual
+        GOLDEN.write_text(json.dumps(saved, indent=2, sort_keys=True) + "\n")
+    assert actual == _saved().get(name), f"Response for {name} differs from responses.json"
+
+
+def test_no_stale_saved_responses():
+    """Every saved response belongs to a case in CASES."""
+    assert sorted(_saved().keys() - {c[0] for c in CASES}) == []
 
 
 def test_every_get_route_has_a_case():

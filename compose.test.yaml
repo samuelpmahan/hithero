@@ -1,5 +1,7 @@
 # Local SQL Server for the test suite (BE1-3). Not used in production.
-# Start it and load the seed data with:  scripts/test_db.sh
+# Start it and load the seed data with:
+#   docker compose -f compose.test.yaml up -d --wait && python -m tests.seed
+# then run: TEST_DATABASE=1 pytest      (stop it: docker compose -f compose.test.yaml down -v)
 services:
   db:
     image: mcr.microsoft.com/mssql/server:2022-latest

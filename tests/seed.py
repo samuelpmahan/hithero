@@ -1,6 +1,6 @@
 """Recreate the local test database and load seed data (BE1-3).
 
-Run through scripts/test_db.sh, or directly with: python -m tests.seed
+Run with: python -m tests.seed (after starting the database, see compose.test.yaml)
 
 Drops and recreates the hithero_test database so ids are the same on
 every run, builds the tables from app.py's models, then inserts:

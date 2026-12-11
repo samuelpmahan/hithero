@@ -16,7 +16,7 @@ from tests import testenv
 
 requires_db = pytest.mark.skipif(
     not testenv.use_database(),
-    reason="needs the test database: run scripts/test_db.sh, then TEST_DATABASE=1 pytest",
+    reason="needs the test database: see compose.test.yaml, then TEST_DATABASE=1 pytest",
 )
 
 # Seeded users (see tests/seed.py). Ids follow insert order.
