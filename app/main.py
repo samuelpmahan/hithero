@@ -17,7 +17,7 @@ from app.database import SessionLocal, engine
 from app.limiter import limiter
 from app.sessions import SESSION_MAX_AGE, SessionCheckMiddleware
 from app import models
-from app.hosts import is_sgo_site
+from app.hosts import is_page_visit, is_sgo_site, sgo_site_allows, teacher_site_url
 from app.services import accounts
 from app.routers import site, internal, auth, validation, teachers, locations, forum, admin, sgo, sgo_admin, promo
 
@@ -58,6 +58,24 @@ app.add_middleware(
 
 
 @app.middleware("http")
+async def route_by_host(request: Request, call_next):
+    """helpstudents.net is the public SGO site (Justin, Dec 2026). Its "/" is the
+    SGO home page. Anything not on the public list in hosts.py is sent to
+    www.helpteachers.net (page visits) or refused (API calls and form posts), so
+    logins, admin pages and admin APIs never answer on the SGO domain. Default-deny:
+    a new route is teacher-site only until it is added to that list."""
+    if is_sgo_site(request):
+        method, path = request.method, request.url.path
+        if not sgo_site_allows(method, path):
+            if is_page_visit(method, path):
+                return RedirectResponse(teacher_site_url(str(request.url)), status_code=307)
+            return JSONResponse(status_code=403, content={"detail": "Not available on helpstudents.net."})
+        if path == "/":
+            return FileResponse("pages/sgo_home.html", media_type="text/html")
+    return await call_next(request)
+
+
+@app.middleware("http")
 async def add_security_headers(request: Request, call_next):
     """Hardening headers on every response (a route that sets its own value wins).
     The first three are Justin's (main, Dec 3); Referrer-Policy keeps the path and
@@ -72,19 +90,6 @@ async def add_security_headers(request: Request, call_next):
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
-
-
-@app.middleware("http")
-async def route_by_host(request: Request, call_next):
-    """helpstudents.net shows the SGO pages: its "/" is the SGO home page, and
-    its other non-SGO pages redirect there (Justin, Dec 2026)."""
-    if is_sgo_site(request):
-        path = request.url.path
-        if path == "/":
-            return FileResponse("pages/sgo_home.html", media_type="text/html")
-        if path.startswith("/pages/") and not path.startswith("/pages/sgo_"):
-            return RedirectResponse(url="/pages/sgo_home.html", status_code=307)
-    return await call_next(request)
 
 
 app.mount("/pages", StaticFiles(directory="pages"), name="pages")

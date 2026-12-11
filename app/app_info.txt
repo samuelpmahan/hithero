@@ -1,15 +1,16 @@
 main.py            app, middleware (sessions, CORS, security headers, helpstudents.net host
                    routing), /pages and /static mounts, error pages, the one 500 handler,
                    router registration; creates missing tables at startup (not on import)
-hosts.py           which site a request is for (helpteachers.net or helpstudents.net)
+hosts.py           which site a request is for, and the public-only list for helpstudents.net
 sessions.py        login sessions: start/end, and the per-request check against the database
 config.py          every setting in one Settings object (settings.*), plus shared constants
 database.py        engine, SessionLocal, Base, and get_db (one session per request)
 limiter.py         the shared rate limiter
 models.py          9 tables (validation_audit is new; created at startup)
+sgo_info.txt       how the SGO is kept separate and how it lifts out to its own app
 sgo_models.py      the 4 SGO tables (state buckets, applications, proof files, fulfillment ledger);
                    models.py imports it, so startup creates them too
-schemas.py         4 Pydantic models
+schemas.py         Pydantic request/response models (SGO ones are in sgo_schemas.py)
 passwords.py       password hashing (argon2id if the columns fit, checked at startup; old
                    sha256_crypt hashes still verify and upgrade at login) and reset-token hashing
 dependencies.py    who is calling (CurrentUser, require_login, require_role,

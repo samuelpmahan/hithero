@@ -115,11 +115,7 @@
     </main>
 
     <script>
-        // Admin pages run on helpteachers.net, where the admin's login cookie lives.
-        // (The session cookie is SameSite=Lax, so helpstudents.net pages can't send it cross-site.)
-        if (window.location.hostname.endsWith("helpstudents.net")) {
-            window.location.replace("https://www.helpteachers.net" + window.location.pathname + window.location.search);
-        }
+        // Admin pages run on helpteachers.net only: the server sends helpstudents.net visitors there (app/hosts.py).
         // Same app serves both domains, so the API is always on this page's own domain.
         const TEACHER_API_BASE = "";
             
