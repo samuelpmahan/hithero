@@ -218,3 +218,9 @@ def test_old_paths_are_logged(caplog):
         "Old API path used: GET /api/get_counties/{state}",
     ]
 
+
+
+def test_old_partner_slugs_open_the_homepage_banner():
+    r = helpers.client().get("/seattlewolf")
+    assert r.status_code == 307 and r.headers["location"] == "/?partner=seattlewolf"
+    assert helpers.client().get("/robots.txt").text.startswith("User-agent: *")

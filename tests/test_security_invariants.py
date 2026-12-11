@@ -33,6 +33,21 @@ ROOT = testenv.ROOT
 # nobody can add a route without deciding who may call it.
 
 ACCESS = {
+    # Pages (Slice 4). A private page sends a logged-out visitor to /login (303) and
+    # answers the 403 page to the wrong role; old /pages/*.html addresses only redirect.
+    **{f"GET {path}": "public" for path in (
+        "/about", "/contact", "/donate", "/forgot-password", "/forum", "/forum/posts/{post_id}", "/login",
+        "/partners", "/register", "/reset-password", "/robots.txt", "/terms", "/wishlist-setup",
+        "/pages/sgo_{name}.html", "/pages/post.html", "/pages/teacher.html",
+        *(f"/pages/{name}.html" for name in (
+            "403", "404", "about", "admin", "contact", "create", "create_post", "edit_teacher", "forgot", "forum",
+            "homepage", "index", "login", "partners", "register", "reset_password", "terms_conditions",
+            "update_password", "validation", "wishlist_setup")),
+    )},
+    **{f"GET {path}": "login" for path in (
+        "/account/edit-page", "/account/my-page", "/account/new-page", "/account/password", "/forum/new",
+        "/validation")},
+    "GET /admin": "admin",
     "GET /": "public",
     "GET /ads.txt": "public",
     "GET /sitemap.xml": "public",
@@ -150,6 +165,7 @@ ACCESS = {
     "DELETE /api/v1/forum/comments/{comment_id}": "admin",
     "DELETE /api/v1/admin/users/{email}": "admin",
     "POST /api/v1/admin/admins": "admin",
+    "POST /api/v1/admin/schools": "admin",
     "POST /api/v1/admin/reports/teacher-list": "admin",
     "GET /api/v1/admin/validation-log": "admin",
     "GET /api/v1/admin/sgo/buckets": "admin",
@@ -188,6 +204,8 @@ def _cases(*levels):
 def _assert_refused(key, response):
     if response.status_code in REFUSED:
         return
+    if response.status_code == 303 and response.headers["location"].startswith("/login?next="):
+        return  # a private page sends the visitor to log in, showing nothing
     if key in SOFT_DENIALS and response.status_code == 200:
         assert response.json() == SOFT_DENIALS[key], f"{key} answered with data"
         return
