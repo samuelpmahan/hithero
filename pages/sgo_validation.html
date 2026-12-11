@@ -148,18 +148,10 @@
         </div>
     </div>
 
+    <script src="/static/js/common.js"></script>
     <script>
         // Admin pages run on helpteachers.net only: the server sends helpstudents.net visitors there (app/hosts.py).
 
-        function escapeHtml(str) {
-            if (str === null || str === undefined) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
 
         function toggleMenu() {
             const menuItems = document.getElementById('menuItems');

@@ -128,6 +128,7 @@
         </div>
     </footer>
 
+    <script src="/static/js/common.js"></script>
     <script>
 function redirectTo(url) {
             window.location.href = url;
@@ -227,11 +228,6 @@ function redirectTo(url) {
         let currentSort = 'date-newest';
         let currentPostDisplayCount = 10;
 
-        function escapeHtml(value) {
-            return String(value ?? '').replace(/[&<>"']/g, function (c) {
-                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-            });
-        }
 
         // Utility function to format dates
         function formatDate(dateString) {

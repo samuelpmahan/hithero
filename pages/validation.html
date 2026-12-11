@@ -120,6 +120,7 @@
         </div>
     </footer>
 
+    <script src="/static/js/common.js"></script>
     <script>
 function redirectTo(url) {
             window.location.href = url;
@@ -218,11 +219,6 @@ function redirectTo(url) {
         let currentUserRole = '';
         let actionInFlight = false;
 
-        function escapeHtml(value) {
-            return String(value ?? '').replace(/[&<>"']/g, function (c) {
-                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-            });
-        }
 
         // Run one admin/teacher action at a time so a double-click can't repeat it
         async function runAction(fn) {

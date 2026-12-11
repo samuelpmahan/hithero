@@ -41,6 +41,22 @@ def test_session_cookie_is_samesite_lax():
     assert "secure" in cookie and "httponly" in cookie
 
 
+@pytest.mark.parametrize("headers, refused", [
+    ({"origin": "https://evil.example"}, True),
+    ({"sec-fetch-site": "cross-site"}, True),
+    ({"origin": "https://www.helpteachers.net", "sec-fetch-site": "same-origin"}, False),
+    ({"origin": "https://www.helpstudents.net"}, False),
+    ({}, False),  # cron jobs and curl send neither header
+])
+def test_writes_started_by_another_website_are_refused(headers, refused):
+    """A second lock behind SameSite=Lax (refuse_cross_site_writes in app/main.py). /seattlewolf
+    only answers GET, so a request that gets past the lock is answered 405."""
+    response = client.post("/seattlewolf", headers=headers)
+    assert response.status_code == (403 if refused else 405)
+    if refused:
+        assert response.json() == {"detail": "Cross-site request refused."}
+
+
 def test_sgo_pages_call_the_api_on_their_own_domain():
     """With a Lax cookie, helpstudents.net can't send the helpteachers.net login cookie,
     so the SGO pages must not call https://www.helpteachers.net from helpstudents.net."""
@@ -128,6 +144,21 @@ def test_school_check_matches_the_full_state_name(sgo_db):
 
 # --- 3. The homepage shows teacher names as text, never as HTML -----------------------------------
 
+def test_escape_html_is_defined_once_and_loaded_where_used():
+    """Sam, Dec 2026: no copy-pasted helpers. escapeHtml lives only in static/js/common.js
+    (six pages had their own copy); a page that calls it must load that file."""
+    import re
+
+    defines = re.compile(r"function\s+escapeHtml\s*\(|escapeHtml\s*=")
+    files = sorted((ROOT / "pages").glob("*.html")) + sorted((ROOT / "static").rglob("*.js"))
+    owners = [str(p.relative_to(ROOT)) for p in files if defines.search(p.read_text(encoding="utf-8"))]
+    assert owners == ["static/js/common.js"]
+    not_loading = [p.name for p in sorted((ROOT / "pages").glob("*.html"))
+                   if "escapeHtml(" in (t := p.read_text(encoding="utf-8"))
+                   and '<script src="/static/js/common.js"></script>' not in t]
+    assert not_loading == []
+
+
 HOSTILE_TEACHER = {
     "name": '<img src=x onerror="window.__xss=1">',
     "school": "<b>Bold School</b>",
@@ -152,6 +183,9 @@ def test_homepage_boxes_show_teacher_fields_as_text(box, endpoint, loader):
         url = route.request.url
         if url.endswith("/pages/homepage.html"):
             return route.fulfill(status=200, content_type="text/html", body=page_html)
+        if url.endswith("/static/js/common.js"):  # the one shared escapeHtml
+            return route.fulfill(status=200, content_type="text/javascript",
+                                 body=(ROOT / "static" / "js" / "common.js").read_text(encoding="utf-8"))
         if endpoint in url:
             return route.fulfill(status=200, content_type="application/json", body=json.dumps(HOSTILE_TEACHER))
         if url.startswith("https://test.invalid/api/"):

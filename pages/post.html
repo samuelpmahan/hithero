@@ -104,6 +104,7 @@
     </div>
 
 
+    <script src="/static/js/common.js"></script>
     <script>
 function redirectTo(url) {
             window.location.href = url;
@@ -202,12 +203,6 @@ function redirectTo(url) {
         let currentUserRole = null; 
         let currentPostId = null; 
         let currentUserId = null;
-
-        function escapeHtml(value) {
-            return String(value ?? '').replace(/[&<>"']/g, function (c) {
-                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-            });
-        } // *** ADDED: Store the current logged-in user's ID for ownership checks ***
 
         // --- Utility Functions ---
 
