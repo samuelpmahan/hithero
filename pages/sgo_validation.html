@@ -149,9 +149,13 @@
     </div>
 
     <script>
-        const TEACHER_API_BASE = window.location.hostname.endsWith("helpstudents.net")
-            ? "https://www.helpteachers.net"
-            : "";
+        // Admin pages run on helpteachers.net, where the admin's login cookie lives.
+        // (The session cookie is SameSite=Lax, so helpstudents.net pages can't send it cross-site.)
+        if (window.location.hostname.endsWith("helpstudents.net")) {
+            window.location.replace("https://www.helpteachers.net" + window.location.pathname + window.location.search);
+        }
+        // Same app serves both domains, so the API is always on this page's own domain.
+        const TEACHER_API_BASE = "";
 
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
