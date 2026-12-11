@@ -8,7 +8,8 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies import OLD_PATH
 from app.limiter import limiter
-from app.schemas import Message, SgoState
+from app.schemas import Message
+from app.sgo_schemas import SgoState
 from app.services import sgo
 from app.services.errors import Invalid
 from app.utils import verify_recaptcha

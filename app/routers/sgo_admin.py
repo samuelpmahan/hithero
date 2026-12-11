@@ -7,7 +7,8 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import OLD_PATH, CurrentUser, require_admin
-from app.schemas import Message, SgoApplicationOut, SgoBucket, SgoFulfillmentRequest, SgoStateCreate, SgoStateStatus
+from app.schemas import Message
+from app.sgo_schemas import SgoApplicationOut, SgoBucket, SgoFulfillmentRequest, SgoStateCreate, SgoStateStatus
 from app.services import sgo
 
 router = APIRouter()

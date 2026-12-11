@@ -42,10 +42,9 @@ class Settings(BaseSettings):
     # Every link the app writes (emails, share links) starts with this; see utils.site_url
     base_url: str = "https://www.helpteachers.net"
     # Both domains are served by this app (see hosts.py)
-    cors_origins: list[str] = [
-        "https://www.helpteachers.net", "https://helpteachers.net",
-        "https://www.helpstudents.net", "https://helpstudents.net",
-    ]
+    # helpstudents.net is not here on purpose: its pages call the API on their own
+    # domain, and it must not read teacher-site answers from the browser (hosts.py).
+    cors_origins: list[str] = ["https://www.helpteachers.net", "https://helpteachers.net"]
 
 
 settings = Settings()
