@@ -132,3 +132,33 @@ def test_page_scripts_spell_out_tailwind_classes():
     offenders = [f"{p.name}:{n}" for p in sorted(PAGE_JS.rglob("*.js"))
                  for n, line in enumerate(p.read_text().splitlines(), 1) if pieced.search(line)]
     assert offenders == []
+
+
+def _defined_functions(text):
+    """Top-level function names: `function f(` and `const f = (...) =>` at the start of a line."""
+    import re
+
+    return set(re.findall(r"^(?:async\s+)?function\s+(\w+)\s*\(", text, re.M)) | set(
+        re.findall(r"^(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s*)?(?:\([^)]*\)|\w+)\s*=>", text, re.M))
+
+
+def test_no_function_is_defined_twice():
+    """Sam, Dec 2026: no copy-pasted script logic. A helper more than one page needs
+    lives once, in static/js/common.js (or api.js / location-picker.js), never in two files."""
+    owners = {}
+    for p in sorted(PAGE_JS.rglob("*.js")):
+        for name in _defined_functions(p.read_text()):
+            owners.setdefault(name, []).append(str(p.relative_to(ROOT)))
+    assert {name: files for name, files in owners.items() if len(files) > 1} == {}
+
+
+def test_templates_hold_no_page_logic():
+    """Page logic lives in static/js/pages/<page>.js, never in a <script> block in a template
+    (inline copies are how duplicated logic crept in). Only base.html may have inline scripts:
+    the ad and analytics snippets, and window.currentUser."""
+    import re
+
+    inline = re.compile(r"<script(?![^>]*\bsrc=)[^>]*>", re.I)
+    offenders = [str(p.relative_to(ROOT)) for p in TEMPLATES.rglob("*.html")
+                 if p.name != "base.html" and inline.search(p.read_text())]
+    assert offenders == []

@@ -8,10 +8,6 @@ let currentSort = 'date-newest';
 let currentPostDisplayCount = 10;
 
 // Utility function to format dates
-function formatDate(dateString) {
-    const options = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
-    return new Date(dateString).toLocaleDateString(undefined, options);
-}
 
 /**
  * Renders the list of posts into the DOM, limited by currentPostDisplayCount.
@@ -119,7 +115,6 @@ function filterPostsBySearchTerm(searchTerm) {
         return title.includes(lowerCaseSearchTerm) || content.includes(lowerCaseSearchTerm);
     });
 }
-
 
 /**
  * Filters the displayed posts based on the text input value across ALL posts.

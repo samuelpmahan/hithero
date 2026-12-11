@@ -4,18 +4,14 @@ const contactForm = document.getElementById('contact-form');
 const submitButton = document.getElementById('submitButton');
 const contactMessage = document.getElementById('contact-message');
 
-function updateCharacterCount() {
-    const message = document.getElementById('message');
-    setText('charCount', (250 - message.value.length) + ' characters remaining');
-}
-
 function showStatus(text, color) {
     contactMessage.textContent = text;
     contactMessage.style.color = color;
 }
 
-document.getElementById('message').addEventListener('input', updateCharacterCount);
-updateCharacterCount();
+const countMessage = () => updateCharacterCount('message');
+document.getElementById('message').addEventListener('input', countMessage);
+countMessage();
 
 contactForm.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -34,7 +30,7 @@ contactForm.addEventListener('submit', async (event) => {
         });
         showStatus(result.message || 'Message sent successfully!', '#10B981');
         contactForm.reset();
-        updateCharacterCount();
+        countMessage();
     } catch (error) {
         showStatus(error.message || 'Message submission failed. Please try again.', 'red');
     } finally {

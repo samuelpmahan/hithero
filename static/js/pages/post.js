@@ -20,11 +20,6 @@ const ICON = {
 const svg = (name, size = 'w-5 h-5') =>
     `<svg class="${size}" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">${ICON[name]}</svg>`;
 
-function formatDate(dateString) {
-    return new Date(dateString).toLocaleDateString(undefined,
-        { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-}
-
 function showFloatingMessage(message, type = 'info') {
     const box = document.getElementById('floating-message');
     box.style.opacity = '1';

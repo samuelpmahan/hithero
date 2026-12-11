@@ -47,8 +47,9 @@ function escapeHtml(text) {
 function openWishlistSetup() { openModal('wishlistModal'); }
 function closeWishlistSetup() { closeModal('wishlistModal'); }
 
-function updateCharacterCount() {
-    const box = document.getElementById('aboutMe');
+// "N characters remaining" under a textarea with a maxlength (#charCount).
+function updateCharacterCount(fieldId = 'aboutMe') {
+    const box = document.getElementById(fieldId);
     if (box) setText('charCount', `${box.maxLength - box.value.length} characters remaining`);
 }
 
@@ -62,4 +63,40 @@ function closeInfoModal() { closeModal('infoModal'); }
 function closeInfoModalOnBackdrop() {
     const modal = document.getElementById('infoModal');
     if (modal) modal.addEventListener('click', (event) => { if (event.target === modal) closeInfoModal(); });
+}
+
+// Dates in the forum: "Dec 11, 2026, 01:30 AM" in the visitor's locale.
+function formatDate(dateString) {
+    return new Date(dateString).toLocaleDateString(undefined,
+        { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+// Counts up the numbers in .metrics-count once .metrics-card scrolls into view (homepage, SGO home).
+function animateCount(el, target, duration, isDecimal) {
+    let start = null;
+    const step = (ts) => {
+        if (!start) start = ts;
+        const progress = Math.min((ts - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        const val = ease * target;
+        el.textContent = isDecimal ? val.toFixed(1) : Math.round(val).toLocaleString();
+        if (progress < 1) requestAnimationFrame(step);
+        else el.textContent = isDecimal ? target.toFixed(1) : target.toLocaleString();
+    };
+    requestAnimationFrame(step);
+}
+
+function initMetrics() {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                document.querySelectorAll('.metrics-count').forEach(el => {
+                    animateCount(el, parseFloat(el.dataset.target), 1800, el.dataset.decimal === 'true');
+                });
+                observer.disconnect();
+            }
+        });
+    }, { threshold: 0.2 });
+    const metricsSection = document.querySelector('.metrics-card');
+    if (metricsSection) observer.observe(metricsSection);
 }
