@@ -235,7 +235,7 @@ def test_other_websites_cannot_read_api_answers(origin):
     that would let another site read a logged-in visitor's data."""
     r = helpers.client().options("/api/profile/", headers={"origin": origin, "access-control-request-method": "GET"})
     assert "access-control-allow-origin" not in r.headers
-    r = helpers.client().get("/api/get_states/", headers={"origin": origin})
+    r = helpers.client().get("/ads.txt", headers={"origin": origin})
     assert "access-control-allow-origin" not in r.headers
 
 
