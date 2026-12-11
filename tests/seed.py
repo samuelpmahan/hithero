@@ -9,6 +9,8 @@ every run, builds the tables from app.py's models, then inserts:
   - 1 admin
   - 1 user waiting for validation
   - 2 forum posts with comments and votes
+  - SGO buckets for Illinois ($1,000) and Texas (empty), an inactive
+    Idaho, and one pending and one approved application in Illinois
 
 All seed logins use the password in SEED_PASSWORD.
 
@@ -30,6 +32,8 @@ SEED_PASSWORD = "Seed-Passw0rd!"
 ADMIN_EMAIL = "admin@example.com"
 TEACHER_EMAILS = ["alice@example.com", "bob@example.com", "carol@example.com"]
 PENDING_EMAIL = "pending@example.com"
+SGO_PARENT_EMAIL = "parent@example.com"
+SGO_PROOF = b"%PDF-1.4 seed proof of income"
 
 
 def recreate_database() -> None:
@@ -75,6 +79,7 @@ def seed() -> None:
         School,
         TeacherList,
     )
+    from app.sgo_models import SgoApplication, SgoDocument, SgoState
 
     PasswordResetToken.__table__.c.token.type = sqlalchemy.String(255)
     app_module.engine.dispose()  # drop connections to the old database
@@ -154,6 +159,28 @@ def seed() -> None:
             PostVote(post_id=post1.id, user_id=bob.id, vote_type=1),
             PostVote(post_id=post1.id, user_id=carol.id, vote_type=1),
         ])
+
+        db.add_all([
+            SgoState(code="IL", name="Illinois", is_active=True, total_raised=1000, total_spent=0),
+            SgoState(code="TX", name="Texas", is_active=True, total_raised=0, total_spent=0),
+            SgoState(code="ID", name="Idaho", is_active=False, total_raised=0, total_spent=0),
+        ])
+        db.flush()
+        for student, status, approved_at in (("Sam Student", "pending", None),
+                                             ("Ada Approved", "approved", created)):
+            school_name = schools[0][0]
+            application = SgoApplication(
+                created_at=created, status=status, parent_name="Pat Parent", email=SGO_PARENT_EMAIL,
+                phone_number="5550000003", student_name=student, student_grade="5", state_code="IL",
+                school_name=school_name,
+                shipping_street="1 Main St", shipping_city="Springfield", shipping_zip="62701",
+                household_size=4, annual_income=40000, hardware_type="Laptop",
+                approved_at=approved_at, approved_by=admin.id if approved_at else None,
+            )
+            db.add(application)
+            db.flush()
+            db.add(SgoDocument(application_id=application.id, filename="proof.pdf",
+                               content_type="application/pdf", data=SGO_PROOF))
         db.commit()
     finally:
         db.close()

@@ -106,6 +106,60 @@ ACCESS = {
     "POST /internal/run-tuesday-job": "secret",
     "POST /internal/run-wednesday-job": "secret",
     "POST /internal/run-thursday-job": "secret",
+
+    # /api/v1 (the current API; pages move to it in PR 3)
+    "GET /api/v1/locations/states": "public",
+    "GET /api/v1/locations/counties": "public",
+    "GET /api/v1/locations/districts": "public",
+    "GET /api/v1/locations/schools": "public",
+    "GET /api/v1/teachers": "public",
+    "GET /api/v1/teachers/featured": "public",
+    "GET /api/v1/teachers/random": "public",
+    "GET /api/v1/teachers/{url_id}": "public",
+    "GET /api/v1/teachers/{url_id}/image": "public",
+    "GET /api/v1/forum/posts": "public",
+    "GET /api/v1/forum/posts/{post_id}": "public",
+    "GET /api/v1/forum/posts/{post_id}/comments": "public",
+    "GET /api/v1/sgo/states": "public",
+    "POST /api/v1/sgo/applications": "public",
+    "POST /api/v1/contact": "public",
+    "POST /api/v1/auth/register": "public",
+    "POST /api/v1/auth/login": "public",
+    "POST /api/v1/auth/logout": "public",
+    "POST /api/v1/auth/password-reset": "public",
+    "POST /api/v1/auth/password-reset/confirm": "public",
+
+    "GET /api/v1/me": "login",
+    "GET /api/v1/me/teacher-profile": "login",
+    "POST /api/v1/me/teacher-profile": "login",
+    "PATCH /api/v1/me/teacher-profile": "login",
+    "PUT /api/v1/me/teacher-profile/image": "login",
+    "PUT /api/v1/me/password": "login",
+    "GET /api/v1/pending-teachers": "login",            # teachers: their own district only
+    "POST /api/v1/pending-teachers/{pending_id}/approve": "login",
+    "POST /api/v1/pending-teachers/{pending_id}/report": "login",
+    "POST /api/v1/pending-teachers/{pending_id}/mark-emailed": "login",
+    "DELETE /api/v1/pending-teachers/{pending_id}": "login",
+    "POST /api/v1/forum/posts": "login",
+    "POST /api/v1/forum/posts/{post_id}/comments": "login",
+    "PUT /api/v1/forum/posts/{post_id}/vote": "login",
+    "PATCH /api/v1/forum/posts/{post_id}": "login",     # the author only
+    "PATCH /api/v1/forum/comments/{comment_id}": "login",
+
+    "DELETE /api/v1/forum/posts/{post_id}": "admin",
+    "DELETE /api/v1/forum/comments/{comment_id}": "admin",
+    "DELETE /api/v1/admin/users/{email}": "admin",
+    "POST /api/v1/admin/admins": "admin",
+    "POST /api/v1/admin/reports/teacher-list": "admin",
+    "GET /api/v1/admin/validation-log": "admin",
+    "GET /api/v1/admin/sgo/buckets": "admin",
+    "GET /api/v1/admin/sgo/applications": "admin",
+    "GET /api/v1/admin/sgo/applications/{application_id}/document": "admin",
+    "POST /api/v1/admin/sgo/applications/{application_id}/approve": "admin",
+    "POST /api/v1/admin/sgo/applications/{application_id}/reject": "admin",
+    "POST /api/v1/admin/sgo/applications/{application_id}/fulfillment": "admin",
+
+    "POST /api/v1/internal/jobs/{name}": "secret",
 }
 
 # Older routes that turn a visitor away with a 200 and a message instead of 401/403.
@@ -181,6 +235,19 @@ def test_teachers_cannot_act_on_another_districts_signups(action, fresh_db):
     response = helpers.client(helpers.CAROL).post(f"/validation/{action}/pending@example.com")
     assert response.status_code in REFUSED
     assert "pending@example.com" not in helpers.client(helpers.CAROL).get("/api/validation_list/").text
+
+
+@requires_db
+@pytest.mark.parametrize("action", ["approve", "report", "mark-emailed"])
+def test_teachers_cannot_act_on_another_districts_signups_by_id(action, fresh_db):
+    """The same rule on /api/v1, where sign-ups are addressed by id."""
+    from app.database import SessionLocal
+    from app.models import NewUsers
+
+    with SessionLocal() as db:
+        pending_id = db.query(NewUsers.id).filter(NewUsers.email == "pending@example.com").scalar()
+    response = helpers.client(helpers.CAROL).post(f"/api/v1/pending-teachers/{pending_id}/{action}")
+    assert response.status_code in REFUSED
 
 
 @requires_db

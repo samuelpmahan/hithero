@@ -1,159 +1,150 @@
-"""Email sending: the HTML template renderer, the Azure sender, and every email type the site sends."""
+"""Email sending: one templated sender, the Azure client, and every email type the site sends.
+
+Every email goes through send_templated_email(). It fills the HTML template
+(app/templates/emails/base.html) with Jinja2, builds the plain-text version,
+and hands both to send_email(), the only place that talks to Azure.
+
+Message bodies are written as text with {placeholders}. The text itself is
+ours and goes in as written; the values filled into the placeholders (names,
+url_ids, districts...) come from users, so they are HTML-escaped in the HTML
+version. The recipient name is escaped the same way by the template.
+"""
 import logging
-import re
-import threading
-from functools import lru_cache
-from html import escape
-from pathlib import Path
 
 from azure.communication.email import EmailClient
+from jinja2 import Environment, FileSystemLoader
+from markupsafe import Markup
 
-from app.config import AZURE_EMAIL_CONNECTION_STRING, AZURE_EMAIL_SENDER, CONTACT_EMAIL, SITE_HOST
+from app.config import settings
+from app.utils import site_url, teacher_url
 
 logger = logging.getLogger(__name__)
 
-TEMPLATE_PATH = 'static/email_template.html'
-_PLACEHOLDER = re.compile(r"\{\{\s*(\w+)\s*\}\}")
-_QUESTIONS_LINE = "If you have any questions or need assistance, please do not hesitate to contact us.\n\n"
+_templates = Environment(loader=FileSystemLoader("app/templates/emails"), autoescape=True)
+
+SIGN_OFF = "Best regards,\nHomeroom Heroes Team\nhomeroom.heroes.contact@gmail.com"
+QUESTIONS = "If you have any questions or need assistance, please do not hesitate to contact us.\n\n"
 
 
-@lru_cache(maxsize=8)
-def _load_template(path: str) -> str:
-    """Reads a template file once and keeps it in memory (restart the app after editing a template)."""
-    return Path(path).read_text(encoding='utf-8')
+def send_email(recipient_email: str, subject: str, html_message: str, plain_message: str):
+    """Sends one email through Azure Communication Services. Returns True on success.
 
-
-def render_email_template(template_path: str, data: dict) -> str:
-    """
-    Loads an HTML template and replaces {{ placeholders }} with the provided data.
-    Values are HTML-escaped (names, schools and email addresses come from users), and all placeholders
-    are filled in a single pass, so a value that happens to contain "{{ something }}" is never expanded.
-    """
-    def fill(match):
-        key = match.group(1)
-        if key not in data:
-            return match.group(0)  # unknown placeholder: leave it untouched, as before
-        return escape(str(data[key]))
-
-    return _PLACEHOLDER.sub(fill, _load_template(template_path))
-
-
-_client = None
-_client_lock = threading.Lock()
-
-
-def _get_client() -> EmailClient:
-    """One shared Azure client instead of building a new one for every email."""
-    global _client
-    if _client is None:
-        with _client_lock:
-            if _client is None:
-                _client = EmailClient.from_connection_string(AZURE_EMAIL_CONNECTION_STRING)
-    return _client
-
-
-def send_email(recipient_email: str, subject: str, html_message: str, plain_message: str) -> bool: ###AZURE REPLACEMENT###
-    """
-    Sends an email using Azure Communication Services Email. Returns True on success, False on failure.
+    A failed send is logged and returns False instead of raising, so a broken
+    email never breaks the request or job that triggered it.
     """
     try:
+        client = EmailClient.from_connection_string(settings.azure_email_connection_string)
         message = {
-            "senderAddress": AZURE_EMAIL_SENDER,
-            "recipients": {
-                "to": [{"address": recipient_email}]
-            },
-            "content": {
-                "subject": subject,
-                "html": html_message,
-                "plainText": plain_message
-            }
+            "senderAddress": settings.azure_email_sender,
+            "recipients": {"to": [{"address": recipient_email}]},
+            "content": {"subject": subject, "html": html_message, "plainText": plain_message},
         }
-
-        poller = _get_client().begin_send(message)
-        result = poller.result()
-
-        logger.info("Azure email sent: %s", result)
+        result = client.begin_send(message).result()
+        logger.info(f"Azure email sent: {result}")
         return True
-
-    except Exception:
-        logger.exception("Azure email error")
+    except Exception as ex:
+        logger.error(f"Azure email error: {ex!r}")
         return False
 
 
-def send_templated_email(recipient_email: str, subject: str, recipient_name: str,
-                         message_body: str, include_questions_line: bool = False) -> bool:
-    """Renders the standard HTML template, builds the matching plain-text version, and sends both."""
-    html_message = render_email_template(TEMPLATE_PATH, {
-        'recipient_name': recipient_name,
-        'message_body': message_body,
-    })
-    plain_message = (
-        f"Dear {recipient_name},\n\n"
-        f"{message_body}\n\n"
-        f"{_QUESTIONS_LINE if include_questions_line else ''}"
-        f"Best regards,\nHomeroom Heroes Team\n{CONTACT_EMAIL}"
+def send_templated_email(recipient_email: str, subject: str, recipient_name: str, message_body: str,
+                         *, closing: str = SIGN_OFF, plain_message: str | None = None, **values):
+    """Fills the email template and sends it.
+
+    message_body is our own text with {placeholders}; **values fill them.
+    plain_message replaces the default plain text ("Dear <name>, <body>, <closing>").
+    """
+    html_body = Markup(message_body).format(**values)  # escapes the values, not our text
+    html_message = _templates.get_template("base.html").render(
+        recipient_name=recipient_name, message_body=html_body
     )
+    if plain_message is None:
+        plain_message = f"Dear {recipient_name},\n\n{message_body.format(**values)}\n\n{closing}"
     return send_email(recipient_email, subject, html_message, plain_message)
 
 
-def send_registration_email(recipient_email: str) -> bool:
-    """Registration success email."""
-    return send_templated_email(
-        recipient_email,
-        "Registration successful",
-        recipient_email,
+def send_registration_email(recipient_email: str):
+    send_templated_email(
+        recipient_email, "Registration successful", recipient_email,
         "Thank you for registering with us! Once you are validated by a "
         "fellow teacher in your district or one of us here at Homeroom Heroes, "
-        "you will be able to create your profile and start receiving support."
+        "you will be able to create your profile and start receiving support.",
     )
 
 
-def send_validation_email(recipient_email: str) -> bool:
-    """Validation success email."""
-    return send_templated_email(
-        recipient_email,
-        "Validation Notification",
-        recipient_email,
+def send_validation_email(recipient_email: str):
+    send_templated_email(
+        recipient_email, "Validation Notification", recipient_email,
         "We are pleased to inform you that your registration with us has been "
         "successfully validated! You may now log in and create your profile "
         "to start receiving support.",
-        include_questions_line=True
+        closing=QUESTIONS + SIGN_OFF,
     )
 
 
-def send_teacher_of_the_day_email(recipient_email: str, recipient_name: str, url_id: str) -> bool:
-    """The 'Teacher of the Day' notification email."""
-    return send_templated_email(
-        recipient_email,
-        "🎉 You're Today's Homeroom Hero!",
-        recipient_name,
+def send_teacher_of_the_day_email(recipient_email: str, recipient_name: str, url_id: str):
+    send_templated_email(
+        recipient_email, "🎉 You're Today's Homeroom Hero!", recipient_name,
         "Congratulations! You've been chosen as today's 'Teacher of the Day' at Homeroom Heroes! "
         "Your profile is now featured on our homepage, giving you extra visibility. "
         "Remember to share your unique page with your community. "
-        f"{SITE_HOST}/teacher/{url_id}"
+        "{link}",
+        link=teacher_url(url_id),
     )
 
 
-def send_profile_reminder_email(recipient_email: str) -> bool:
-    """Reminder to complete a profile."""
-    return send_templated_email(
-        recipient_email,
-        "Reminder: Complete Your Homeroom Heroes Profile!",
-        recipient_email,
+def send_profile_reminder_email(recipient_email: str):
+    send_templated_email(
+        recipient_email, "Reminder: Complete Your Homeroom Heroes Profile!", recipient_email,
         "You're almost there! Your registration with us has been "
         "successfully validated, but you haven't created your profile yet. "
         "Please log in and complete your profile to start receiving support from our community.\n"
-        f"{SITE_HOST}/pages/login.html",
-        include_questions_line=True
+        "{link}",
+        closing=QUESTIONS + SIGN_OFF, link=site_url("/pages/login.html"),
     )
 
 
-def send_validation_reminder_email(recipient_email: str) -> bool:
-    """Reminder to a new user to reach out for validation."""
-    return send_templated_email(
-        recipient_email,
-        "Reminder: Complete Your Homeroom Heroes Validation!",
-        recipient_email,
+def send_validation_reminder_email(recipient_email: str):
+    send_templated_email(
+        recipient_email, "Reminder: Complete Your Homeroom Heroes Validation!", recipient_email,
         "Thanks for signing up! We noticed you haven't been validated yet. "
-        f"Please reach back out to us at {CONTACT_EMAIL} to complete your validation process."
+        "Please reach back out to us at homeroom.heroes.contact@gmail.com to complete your validation process.",
+    )
+
+
+def send_pending_validation_email(recipient_email: str, district: str, teacher_lines: list[str]):
+    """Weekly note to a district's validated teachers listing who is waiting for validation."""
+    send_templated_email(
+        recipient_email, f"Pending Teachers in {district} Need Validation", recipient_email,
+        "Hello,\n\n"
+        "The following teachers in {district} are waiting to be validated:\n\n"
+        "{teachers}"
+        "\n\nPlease log in to validate them.\n\n"
+        "Thank you!",
+        district=district, teachers="\n".join(teacher_lines),
+    )
+
+
+def send_password_reset_email(recipient_email: str, reset_link: str):
+    send_templated_email(
+        recipient_email, "Password Reset Request", recipient_email,
+        "We received a request to reset your password. "
+        "Click the link below to reset it (expires in 1 hour):\n\n"
+        "{reset_link}\n\n"
+        "If you did not request this, you can ignore this email.",
+        plain_message=f"Dear {recipient_email},\n\nReset your password here: {reset_link}\n\nExpires in 1 hour.",
+        reset_link=reset_link,
+    )
+
+
+def send_contact_email(name: str, email: str, subject: str, message: str):
+    """Forwards the contact form to the team. The values go in as typed: the HTML
+    version escapes them (so tags show as text), the plain text needs no escaping."""
+    name, email, message = name.strip(), email.strip(), message.strip()
+    subject = " ".join(subject.split())  # one line
+    send_templated_email(
+        "homeroom.heroes.contact@gmail.com", subject, "Homeroom Heroes Team",
+        "Message from {name} ({email}):\n\n{message}",
+        plain_message=f"Subject: {subject}\nMessage from {name} ({email}):\n\n{message}",
+        name=name, email=email, message=message,
     )

@@ -1,43 +1,47 @@
-"""Internal endpoints that a cron service calls to trigger the scheduled jobs."""
-import logging
-import threading
-from fastapi import APIRouter, Depends
+"""Internal endpoint that the scheduler calls to start a scheduled job.
+
+The scheduler today is cron-job.org (a GitHub Actions schedule comes in a later PR).
+
+    POST /api/v1/internal/jobs/{name}     header  x-secret-key: <INTERNAL_JOB_SECRET>
+
+name is one of the keys of services.jobs.JOBS. The job runs after the
+response is sent, so the cron service gets its answer straight away; how
+the job went is in the app log.
+
+The four old /internal/run-*-job paths that cron-job.org calls still work
+unchanged.
+"""
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 
 from app.dependencies import verify_cronjob_request
-from app.services.jobs import wednesday_job, tuesday_job, thursday_job, daily_job
+from app.services.jobs import JOBS, run_job
 
-logger = logging.getLogger(__name__)
-
-# Every route here needs the cron secret (applied once, on the router).
 router = APIRouter(dependencies=[Depends(verify_cronjob_request)])
 
 
-def _start(job):
-    """Runs a job in a background thread and logs the traceback if it crashes (instead of dying silently)."""
-    def runner():
-        try:
-            job()
-        except Exception:
-            logger.exception("Scheduled job %s crashed", job.__name__)
-    threading.Thread(target=runner, daemon=True).start()
+@router.post("/api/v1/internal/jobs/{name}")
+def start_job(name: str, background: BackgroundTasks):
+    if name not in JOBS:
+        raise HTTPException(status_code=404, detail=f"No job named {name!r}")
+    background.add_task(run_job, name)
+    return {"status": f"{name} job started"}
 
 
-@router.post("/internal/run-wednesday-job")
-async def run_wednesday_job():
-    _start(wednesday_job)
-    return {"status": "wednesday job started"}
+# Old paths, kept until the cron-job.org schedules are moved to /api/v1/internal/jobs/{name}.
+OLD_PATHS = {
+    "daily": "teacher-of-the-day",
+    "tuesday": "profile-reminders",
+    "wednesday": "district-validation-digest",
+    "thursday": "validation-reminders",
+}
 
-@router.post("/internal/run-tuesday-job")
-async def run_tuesday_job():
-    _start(tuesday_job)
-    return {"status": "tuesday job started"}
 
-@router.post("/internal/run-thursday-job")
-async def run_thursday_job():
-    _start(thursday_job)
-    return {"status": "thursday job started"}
+def _old_path(day: str, name: str):
+    def start_job_old_path(background: BackgroundTasks):
+        background.add_task(run_job, name)
+        return {"status": f"{day} job started"}
+    return start_job_old_path
 
-@router.post("/internal/run-daily-job")
-async def run_daily_job():
-    _start(daily_job)
-    return {"status": "daily job started"}
+
+for _day, _name in OLD_PATHS.items():
+    router.add_api_route(f"/internal/run-{_day}-job", _old_path(_day, _name), methods=["POST"], include_in_schema=False)

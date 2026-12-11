@@ -18,6 +18,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.database import get_db
 from app.main import app
 from app.models import School
 from app.routers import sgo as sgo_router
@@ -79,7 +80,11 @@ def sgo_db(monkeypatch):
         db.add(School(state="Texas", county="BEXAR", district="SAN ANTONIO ISD", school_name="ALAMO ELEMENTARY"))
         db.add(SgoState(code="TX", name="Texas", is_active=True, total_raised=0, total_spent=0))
         db.commit()
-    monkeypatch.setattr(sgo_router, "SessionLocal", Session)
+    def test_db():
+        with Session() as db:
+            yield db
+
+    monkeypatch.setitem(app.dependency_overrides, get_db, test_db)
     monkeypatch.setattr(sgo_router, "verify_recaptcha", lambda token: True)
     return Session
 

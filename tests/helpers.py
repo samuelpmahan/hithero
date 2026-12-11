@@ -48,13 +48,30 @@ def decode_session(cookie: str | None) -> dict:
     return json.loads(base64.b64decode(payload))
 
 
-def client(session: dict | None = None) -> TestClient:
+def client(session: dict | None = None, raise_errors: bool = True) -> TestClient:
+    """A test client. By default a server error raises in the test; pass
+    raise_errors=False to get the 500 answer the app's error handler sends."""
     from app.main import app as fastapi_app
 
-    c = TestClient(fastapi_app, base_url="https://testserver", follow_redirects=False)
+    c = TestClient(fastapi_app, base_url="https://testserver", follow_redirects=False,
+                   raise_server_exceptions=raise_errors)
     if session:
-        c.cookies.set("session", encode_session(session), domain="testserver.local")
+        c.cookies.set("session", encode_session(with_password_fingerprint(session)), domain="testserver.local")
     return c
+
+
+def with_password_fingerprint(session: dict) -> dict:
+    """A real login also stores a fingerprint of the password hash, and every
+    request checks it against the database (app/sessions.py). Add it here, from
+    the seeded account, unless the test set "pw" itself."""
+    if session.get("user_id") is None or "pw" in session or not testenv.use_database():
+        return session
+    from app.database import SessionLocal
+    from app.repositories import users
+    from app.sessions import password_fingerprint
+
+    with SessionLocal() as db:
+        return {**session, "pw": password_fingerprint(users.password_hash(db, session["user_id"]))}
 
 
 def session_of(c: TestClient) -> dict:
@@ -89,9 +106,6 @@ def outbox(monkeypatch) -> FakeEmailClient:
     fake = FakeEmailClient()
     monkeypatch.setattr(EmailClient, "from_connection_string",
                         staticmethod(lambda conn: fake))
-    # emailer.py keeps one shared client once built; start each test without it.
-    from app.services import emailer
-    monkeypatch.setattr(emailer, "_client", None)
     # Routers import verify_recaptcha by name, so patch it where it is used.
     for name, module in list(sys.modules.items()):
         if name.startswith("app.") and hasattr(module, "verify_recaptcha"):
@@ -103,16 +117,9 @@ db_dirty = False
 
 
 def reseed() -> None:
-    import gc
-
     from app.database import engine
     from tests import seed
 
-    # Many handlers open a session and never close it. Collect those now,
-    # while the database still exists, so their connections are returned
-    # cleanly instead of failing later in an unrelated test. BE2-4 (get_db)
-    # removes the need for this.
-    gc.collect()
     engine.dispose()
     seed.recreate_database()
     seed.seed()
@@ -137,3 +144,33 @@ def fresh_db(outbox):
         yield outbox
     finally:
         limiter.enabled = True
+
+
+@pytest.fixture
+def no_rate_limits(outbox):
+    """Turn off rate limits (and fake email) for a test that doesn't write."""
+    from app.limiter import limiter
+
+    limiter.enabled = False
+    try:
+        yield outbox
+    finally:
+        limiter.enabled = True
+
+
+@pytest.fixture
+def no_profile_teacher():
+    """A validated teacher who has not made a profile yet. Admins have no
+    profile either, but the profile reminder leaves them out, and the seed
+    has no other such user."""
+    from app import database, models
+
+    with database.SessionLocal() as db:
+        db.add(models.RegisteredUsers(email="no.profile@example.com", password="x", role="teacher",
+                                      phone_number="5550001111", createCount=0))
+        db.commit()
+    yield "no.profile@example.com"
+    with database.SessionLocal() as db:
+        db.query(models.RegisteredUsers).filter(models.RegisteredUsers.email == "no.profile@example.com").delete()
+        db.commit()
+

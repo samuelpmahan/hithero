@@ -22,7 +22,7 @@ class SgoApplication(Base):
 
     id = Column(Integer, primary_key=True)
     created_at = Column(DateTime, nullable=False, server_default=func.now())
-    status = Column(String(20), nullable=False, default="pending")  # pending -> approved -> fulfilled; a pending application can also go pending -> rejected
+    status = Column(String(20), nullable=False, default="pending")  # pending -> approved -> fulfilled, or pending -> rejected
 
     parent_name = Column(String(100), nullable=False)
     email = Column(String(254), nullable=False)
@@ -72,5 +72,3 @@ class SgoFulfillment(Base):
     hardware_cost = Column(Numeric(12, 2), nullable=False)
     created_by = Column(Integer, nullable=True)        # registered_users.id of the admin
 
-
-# Tables are created at startup by the lifespan handler in main.py

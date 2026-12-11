@@ -111,4 +111,26 @@ class PasswordResetToken(Base):
     expires_at = Column(DateTime, nullable=False)
     used = Column(Integer, default=0)
 
-# Tables are created at startup by the lifespan handler in main.py
+
+class ValidationAudit(Base):
+    """One row per validation action (approve, report, mark-emailed, delete):
+    who did it to whom, and when. No foreign keys and copies of the names and
+    emails, so a row survives the accounts it mentions being deleted."""
+    __tablename__ = "validation_audit"
+
+    id = Column(Integer, primary_key=True)
+    created_at = Column(DateTime, nullable=False)
+    action = Column(String(20), nullable=False)
+    actor_user_id = Column(Integer, nullable=False)
+    actor_email = Column(String(255))
+    actor_role = Column(String(20))
+    subject_email = Column(String(255))
+    subject_name = Column(String(255))
+    state = Column(String(255))
+    county = Column(String(255))
+    district = Column(String(255))
+    school = Column(String(255))
+
+# The SGO tables live in their own module; importing it here puts them in
+# Base.metadata, so startup and the test seed build those tables too.
+from app import sgo_models  # noqa: E402,F401

@@ -172,8 +172,8 @@
       "        </div>",
       "        <div class=\"content\">",
       "            <p>Dear no.profile@example.com,</p>",
-      "            <p>You&#x27;re almost there! Your registration with us has been successfully validated, but you haven&#x27;t created your profile yet. Please log in and complete your profile to start receiving support from our community.",
-      "www.HelpTeachers.net/pages/login.html</p>",
+      "            <p>You're almost there! Your registration with us has been successfully validated, but you haven't created your profile yet. Please log in and complete your profile to start receiving support from our community.",
+      "https://www.helpteachers.net/pages/login.html</p>",
       "            <p>Best regards,<br>Homeroom Heroes Team</p>",
       "        </div>",
       "        <div class=\"footer\">",
@@ -185,7 +185,7 @@
     ],
     "messages": [
       {
-        "plain_text": "Dear no.profile@example.com,\n\nYou're almost there! Your registration with us has been successfully validated, but you haven't created your profile yet. Please log in and complete your profile to start receiving support from our community.\nwww.HelpTeachers.net/pages/login.html\n\nIf you have any questions or need assistance, please do not hesitate to contact us.\n\nBest regards,\nHomeroom Heroes Team\nhomeroom.heroes.contact@gmail.com",
+        "plain_text": "Dear no.profile@example.com,\n\nYou're almost there! Your registration with us has been successfully validated, but you haven't created your profile yet. Please log in and complete your profile to start receiving support from our community.\nhttps://www.helpteachers.net/pages/login.html\n\nIf you have any questions or need assistance, please do not hesitate to contact us.\n\nBest regards,\nHomeroom Heroes Team\nhomeroom.heroes.contact@gmail.com",
         "sender": "DoNotReply@test.invalid",
         "subject": "Reminder: Complete Your Homeroom Heroes Profile!",
         "to": [
@@ -259,7 +259,7 @@
       "        </div>",
       "        <div class=\"content\">",
       "            <p>Dear Alice Adams,</p>",
-      "            <p>Congratulations! You&#x27;ve been chosen as today&#x27;s &#x27;Teacher of the Day&#x27; at Homeroom Heroes! Your profile is now featured on our homepage, giving you extra visibility. Remember to share your unique page with your community. www.HelpTeachers.net/teacher/alice1234</p>",
+      "            <p>Congratulations! You've been chosen as today's 'Teacher of the Day' at Homeroom Heroes! Your profile is now featured on our homepage, giving you extra visibility. Remember to share your unique page with your community. https://www.helpteachers.net/teacher/alice1234</p>",
       "            <p>Best regards,<br>Homeroom Heroes Team</p>",
       "        </div>",
       "        <div class=\"footer\">",
@@ -271,7 +271,7 @@
     ],
     "messages": [
       {
-        "plain_text": "Dear Alice Adams,\n\nCongratulations! You've been chosen as today's 'Teacher of the Day' at Homeroom Heroes! Your profile is now featured on our homepage, giving you extra visibility. Remember to share your unique page with your community. www.HelpTeachers.net/teacher/alice1234\n\nBest regards,\nHomeroom Heroes Team\nhomeroom.heroes.contact@gmail.com",
+        "plain_text": "Dear Alice Adams,\n\nCongratulations! You've been chosen as today's 'Teacher of the Day' at Homeroom Heroes! Your profile is now featured on our homepage, giving you extra visibility. Remember to share your unique page with your community. https://www.helpteachers.net/teacher/alice1234\n\nBest regards,\nHomeroom Heroes Team\nhomeroom.heroes.contact@gmail.com",
         "sender": "DoNotReply@test.invalid",
         "subject": "🎉 You're Today's Homeroom Hero!",
         "to": [
@@ -345,7 +345,7 @@
       "        </div>",
       "        <div class=\"content\">",
       "            <p>Dear pending@example.com,</p>",
-      "            <p>Thanks for signing up! We noticed you haven&#x27;t been validated yet. Please reach back out to us at homeroom.heroes.contact@gmail.com to complete your validation process.</p>",
+      "            <p>Thanks for signing up! We noticed you haven't been validated yet. Please reach back out to us at homeroom.heroes.contact@gmail.com to complete your validation process.</p>",
       "            <p>Best regards,<br>Homeroom Heroes Team</p>",
       "        </div>",
       "        <div class=\"footer\">",
