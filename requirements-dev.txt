@@ -4,6 +4,8 @@
 #
 #    pip-compile --output-file=requirements-dev.txt --strip-extras requirements-dev.in
 #
+actionlint-py==1.7.12.25
+    # via -r requirements-dev.in
 anyio==4.16.0
     # via
     #   -c requirements.txt
@@ -60,3 +62,5 @@ typing-extensions==4.16.0
     # via
     #   -c requirements.txt
     #   anyio
+zizmor==1.33.1
+    # via -r requirements-dev.in

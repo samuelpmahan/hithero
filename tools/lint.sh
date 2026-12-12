@@ -33,6 +33,8 @@ run() { "$@" || status=1; }
 if [[ $# -eq 0 ]]; then
     need ruff && run ruff check --quiet .
     need ast-grep && run ast-grep scan . && run ast-grep test --skip-snapshot-tests >/dev/null
+    need zizmor && run zizmor --offline --quiet .
+    need actionlint && run actionlint
 else
     for f in "$@"; do
         case "$f" in
@@ -41,6 +43,8 @@ else
         case "$f" in
             *.py|*.js|*.html) need ast-grep && run ast-grep scan "$f" ;;
             tools/ast-grep/*|sgconfig.yml) need ast-grep && run ast-grep test --skip-snapshot-tests ;;
+            .github/workflows/*) need zizmor && run zizmor --offline --quiet "$f"
+                                 need actionlint && run actionlint "$f" ;;
         esac
     done
 fi
