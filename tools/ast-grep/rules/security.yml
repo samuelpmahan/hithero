@@ -1,0 +1,128 @@
+# Security antipatterns found in this codebase (Dec 2026). Each one is a mistake we
+# made or nearly made. `message` says what is wrong, `note` says what to write instead.
+# To accept a finding on purpose, add the file to that rule's `ignores` with the reason
+# as a comment, so the exception is visible in review. Don't use ast-grep-ignore comments.
+
+id: html-from-string
+language: javascript
+severity: error
+files: ["static/js/**/*.js"]
+message: 'Builds HTML from a string, so a user''s text (a name, a post) can become markup and run script (XSS).'
+note: 'Set el.textContent, or fill a <template> from the page with fromTemplate(id, {field: text}) from static/js/common.js.'
+rule:
+  any:
+    - pattern: $E.innerHTML = $V
+    - pattern: $E.innerHTML += $V
+    - pattern: $E.outerHTML = $V
+    - pattern: $E.insertAdjacentHTML($$$)
+    - pattern: document.write($$$)
+    - pattern: document.writeln($$$)
+---
+id: jinja-unescaped
+language: html
+severity: error
+files: ["app/templates/**/*.html"]
+message: 'Turns off Jinja''s escaping, so a value renders as HTML (XSS).'
+note: 'Pass plain values and let Jinja escape them. For trusted markup with values in it, build it in Python with Markup(our_template).format(**values), never Markup(text.format(...)) or Markup(f"...").'
+rule:
+  any:
+    - kind: text
+    - kind: attribute_value
+  regex: '\|\s*safe\b|\{%-?\s*autoescape\s+false'
+---
+id: amazon-link-noreferrer
+language: html
+severity: error
+files: ["app/templates/**/*.html"]
+message: 'rel="noreferrer" on an Amazon/wishlist link hides which site the click came from; the Amazon Associates policy forbids obscuring that.'
+note: 'Use rel="noopener sponsored" (noopener still stops the new tab from reaching back into ours).'
+rule:
+  kind: start_tag
+  all:
+    - has: {kind: tag_name, regex: '^a$'}
+    - has: {kind: attribute, regex: '^href=.*(?i:amazon|amzn|wishlist)'}
+    - has: {kind: attribute, regex: '^rel=.*noreferrer'}
+---
+id: samesite-none
+language: python
+severity: error
+files: ["app/**/*.py"]
+message: 'SameSite=None sends the login cookie on requests other websites start (CSRF).'
+note: 'Keep Starlette''s default SameSite=Lax; don''t pass same_site.'
+rule:
+  kind: keyword_argument
+  all:
+    - has: {field: name, regex: '^same_?site$'}
+    - has: {field: value, regex: '(?i)^.none.$'}
+---
+id: login-without-session-clear
+language: python
+severity: error
+files: ["app/**/*.py"]
+message: 'Logs a user in without clearing the session first, so values from before the login (another visitor''s, or planted ones) carry into the logged-in session (session fixation).'
+note: 'Log in through app/sessions.py, which calls session.clear() before setting user_id.'
+rule:
+  kind: expression_statement
+  has:
+    pattern: $S["user_id"] = $V
+  not:
+    follows:
+      stopBy: end
+      has: {pattern: $T.clear()}
+---
+id: host-header-outside-hosts
+language: python
+severity: error
+files: ["app/**/*.py"]
+ignores:
+  - app/hosts.py  # the one place that reads them
+  - app/main.py   # refuse_cross_site_writes also accepts the raw Host, so a direct hit is judged by the host it used
+message: 'Reads the Host / X-Forwarded-Host header directly. Which site a request is for is decided in one place.'
+note: 'Use requested_host(request) or is_sgo_site(request) from app/hosts.py.'
+rule:
+  any:
+    - pattern: $H.get($K $$$)
+    - pattern: $H[$K]
+constraints:
+  H: {regex: 'headers$'}
+  K: {regex: '(?i)^.(host|x-forwarded-host|forwarded).$'}
+---
+id: sql-from-strings
+language: python
+severity: error
+files: ["app/**/*.py"]
+message: 'Builds SQL from a string (f-string, +, %, .format), which lets input rewrite the query (SQL injection).'
+note: 'Use SQLAlchemy select()/update() in app/repositories/, or text("... WHERE x = :x") with the values passed separately.'
+rule:
+  any:
+    - pattern: text($S)
+    - pattern: text($S, $$$)
+    - pattern: $X.execute($S)
+    - pattern: $X.execute($S, $$$)
+    - pattern: $X.exec_driver_sql($S)
+    - pattern: $X.exec_driver_sql($S, $$$)
+constraints:
+  S:
+    any:
+      - kind: binary_operator
+      - {kind: string, has: {kind: interpolation}}
+      - {kind: concatenated_string, has: {kind: interpolation, stopBy: end}}
+      - pattern: $A.format($$$)
+---
+id: get-route-writes
+language: python
+severity: error
+files: ["app/routers/**/*.py"]
+message: 'A GET route changes data. Browsers, link previews and crawlers fire GETs freely, and SameSite=Lax still sends the login cookie on them, so another site can trigger it (CSRF).'
+note: 'Make it @router.post / patch / delete. (Remembering something in the session is fine; this rule looks for create_/update_/delete_/... calls and commit().)'
+rule:
+  kind: call
+  has:
+    field: function
+    regex: '(^|\.)_?((create|update|delete|remove|add|insert|set|save|approve|reject|mark|record|increment|send|register|reset|change)_\w+|commit|add|delete|merge|flush)$'
+  inside:
+    stopBy: end
+    kind: decorated_definition
+    has:
+      kind: decorator
+      has: {pattern: $R.get($$$)}

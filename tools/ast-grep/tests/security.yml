@@ -1,0 +1,33 @@
+# One wrong (invalid) and one right (valid) example per rule: the rule's contract.
+id: html-from-string
+valid: ["el.textContent = name;", "list.append(fromTemplate('row', {name}));"]
+invalid: ["el.innerHTML = `<b>${name}</b>`;", "list.insertAdjacentHTML('beforeend', row);"]
+---
+id: jinja-unescaped
+valid: ["<p>{{ post.content }}</p>"]
+invalid: ["<p>{{ post.content | safe }}</p>", "{% autoescape false %}{{ x }}{% endautoescape %}"]
+---
+id: amazon-link-noreferrer
+valid: ['<a href="{{ t.wishlist_url }}" target="_blank" rel="noopener sponsored">Wishlist</a>',
+        '<a href="https://policies.google.com/privacy" rel="noopener noreferrer">Privacy</a>']
+invalid: ['<a href="{{ t.wishlist_url }}" target="_blank" rel="noopener noreferrer">Wishlist</a>']
+---
+id: samesite-none
+valid: ["app.add_middleware(SessionMiddleware, secret_key=key)"]
+invalid: ['app.add_middleware(SessionMiddleware, secret_key=key, same_site="none")']
+---
+id: login-without-session-clear
+valid: ["def log_in(session, user):\n    session.clear()\n    session[\"user_id\"] = user.id"]
+invalid: ["def log_in(session, user):\n    session[\"user_id\"] = user.id"]
+---
+id: host-header-outside-hosts
+valid: ["host = requested_host(request)"]
+invalid: ['host = request.headers.get("x-forwarded-host")', 'host = request.headers["Host"]']
+---
+id: sql-from-strings
+valid: ['db.execute(text("SELECT * FROM users WHERE email = :email"), {"email": email})']
+invalid: ["conn.exec_driver_sql(\"DROP \" f\"DATABASE [{name}]\")", "db.execute(text(f\"SELECT * FROM users WHERE email = '{email}'\"))", 'db.execute("DELETE FROM x WHERE id = " + id)']
+---
+id: get-route-writes
+valid: ["@router.post('/x/{id}/approve')\ndef approve(id):\n    users.approve_user(db, id)"]
+invalid: ["@router.get('/x/{id}/approve')\ndef approve(id):\n    users.approve_user(db, id)\n    db.commit()"]

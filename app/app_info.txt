@@ -122,7 +122,7 @@ The pages:
   window.currentUser           {id, role, email} or null, written into every page by base.html
   Data fetched in the browser is shown as text: copy a <template> from the page
   with fromTemplate(id, {field: text}) or set textContent. Never build HTML
-  strings (innerHTML); tests/test_structure.py fails the build if one appears.
+  strings (innerHTML); the ast-grep rule html-from-string fails the build if one appears.
   Pages that need a login send visitors to /login?next=...; old /pages/x.html
   addresses answer 301. The stylesheet is built by the deploy workflow
   (Tailwind standalone CLI, static/css/site.css); without it pages use the CDN.

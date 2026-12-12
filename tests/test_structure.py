@@ -213,15 +213,3 @@ def test_templates_hold_no_page_logic():
                  if p.name != "base.html" and inline.search(p.read_text())]
     assert offenders == []
 
-
-def test_page_scripts_never_build_html_from_strings():
-    """Sam, Dec 2026: browser code that shows fetched data sets text (textContent,
-    fromTemplate() in common.js), never an HTML string, so a user's text can't
-    become markup. Jinja escapes what the server draws."""
-    import re
-
-    sink = re.compile(r"\.(?:innerHTML|outerHTML)\s*\+?=|insertAdjacentHTML\(|document\.write\(")
-    files = sorted(PAGE_JS.rglob("*.js")) + sorted(TEMPLATES.rglob("*.html"))
-    offenders = [f"{p.relative_to(ROOT)}:{n}" for p in files
-                 for n, line in enumerate(p.read_text().splitlines(), 1) if sink.search(line)]
-    assert offenders == []

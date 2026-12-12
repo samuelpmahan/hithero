@@ -1,0 +1,8 @@
+# ast-grep: this project's own lint rules (mistakes we have made), checked on the
+# syntax tree of Python, browser JS and Jinja templates. tools/lint.sh runs it.
+# Rules: tools/ast-grep/rules/. Each rule's tests: tools/ast-grep/tests/
+# (run `ast-grep test --skip-snapshot-tests`).
+ruleDirs:
+  - tools/ast-grep/rules
+testConfigs:
+  - testDir: tools/ast-grep/tests

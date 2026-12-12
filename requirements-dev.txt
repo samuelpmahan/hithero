@@ -8,6 +8,8 @@ anyio==4.16.0
     # via
     #   -c requirements.txt
     #   httpx
+ast-grep-cli==0.51.3
+    # via -r requirements-dev.in
 certifi==2026.11.20
     # via
     #   -c requirements.txt
