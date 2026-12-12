@@ -67,9 +67,11 @@ def test_register_then_approve_by_id(fresh_db):
         ("approve", "alice@example.com", "teacher", "dana@example.com"),
         ("mark-emailed", "alice@example.com", "teacher", "dana@example.com"),
     ]
-    assert log[1]["district"] == "Springfield District" and log[1]["subject_name"] == "Dana Diaz"
+    assert log[1]["district"] == "Springfield District"
+    assert log[1]["subject_name"] == "Dana Diaz"
     teacher_actions = admin.get(f"{V1}/admin/validation-log?teachers_only=true").json()
-    assert {e["actor_role"] for e in teacher_actions} == {"teacher"} and len(teacher_actions) == 2
+    assert {e["actor_role"] for e in teacher_actions} == {"teacher"}
+    assert len(teacher_actions) == 2
     assert alice.get(f"{V1}/admin/validation-log").status_code == 403
 
 
@@ -99,7 +101,8 @@ def test_teacher_profile_create_change_and_photo(fresh_db):
         "school": "Lincoln Elementary", "about_me": "Hi", "wishlist": "https://www.amazon.com/hz/wishlist/ls/ADA"})
     assert r.status_code == 201
     page = r.json()
-    assert page["can_edit"] and page["wishlist_url"].endswith("tag=h0mer00mher0-20")
+    assert page["can_edit"]
+    assert page["wishlist_url"].endswith("tag=h0mer00mher0-20")
 
     alice = logged_in("alice@example.com")
     r = alice.post(f"{V1}/me/teacher-profile", json={
@@ -107,7 +110,8 @@ def test_teacher_profile_create_change_and_photo(fresh_db):
     assert r.status_code == 409
 
     r = alice.patch(f"{V1}/me/teacher-profile", json={"about_me": "New bio", "url_id": "alice-adams"})
-    assert r.json()["about_me"] == "New bio" and r.json()["url_id"] == "alice-adams"
+    assert r.json()["about_me"] == "New bio"
+    assert r.json()["url_id"] == "alice-adams"
     assert r.json()["name"] == "Alice Adams"  # untouched
     assert alice.patch(f"{V1}/me/teacher-profile", json={"url_id": "bob5678"}).status_code == 409
     assert alice.patch(f"{V1}/me/teacher-profile", json={"url_id": "no spaces"}).status_code == 400
@@ -119,10 +123,12 @@ def test_teacher_profile_create_change_and_photo(fresh_db):
 
     visitor = helpers.client()
     r = visitor.get(page["image_url"])
-    assert r.content == TINY_PNG and r.headers["content-type"] == "image/png"
+    assert r.content == TINY_PNG
+    assert r.headers["content-type"] == "image/png"
     assert r.headers["cache-control"] == "public, max-age=3600"
     again = visitor.get(page["image_url"], headers={"If-None-Match": r.headers["etag"]})
-    assert again.status_code == 304 and again.content == b""
+    assert again.status_code == 304
+    assert again.content == b""
 
     r = alice.put(f"{V1}/me/teacher-profile/image", files={"image": ("me.png", b"not an image", "image/png")})
     assert r.status_code == 400
@@ -197,7 +203,8 @@ def test_admin_accounts(fresh_db):
         f"{V1}/admin/users/bob@example.com", headers={"X-Admin-Secret": "test-admin-secret"}).status_code == 403
 
     r = admin.post(f"{V1}/admin/reports/teacher-list", json={"state": "Illinois"})
-    assert r.status_code == 200 and r.content.startswith(b"%PDF")
+    assert r.status_code == 200
+    assert r.content.startswith(b"%PDF")
 
 
 def test_contact(outbox):
@@ -222,5 +229,6 @@ def test_old_paths_are_logged(caplog):
 
 def test_old_partner_slugs_open_the_homepage_banner():
     r = helpers.client().get("/seattlewolf")
-    assert r.status_code == 307 and r.headers["location"] == "/?partner=seattlewolf"
+    assert r.status_code == 307
+    assert r.headers["location"] == "/?partner=seattlewolf"
     assert helpers.client().get("/robots.txt").text.startswith("User-agent: *")

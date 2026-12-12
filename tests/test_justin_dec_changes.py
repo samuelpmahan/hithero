@@ -34,7 +34,8 @@ def test_admin_adds_a_school_once(fresh_db):
     r = admin.post("/admin/add_school/", data=SCHOOL)
     assert r.json() == {"message": "Added 'NEW ELEMENTARY' under 'SPRINGFIELD DISTRICT' (SANGAMON, Illinois)."}
     r = admin.post("/admin/add_school/", data=SCHOOL)
-    assert r.status_code == 400 and r.json()["detail"].endswith("already exists.")
+    assert r.status_code == 400
+    assert r.json()["detail"].endswith("already exists.")
     assert "NEW ELEMENTARY" in helpers.client().get("/api/get_schools/Illinois/SANGAMON/SPRINGFIELD DISTRICT").json()
 
 

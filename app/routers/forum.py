@@ -3,7 +3,6 @@
 The rules (HTML cleaning, vote counting, who may edit what) live in
 services/forum.py; the queries in repositories/forum.py.
 """
-from typing import List, Optional
 
 from fastapi import APIRouter, Depends, Form, Path, Request, Response, status
 from sqlalchemy.orm import Session
@@ -41,13 +40,13 @@ def handle_post_vote(post_id: int, vote_data: VoteInput, user: CurrentUser = Dep
 
 @router.post("/forum/posts/{post_id}/comment", dependencies=[OLD_PATH], summary="Add a new comment to a specific post")
 @limiter.limit("5/minute")
-def add_comment_to_post(request: Request, post_id: int, content: str = Form(...), parent_comment_id: Optional[int] = Form(None), user: CurrentUser = Depends(require_login), db: Session = Depends(get_db)):
+def add_comment_to_post(request: Request, post_id: int, content: str = Form(...), parent_comment_id: int | None = Form(None), user: CurrentUser = Depends(require_login), db: Session = Depends(get_db)):
     post = forum.get_post(db, post_id)
     forum.check_parent_comment(db, parent_comment_id)
     return forum.add_comment(db, post, user.id, content, parent_comment_id)
 
 @router.get("/forum/comments/{post_id}/", dependencies=[OLD_PATH])
-def get_comments_for_post(post_id: int = Path(..., gt=0), db: Session = Depends(get_db)) -> List[dict]:
+def get_comments_for_post(post_id: int = Path(..., gt=0), db: Session = Depends(get_db)) -> list[dict]:
     """A post's comments, newest first."""
     forum.get_post(db, post_id)
     return [model_to_dict(comment) for comment in forum_repo.list_comments(db, post_id)]

@@ -55,4 +55,5 @@ def test_a_failing_job_is_logged_not_raised(monkeypatch, caplog):
     monkeypatch.setattr(jobs, "SessionLocal", FakeSession)
     monkeypatch.setitem(jobs.JOBS, "broken", broken)
     assert jobs.run_job("broken") is False
-    assert "Job broken failed" in caplog.text and "boom" in caplog.text
+    assert "Job broken failed" in caplog.text
+    assert "boom" in caplog.text

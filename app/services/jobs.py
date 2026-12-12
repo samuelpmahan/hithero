@@ -8,7 +8,6 @@ vanishing in a background thread.
 A cron service starts them through POST /api/v1/internal/jobs/{name} (see
 routers/internal.py). The job names are the keys of JOBS.
 """
-import datetime
 import logging
 import time
 
@@ -23,6 +22,7 @@ from app.services.emailer import (
     send_validation_reminder_email,
 )
 from app.services.teachers import fetch_teacher_for_tod
+from app.utils import utcnow
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +32,7 @@ def teacher_of_the_day(db: Session) -> str:
     chosen = fetch_teacher_for_tod(db)
     if not chosen:
         return "no teachers to choose from"
-    teachers.stamp_teacher_of_the_day(db, chosen.id, datetime.datetime.utcnow())
+    teachers.stamp_teacher_of_the_day(db, chosen.id, utcnow())
     db.commit()
     email = users.email_by_id(db, chosen.regUserID)
     if not email:

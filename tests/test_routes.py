@@ -53,7 +53,7 @@ def test_routes_match_golden():
 
     missing = sorted(set(expected) - set(actual))
     added = sorted(set(actual) - set(expected))
-    assert not missing and not added, (
+    assert (missing, added) == ([], []), (
         "Routes differ from tests/golden/routes.txt.\n"
         f"Missing (in golden, not in app): {missing}\n"
         f"Added (in app, not in golden): {added}\n"

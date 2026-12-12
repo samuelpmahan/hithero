@@ -38,7 +38,7 @@ PROMO_TITLE = "Working together to serve our communities!"
 
 def current_year() -> int:
     """The footer's copyright year (tests pin it, so saved pages don't change on Jan 1)."""
-    return datetime.date.today().year
+    return datetime.datetime.now(datetime.UTC).year
 
 
 def render(request: Request, page: str, user: CurrentUser | None, status_code: int = 200, **context):

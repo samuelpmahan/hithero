@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.models import TeacherList
 from app.repositories import teachers
+from app.utils import utcnow
 
 # A teacher is featured again only after this long, unless everyone has been.
 TOD_REPEAT_AFTER = datetime.timedelta(days=90)
@@ -24,7 +25,7 @@ def fetch_teacher_for_tod(db: Session) -> TeacherList | None:
     This used to loop "while True" over random picks, which never returned
     once every teacher had been featured recently and hung the daily job.
     """
-    return teachers.pick_teacher_of_the_day(db, datetime.datetime.utcnow() - TOD_REPEAT_AFTER)
+    return teachers.pick_teacher_of_the_day(db, utcnow() - TOD_REPEAT_AFTER)
 
 
 # Background picture for a teacher page header, by state (was in teacher.html).

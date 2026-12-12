@@ -54,7 +54,9 @@ def send_templated_email(recipient_email: str, subject: str, recipient_name: str
     message_body is our own text with {placeholders}; **values fill them.
     plain_message replaces the default plain text ("Dear <name>, <body>, <closing>").
     """
-    html_body = Markup(message_body).format(**values)  # escapes the values, not our text
+    # noqa S704: message_body is always our own text (a literal at each call site below);
+    # Markup(template).format() escapes the values. Never Markup(text.format(...)) or Markup(f"...").
+    html_body = Markup(message_body).format(**values)  # noqa: S704
     html_message = _templates.get_template("base.html").render(
         recipient_name=recipient_name, message_body=html_body
     )

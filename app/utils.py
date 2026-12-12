@@ -1,4 +1,5 @@
 """Small general-purpose helpers: links to the site, reCAPTCHA verification and model serialization."""
+import datetime
 import logging
 
 import requests
@@ -6,6 +7,12 @@ import requests
 from app.config import settings
 
 logger = logging.getLogger(__name__)
+
+
+def utcnow() -> datetime.datetime:
+    """Now in UTC, without tzinfo: the database's datetime columns hold naive UTC.
+    Use this, not datetime.utcnow() (deprecated) or datetime.now() (server-local time)."""
+    return datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
 
 
 def site_url(path: str) -> str:

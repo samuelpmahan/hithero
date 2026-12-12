@@ -28,7 +28,9 @@ def test_cookie_is_lax_secure_httponly_and_lasts_a_week(fresh_db):
     c = helpers.client()
     r = c.post(f"{V1}/auth/login", json={"email": "alice@example.com", "password": SEED_PASSWORD})
     cookie = r.headers["set-cookie"].lower()
-    assert "samesite=lax" in cookie and "secure" in cookie and "httponly" in cookie
+    assert "samesite=lax" in cookie
+    assert "secure" in cookie
+    assert "httponly" in cookie
     assert f"max-age={7 * 24 * 60 * 60}" in cookie
 
 
@@ -135,7 +137,8 @@ def test_new_passwords_need_eight_characters(fresh_db):
     c = logged_in("alice@example.com")
     r = c.put(f"{V1}/me/password", json={"old_password": SEED_PASSWORD, "new_password": "short",
                                          "new_password_confirmed": "short"})
-    assert r.status_code == 400 and "8 characters" in r.json()["detail"]
+    assert r.status_code == 400
+    assert "8 characters" in r.json()["detail"]
     r = helpers.client().post(f"{V1}/auth/register", json={
         "name": "Dana Diaz", "email": "dana@example.com", "phone_number": "5551112222",
         "password": "short", "confirm_password": "short", "state": "Illinois", "county": "Sangamon",
