@@ -17,7 +17,7 @@ async function initLocationPicker(selectors, options = {}) {
         const sel = selectors[level];
         els[level] = typeof sel === 'string' ? document.querySelector(sel) : sel;
     }
-    const placeholder = (level) => `Select ${level === 'state' ? 'a state' : 'a ' + level}`;
+    const placeholder = (level) => `Select ${level === 'state' ? 'a state' : `a ${level}`}`;
 
     function reset(level) {
         const el = els[level];
@@ -34,9 +34,9 @@ async function initLocationPicker(selectors, options = {}) {
         const params = { has_teachers: options.onlyWithTeachers ? 'true' : undefined };
         for (const above of levels.slice(0, index)) params[above] = els[above].value;
         reset(level);
-        const names = await api.get(`/locations/${plural[level]}` + apiQuery(params));
+        const names = await api.get(`/locations/${plural[level]}${apiQuery(params)}`);
         for (const name of names) els[level].appendChild(new Option(name, name));
-        const wanted = options.selected && options.selected[level];
+        const wanted = options.selected?.[level];
         if (wanted && names.includes(wanted)) els[level].value = wanted;
     }
 

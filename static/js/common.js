@@ -108,7 +108,7 @@ function animateCount(el, target, duration, isDecimal) {
     const step = (ts) => {
         if (!start) start = ts;
         const progress = Math.min((ts - start) / duration, 1);
-        const ease = 1 - Math.pow(1 - progress, 3);
+        const ease = 1 - (1 - progress) ** 3;
         const val = ease * target;
         el.textContent = isDecimal ? val.toFixed(1) : Math.round(val).toLocaleString();
         if (progress < 1) requestAnimationFrame(step);

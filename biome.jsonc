@@ -1,0 +1,18 @@
+// Biome: the browser-script linter (tools/lint.sh runs it; a pinned binary, no Node).
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "files": { "includes": ["static/js/**/*.js"] },
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "correctness": {
+        // Page scripts define functions that templates call from onclick="...", which Biome
+        // can't see. tests/test_structure.py checks every onclick names a real function.
+        "noUnusedVariables": "off"
+      }
+    }
+  }
+}

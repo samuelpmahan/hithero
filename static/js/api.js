@@ -25,16 +25,16 @@ async function apiRequest(method, path, body, headers = {}) {
         options.headers['Content-Type'] = 'application/json';
         options.body = JSON.stringify(body);
     }
-    const response = await fetch('/api/v1' + path, options);
+    const response = await fetch(`/api/v1${path}`, options);
     if (response.status === 401 && !path.startsWith('/auth/')) {
-        window.location.href = '/login?next=' + encodeURIComponent(window.location.pathname + window.location.search);
+        window.location.href = `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
         throw new ApiError(401, 'Please log in.');
     }
     if (response.status === 204) return null;
     const type = response.headers.get('content-type') || '';
     const data = type.includes('application/json') ? await response.json() : await response.blob();
     if (!response.ok) {
-        const detail = data && data.detail;
+        const detail = data?.detail;
         // A 422 lists each bad field: [{loc, msg}, ...].
         const message = typeof detail === 'string' ? detail
             : Array.isArray(detail) ? detail.map((d) => d.msg).join('; ') : response.statusText;
@@ -46,7 +46,7 @@ async function apiRequest(method, path, body, headers = {}) {
 // Builds "?a=1&b=2", leaving out empty values.
 function apiQuery(params) {
     const pairs = Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '');
-    return pairs.length ? '?' + new URLSearchParams(pairs).toString() : '';
+    return pairs.length ? `?${new URLSearchParams(pairs).toString()}` : '';
 }
 
 const api = {

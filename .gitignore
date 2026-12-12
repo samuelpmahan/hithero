@@ -11,3 +11,4 @@ sql_query/
 venv/
 static/css/site.css
 .ruff_cache/
+.tools/
