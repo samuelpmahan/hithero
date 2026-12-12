@@ -20,15 +20,15 @@
             </ul>
         </section>
 
-        <section class='bg-white p-8 rounded-lg shadow-md mb-8 text-gray-800'>
+        <section class="bg-white p-8 rounded-lg shadow-md mb-8 text-gray-800">
             <h2 class="text-3xl font-bold text-green-800 mb-4">Website Terms and Conditions</h2>
-            <button id="termsButton" onclick="openTermsConditions()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Terms and Conditions</button>
+            <button type="button" id="termsButton" onclick="openTermsConditions()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Terms and Conditions</button>
         </section>
 
         <div id="termsConditionsModal" class="modal hidden">
             <div class="modal-content">
                 <span class="close" onclick="closeTermsConditions()">&times;</span>
-                <iframe src="/terms" width="100%" height="500px" class="border-none"></iframe>
+                <iframe src="/terms" title="Terms and Conditions" width="100%" height="500px" class="border-none"></iframe>
             </div>
         </div>
 
@@ -83,6 +83,7 @@
                     <p class="text-base leading-relaxed text-gray-600 mt-2">Coming from a family of educators, teaching is my passion. Supporting teachers, and by extension students, through this organization is a good way for me to get involved with the greater community.</p>
                     <p class="text-base leading-relaxed text-gray-600 mt-2">Outside of school, you can find me swimming, lifting, at trivia or karaoke nights, or playing music and video games with friends and colleagues. I look forward to being involved with Homeroom Heroes!</p>
                 </div>
+            </div>
         </section>
     </main>
 {% endblock %}

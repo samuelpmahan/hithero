@@ -2,8 +2,9 @@
   "contact_us": {
     "html": [
       "<!DOCTYPE html>",
-      "<html>",
+      "<html lang=\"en\">",
       "<head>",
+      "    <title>Homeroom Heroes</title>",
       "    <style>",
       "        body { font-family: 'Arial', sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }",
       "        .container { max-width: 600px; margin: 20px auto; padding: 20px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }",
@@ -47,8 +48,9 @@
   "password_reset": {
     "html": [
       "<!DOCTYPE html>",
-      "<html>",
+      "<html lang=\"en\">",
       "<head>",
+      "    <title>Homeroom Heroes</title>",
       "    <style>",
       "        body { font-family: 'Arial', sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }",
       "        .container { max-width: 600px; margin: 20px auto; padding: 20px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }",
@@ -94,8 +96,9 @@
   "pending_validation": {
     "html": [
       "<!DOCTYPE html>",
-      "<html>",
+      "<html lang=\"en\">",
       "<head>",
+      "    <title>Homeroom Heroes</title>",
       "    <style>",
       "        body { font-family: 'Arial', sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }",
       "        .container { max-width: 600px; margin: 20px auto; padding: 20px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }",
@@ -153,8 +156,9 @@
   "profile_reminder": {
     "html": [
       "<!DOCTYPE html>",
-      "<html>",
+      "<html lang=\"en\">",
       "<head>",
+      "    <title>Homeroom Heroes</title>",
       "    <style>",
       "        body { font-family: 'Arial', sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }",
       "        .container { max-width: 600px; margin: 20px auto; padding: 20px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }",
@@ -197,8 +201,9 @@
   "registration": {
     "html": [
       "<!DOCTYPE html>",
-      "<html>",
+      "<html lang=\"en\">",
       "<head>",
+      "    <title>Homeroom Heroes</title>",
       "    <style>",
       "        body { font-family: 'Arial', sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }",
       "        .container { max-width: 600px; margin: 20px auto; padding: 20px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }",
@@ -240,8 +245,9 @@
   "teacher_of_the_day": {
     "html": [
       "<!DOCTYPE html>",
-      "<html>",
+      "<html lang=\"en\">",
       "<head>",
+      "    <title>Homeroom Heroes</title>",
       "    <style>",
       "        body { font-family: 'Arial', sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }",
       "        .container { max-width: 600px; margin: 20px auto; padding: 20px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }",
@@ -283,8 +289,9 @@
   "validation": {
     "html": [
       "<!DOCTYPE html>",
-      "<html>",
+      "<html lang=\"en\">",
       "<head>",
+      "    <title>Homeroom Heroes</title>",
       "    <style>",
       "        body { font-family: 'Arial', sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }",
       "        .container { max-width: 600px; margin: 20px auto; padding: 20px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }",
@@ -326,8 +333,9 @@
   "validation_reminder": {
     "html": [
       "<!DOCTYPE html>",
-      "<html>",
+      "<html lang=\"en\">",
       "<head>",
+      "    <title>Homeroom Heroes</title>",
       "    <style>",
       "        body { font-family: 'Arial', sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }",
       "        .container { max-width: 600px; margin: 20px auto; padding: 20px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }",

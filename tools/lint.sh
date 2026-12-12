@@ -70,6 +70,7 @@ if [[ $# -eq 0 ]]; then
     need zizmor && run zizmor --offline --quiet .
     need actionlint && run actionlint
     need biome && run "$BIOME" lint --error-on-warnings
+    need djlint && run djlint app/templates --lint --quiet
 else
     for f in "$@"; do
         case "$f" in
@@ -80,6 +81,7 @@ else
         esac
         case "$f" in
             static/js/*.js) need biome && run "$BIOME" lint --error-on-warnings "$f" ;;
+            app/templates/*.html) need djlint && run djlint "$f" --lint --quiet ;;
             tools/ast-grep/*|sgconfig.yml) need ast-grep && run ast-grep test --skip-snapshot-tests ;;
             .github/workflows/*) need zizmor && run zizmor --offline --quiet "$f"
                                  need actionlint && run actionlint "$f" ;;

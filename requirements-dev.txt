@@ -17,6 +17,18 @@ certifi==2026.11.20
     #   -c requirements.txt
     #   httpcore
     #   httpx
+click==8.5.1
+    # via
+    #   -c requirements.txt
+    #   djlint
+cssbeautifier==2.0.3
+    # via djlint
+djlint==1.54.8
+    # via -r requirements-dev.in
+editorconfig==0.17.1
+    # via
+    #   cssbeautifier
+    #   jsbeautifier
 greenlet==3.5.6
     # via
     #   -c requirements.txt
@@ -36,10 +48,18 @@ idna==3.20
     #   httpx
 iniconfig==2.3.1
     # via pytest
+jsbeautifier==2.0.3
+    # via
+    #   cssbeautifier
+    #   djlint
+json5==0.17.3
+    # via djlint
 packaging==26.3
     # via
     #   -c requirements.txt
     #   pytest
+pathspec==1.1.1
+    # via djlint
 playwright==1.66.0
     # via pytest-playwright
 pluggy==1.7.0
@@ -54,6 +74,10 @@ pytest-playwright==0.10.0
     # via -r requirements-dev.in
 python-slugify==9.2.1
     # via pytest-playwright
+pyyaml==6.0.4
+    # via djlint
+regex==2026.12.10
+    # via djlint
 ruff==0.17.7
     # via -r requirements-dev.in
 text-unidecode==1.3
