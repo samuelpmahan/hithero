@@ -581,7 +581,7 @@
     "status": 200
   },
   "page_teacher_own": {
-    "body": "sha256:8a649a4e42d0dfd6ce43bc316da901e62ad10b579fa02f7aa9d113f91fb53870",
+    "body": "sha256:58525d6346f077949583a57d5e6e0eebc1ce4e3f99542c727d65918c705fccde",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -727,6 +727,20 @@
     "location": null,
     "session": {},
     "status": 200
+  },
+  "school_page": {
+    "body": "sha256:71cca4a6ac906b1244bc2c177859cdb5b1586ca54231c43208d2fe909b67d963",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 200
+  },
+  "school_redirect_or_missing": {
+    "body": "sha256:9602d923b6099d165d0f0c7f18b51dc6ff1a1d6280d33f94209d651c4c5365ce",
+    "content_type": "text/html; charset=utf-8",
+    "location": null,
+    "session": {},
+    "status": 404
   },
   "sgo_admin_states": {
     "body": [
@@ -947,7 +961,7 @@
     "status": 200
   },
   "sitemap_xml": {
-    "body": "sha256:1d744b4c8740d5a2f2719cd5d9400a5767db35a59f4fbdbca5cf48313c68063d",
+    "body": "sha256:06054951f2bcae9daa22a9708caa0d3bd1aa1986a373c67d4017bdf0d2c5e316",
     "content_type": "application/xml",
     "location": null,
     "session": {},
@@ -1018,7 +1032,7 @@
     "status": 200
   },
   "teacher_page": {
-    "body": "sha256:c01f010dbd3a8d072a7df79834b4b73326f6dbf4d780f81820b69fd4906d2d08",
+    "body": "sha256:2a3b6b66f1e4c1ae115cad06c598c61f7cd3fd125e563b75fd90998c9d10a4ea",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
@@ -1032,7 +1046,7 @@
     "status": 404
   },
   "teacher_page_owner_welcome": {
-    "body": "sha256:beffdcfc4596e1baa01b93a8d36d89e63a06d7103385f88387f2919d92a99b84",
+    "body": "sha256:3a467eae90e8dcd54957d876cc63951610bcd9ce8ef4c99c3bbdf7be532c1ce4",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {

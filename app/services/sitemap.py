@@ -9,8 +9,8 @@ from xml.sax.saxutils import escape
 
 from sqlalchemy.orm import Session
 
-from app.repositories import forum, teachers
-from app.utils import site_url
+from app.repositories import forum, schools, teachers
+from app.utils import school_path, site_url
 
 # (path, changefreq, priority) for the public pages.
 PUBLIC_PAGES = [
@@ -33,6 +33,8 @@ def _url(path: str, changefreq: str, priority: str) -> str:
 def build(db: Session) -> str:
     urls = [_url(*page) for page in PUBLIC_PAGES]
     urls += [_url(f"/teacher/{url_id}", "weekly", "0.7") for url_id in teachers.all_url_ids(db)]
+    # Only schools with at least one teacher page: an empty school page is thin content (and noindex).
+    urls += [_url(school_path(school_id, name), "weekly", "0.6") for school_id, name in schools.with_teachers(db)]
     urls += [_url(f"/forum/posts/{post_id}", "weekly", "0.3") for post_id in forum.post_ids(db)]
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

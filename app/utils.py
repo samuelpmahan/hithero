@@ -1,5 +1,6 @@
 """Small general-purpose helpers: links to the site, reCAPTCHA verification and model serialization."""
 import logging
+import re
 
 import requests
 
@@ -11,6 +12,17 @@ logger = logging.getLogger(__name__)
 def site_url(path: str) -> str:
     """Full https link to a page on the site, e.g. site_url("/pages/login.html")."""
     return f"{settings.base_url}{path}"
+
+
+def slug(text: str, max_length: int = 60) -> str:
+    """Lowercase words joined by hyphens, for readable links: "St. Mary's School" -> "st-mary-s-school"."""
+    return re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")[:max_length].rstrip("-")
+
+
+def school_path(school_id: int, school_name: str) -> str:
+    """A school page's address: the id finds the school, the name is for people and search engines."""
+    name = slug(school_name)
+    return f"/schools/{school_id}-{name}" if name else f"/schools/{school_id}"
 
 
 def teacher_url(url_id: str) -> str:

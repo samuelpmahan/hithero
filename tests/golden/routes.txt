@@ -91,6 +91,7 @@ GET /promo/get_promo_info/
 GET /register
 GET /reset-password
 GET /robots.txt
+GET /schools/{school_ref}
 GET /sitemap.xml
 GET /teacher/{url_id}
 GET /teacher/{url_id}/flyer

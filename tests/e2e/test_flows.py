@@ -194,3 +194,13 @@ def test_new_teacher_gets_a_share_kit(page, issues, site_url):
     assert "Alice Adams" in page.inner_text("#flyer")
     assert page.evaluate("document.querySelector('#flyer img').naturalWidth") > 0
     assert issues.unexpected(KNOWN) == []
+
+
+def test_teacher_page_leads_to_its_school(page, issues, site_url):
+    """From a teacher's page, the school name goes to every teacher at that school, each with a wishlist button."""
+    page.goto(site_url + "/teacher/alice1234", wait_until="networkidle")
+    page.click("#school-name a")
+    page.wait_for_url(site_url + "/schools/1-lincoln-elementary")
+    assert page.locator("#school-teachers li").count() == 2
+    assert page.locator("#school-teachers a[href^='https://www.amazon.com/']").count() == 2
+    assert issues.unexpected(KNOWN) == []

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "partials/wishlist.html" import wishlist_button %}
+{#- A school's page, drawn by the server: every teacher there with their wishlist
+    button. Context: school, teachers (url_id, name, wishlist_url, image_url), canonical_url. -#}
+{% block title %}Teachers at {{ school.school_name }} - Homeroom Heroes{% endblock %}
+{% block description %}Support teachers at {{ school.school_name }} ({{ school.district }}, {{ school.state }}): send something from their classroom wishlists.{% endblock %}
+{% block head %}
+    <meta property="og:title" content="Teachers at {{ school.school_name }} - Homeroom Heroes">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+{% endblock %}
+{% block content %}
+<main class="container mx-auto px-4 py-8">
+    <section class="bg-white text-gray-900 max-w-4xl mx-auto p-8 rounded-lg shadow-xl mb-8 text-center">
+        <h1 id="school-name" class="text-4xl font-bold text-green-800 mb-2">{{ school.school_name }}</h1>
+        <p id="school-location" class="text-lg font-semibold">{{ school.district }} · {{ school.county }}, {{ school.state }}</p>
+    </section>
+
+    {% if teachers %}
+    <section class="max-w-4xl mx-auto">
+        <h2 class="text-2xl font-bold mb-2 text-center">Teachers at {{ school.school_name }}</h2>
+        <p class="text-sm text-gray-300 mb-6 text-center">Wishlist buttons open Amazon. As an Amazon Associate, Homeroom Heroes earns from qualifying purchases.</p>
+        <ul id="school-teachers" class="grid gap-4 sm:grid-cols-2">
+            {% for teacher in teachers %}
+            <li class="bg-white text-gray-900 rounded-lg shadow-md p-4 flex items-center gap-4">
+                <img src="{{ teacher.image_url or '/static/images/apple.jpg' }}" alt="Photo of {{ teacher.name }}" class="w-16 h-16 object-cover rounded-full border-2 border-green-500 flex-shrink-0" loading="lazy">
+                <div class="min-w-0">
+                    <a href="/teacher/{{ teacher.url_id }}" class="block text-xl font-bold text-green-800 hover:underline break-words">{{ teacher.name }}</a>
+                    {{ wishlist_button(teacher.wishlist_url, "Shop wishlist", big=False, note=False) }}
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% else %}
+    <section id="school-empty" class="bg-white text-gray-900 max-w-2xl mx-auto p-8 rounded-lg shadow-md text-center">
+        <p class="text-xl font-semibold mb-2">No teacher pages here yet.</p>
+        <p class="text-lg">Know a teacher at {{ school.school_name }}? Send them <a href="/register" class="text-green-700 underline">helpteachers.net</a> so families can find their wishlist.</p>
+    </section>
+    {% endif %}
+</main>
+{% endblock %}
