@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Every linter, one entry point. Each failure message names the fix.
 #
-#   tools/lint.sh             the whole repo (CI runs this; a failure blocks the deploy)
+#   tools/lint.sh             the whole repo, plus a vulnerability check of requirements.txt
+#                             (CI runs this; a failure blocks the deploy)
 #   tools/lint.sh FILE...     only these files (quick check while editing)
 #   tools/lint.sh --hook      Claude Code post-edit hook (.claude/settings.json): reads the
 #                             edit event on stdin, lints that file, and exits 2 on problems
@@ -71,6 +72,8 @@ if [[ $# -eq 0 ]]; then
     need actionlint && run actionlint
     need biome && run "$BIOME" lint --error-on-warnings
     need djlint && run djlint app/templates --lint --quiet
+    # Known vulnerabilities in the pinned packages (asks the PyPI/OSV database, so whole-repo runs only).
+    need pip-audit && run pip-audit --requirement requirements.txt --progress-spinner off
 else
     for f in "$@"; do
         case "$f" in
