@@ -6,7 +6,7 @@ services/profiles.py and the queries in repositories/teachers.py.
 import base64
 
 from fastapi.responses import RedirectResponse
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
@@ -221,6 +221,14 @@ def _page(teacher: TeacherList, viewer_id: int | None) -> dict:
 def list_teachers(state: str, county: str | None = None, district: str | None = None, school: str | None = None, db: Session = Depends(get_db)):
     """Teachers with a page in this state (and county, district, school if given). Empty list if none."""
     return [_card(t, has_image=bool(t.has_image)) for t in teachers.cards(db, state, county, district, school)]
+
+
+@router.get("/api/v1/teachers/search", response_model=list[TeacherCard])
+def search_teachers(q: str = Query(..., min_length=2, max_length=80), db: Session = Depends(get_db)):
+    """Teachers matching what a donor types: part of a teacher's name, school, district, county or
+    state, words in any order ("smith lincoln"). At most 20, by name. (Before /teachers/{url_id}.)"""
+    words = q.split()[:5]
+    return [_card(t, has_image=bool(t.has_image)) for t in teachers.find_cards(db, words)]
 
 
 @router.get("/api/v1/teachers/featured", response_model=TeacherCard)
