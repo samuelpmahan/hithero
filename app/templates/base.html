@@ -64,7 +64,7 @@
                     <a id="forumButton" class="listButton block" href="/forum">Forum</a>
                     <a id="validationButton" class="listButton block" href="/validation">Validation</a>
                     {% if user.role == "admin" %}<a id="adminButton" class="listButton block" href="/admin">Admin</a>{% endif %}
-                    <button id="logoutButton" class="listButton block" onclick="logout()">Logout</button>
+                    <button type="button" id="logoutButton" class="listButton block" onclick="logout()">Logout</button>
                     {% endif %}
                 </div>
             </div>

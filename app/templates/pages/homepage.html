@@ -27,7 +27,7 @@
             <div class="absolute inset-0 bg-black opacity-50 rounded-lg"></div> <div class="relative z-10 text-center p-4">
                 <h2 class="text-4xl md:text-6xl font-extrabold mb-4 drop-shadow-lg">Support Teachers, Empower Futures!</h2>
                 <p class="text-xl md:text-2xl font-light drop-shadow-md mb-8">Connecting generous donors with teachers in need of classroom supplies.</p>
-                <button onclick="redirectTo('/donate')" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-lg">
+                <button type="button" onclick="redirectTo('/donate')" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-lg">
                     Find Teachers to Support
                 </button>
             </div>
@@ -104,7 +104,7 @@
                         </div>
                         <a href="/teacher/{{ featured.url_id }}" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md mt-4">View Teacher of the Day</a>
                         {% else %}
-                        <p class='text-red-500'>Unable to fetch teacher of the day. We are sorry.</p>
+                        <p class="text-red-500">Unable to fetch teacher of the day. We are sorry.</p>
                         {% endif %}
                     </div>
                 </div>
@@ -115,7 +115,7 @@
                 <div class="absolute inset-0 bg-black opacity-50 rounded-lg"></div> <div class="relative z-10">
                     <h2 class="text-3xl font-bold text-white mb-4">Are You a Teacher?</h2>
                     <p class="text-lg leading-relaxed mb-6 text-white">If you're an educator in need of support, register to create your profile.</p>
-                    <button onclick="redirectTo('/register')" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
+                    <button type="button" onclick="redirectTo('/register')" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
                         Register
                     </button>
                 </div>
@@ -126,7 +126,7 @@
                 <div class="absolute inset-0 bg-black opacity-50 rounded-lg"></div> <div class="relative z-10">
                     <h2 class="text-3xl font-bold text-white mb-4">Donate Directly to Us</h2>
                     <p class="text-lg leading-relaxed mb-6 text-white">Click the button below if you would like to make a direct donation to Homeroom Heroes:</p>
-                    <button onclick="redirectTo('https://www.paypal.com/donate/?hosted_button_id=B8NRR79ZEV2PS')" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
+                    <button type="button" onclick="redirectTo('https://www.paypal.com/donate/?hosted_button_id=B8NRR79ZEV2PS')" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
                         Donate
                     </button>
                 </div>
@@ -137,7 +137,7 @@
                 <div class="absolute inset-0 bg-black opacity-50 rounded-lg"></div> <div class="relative z-10">
                     <h2 class="text-3xl font-bold text-white mb-4">Find a Random Teacher</h2>
                     <p class="text-lg leading-relaxed mb-6 text-white">Discover a teacher at random and make a positive impact on their classroom.</p>
-                    <button onclick="randomTeacher()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
+                    <button type="button" onclick="randomTeacher()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
                         Find Random Teacher
                     </button>
                     <div id="randomTeacherInfo" class="flex flex-col items-center justify-center mt-6"></div>

@@ -7,4 +7,5 @@ ruff
 ast-grep-cli
 zizmor
 actionlint-py
+djlint
 pytest-playwright

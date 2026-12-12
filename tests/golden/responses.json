@@ -7,7 +7,7 @@
     "status": 200
   },
   "check_access_admin": {
-    "body": "sha256:0e635c9fb970cb16c9d56c858ea47ef7629758d9f10d835dc5f39b472d5d1c77",
+    "body": "sha256:82e42d1ba5cdcf981f139b02558d54eb393e6b9d7d18bd608b53dc35447d0909",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -37,7 +37,7 @@
     "status": 403
   },
   "check_access_other_page": {
-    "body": "sha256:0da14deb5c9cc6d70cb63328192559208c5eee4718df82b72b028beee6a7aa1b",
+    "body": "sha256:b684434e3f9fc31eccccac6e2de72adf1ce07c4fc127e1120552136c753b10b0",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -363,14 +363,14 @@
     "status": 302
   },
   "page_about": {
-    "body": "sha256:1d5c5e718beb5964ac4596f4d85b56e69f6c90e107b7c872211863d64cd0e530",
+    "body": "sha256:80a3ef6a5e3c461dca8074a5ae8a7ca36c986d9eec9c1dea0986ae250f1bb1a9",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
     "status": 200
   },
   "page_admin_admin": {
-    "body": "sha256:e7c1688f17eb95a53c3abf370caeca548d2c35699341c27ecbf2133852d14eee",
+    "body": "sha256:6cabe450e2807758c4745efe85852ac9283dbc5d27e19edb47995b4602d7e736",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -382,7 +382,7 @@
     "status": 200
   },
   "page_admin_teacher": {
-    "body": "sha256:0da14deb5c9cc6d70cb63328192559208c5eee4718df82b72b028beee6a7aa1b",
+    "body": "sha256:b684434e3f9fc31eccccac6e2de72adf1ce07c4fc127e1120552136c753b10b0",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -408,7 +408,7 @@
     "status": 200
   },
   "page_edit_page": {
-    "body": "sha256:f19f83bd9fb640ed9cc4a9373cf558226e77090cd88f54c3825657382d36daf6",
+    "body": "sha256:4683b0a66b9c12933d0748b9f1b1aab6a2f55ec08e97e518b62c0aed27703c45",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -427,21 +427,21 @@
     "status": 303
   },
   "page_forgot_password": {
-    "body": "sha256:032a0bb65a02e62522c0573adfe5ccb6b272d9d6507a9dc4a86441b4839615b8",
+    "body": "sha256:9c7fd5337872c3d170602e0e143d1712896a4cc128633c711c4d341bbb0e4c94",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
     "status": 200
   },
   "page_forum": {
-    "body": "sha256:2b0ef37308b5ecaefe3fa63606851e7b92942bec2653ac2c88bdf12148686b3b",
+    "body": "sha256:691149b02609068d85ed388b92abe709b0cb4fa57829d02098ccbcb4ea544908",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
     "status": 200
   },
   "page_forum_new": {
-    "body": "sha256:6a2bd973828b3f86546b3bb8f89ff6e2289e96c169617fef1b1a79495e08d2fd",
+    "body": "sha256:5ba2ceb4c70971b7a671daa2e7cb1b2e4a293bd758d74b56f4a1f0073f651c2e",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -453,7 +453,7 @@
     "status": 200
   },
   "page_forum_post": {
-    "body": "sha256:85fc8ff2739493773dec200422bf891e418a5a44198c84f2083aa1c584423718",
+    "body": "sha256:e5c784b614d292d8a1dc3201d5bfad0cbf4c00f224b687ea0f97c460973346ce",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
@@ -467,7 +467,7 @@
     "status": 404
   },
   "page_login": {
-    "body": "sha256:dc393223253a62123de1ea2d1dcad71a1657857f6726d11611c31c717b7dbf90",
+    "body": "sha256:1f319f357432897768d56f5cdbd78d340272554f1a70c40cf602a3c52a0a074f",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
@@ -505,7 +505,7 @@
     "status": 303
   },
   "page_new_page": {
-    "body": "sha256:dcf74bb7ef471a1c217bb508968c9a9913f6c253898ce3a71f33e67a86858656",
+    "body": "sha256:086e3894c11b8414389ae88318dbff4a42c72a69ae91f69b8d72f1c082e4ee9b",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -524,7 +524,7 @@
     "status": 200
   },
   "page_password": {
-    "body": "sha256:3517cd35eb25e6fb7c42238951c8006b7c9d0a8fe960098b6e08d967d24b43b0",
+    "body": "sha256:c0c863b70437a0238e6850fdf7ca2471926b5dfb8480f558d268cca35acc277a",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -550,7 +550,7 @@
     "status": 200
   },
   "page_root_admin": {
-    "body": "sha256:993e33227e287eb6ca1b228deae1c08fc50f089cc30c5bea92fa7640d2c5a294",
+    "body": "sha256:a1fdd4c257011a0cf83d0c9cc64e98414bd68b280b467fcc4e0a30f5a21c31a7",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -562,14 +562,14 @@
     "status": 200
   },
   "page_root_partner": {
-    "body": "sha256:84c2337ed0294e1ec9cd235bb51bd7452acbf9f2bccc21b7264b6540067ed063",
+    "body": "sha256:f474d29d3cec4d50992a3ac4c46a11432994d501a0956d3a200a03bef96552a9",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
     "status": 200
   },
   "page_root_teacher": {
-    "body": "sha256:dfc48c14bc1486d91afa1f16f66905f8d8b77608c250c5bf2279478ae95a942e",
+    "body": "sha256:f8d5c10e84aba2e733c2b6e581225e9f7039293c8ac5261e9eabe5976030057d",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -581,7 +581,7 @@
     "status": 200
   },
   "page_teacher_own": {
-    "body": "sha256:78568833a4312fe7d9af25a231fe83539492cac00d132d6c751bd49c60adc28b",
+    "body": "sha256:057b1e79939d162ec6bf372fe522e917a41680316eb1bfc843aa66ad1db7b683",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -600,7 +600,7 @@
     "status": 200
   },
   "page_validation_teacher": {
-    "body": "sha256:11685563dce8c378cc5d524df0b7fdc630f9ab28e5ea89000231fa7c55e05421",
+    "body": "sha256:90a4b1f680b234ffdfc5f88bcadaa0666ca79d9270e2581411c61c5e80dd5b72",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -722,7 +722,7 @@
     "status": 200
   },
   "root": {
-    "body": "sha256:ad0f7cd97f6a9f74962e7ecaa19f71ca346ab5e9ac82f7f5368c32f645a4bc16",
+    "body": "sha256:7f150f386f0ec11e9d4ceea1c69ddb7955b658eee3153afc8643c7ce758f8925",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
@@ -763,7 +763,7 @@
     "status": 200
   },
   "sgo_admin_states_teacher": {
-    "body": "sha256:0da14deb5c9cc6d70cb63328192559208c5eee4718df82b72b028beee6a7aa1b",
+    "body": "sha256:b684434e3f9fc31eccccac6e2de72adf1ce07c4fc127e1120552136c753b10b0",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -833,7 +833,7 @@
     "status": 200
   },
   "sgo_applications_teacher": {
-    "body": "sha256:0da14deb5c9cc6d70cb63328192559208c5eee4718df82b72b028beee6a7aa1b",
+    "body": "sha256:b684434e3f9fc31eccccac6e2de72adf1ce07c4fc127e1120552136c753b10b0",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -881,7 +881,7 @@
     "status": 200
   },
   "sgo_document_missing": {
-    "body": "sha256:94bd06acbd34d024cb7bc3df4cdf46b239cc1cac4baf5519b6f0b3880ac54c1a",
+    "body": "sha256:5f931313fd20081634b1cecba73c1f2915dfdf4330e57c5d129b36a412ec2b13",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -905,7 +905,7 @@
     "status": 200
   },
   "sgo_document_teacher": {
-    "body": "sha256:0da14deb5c9cc6d70cb63328192559208c5eee4718df82b72b028beee6a7aa1b",
+    "body": "sha256:b684434e3f9fc31eccccac6e2de72adf1ce07c4fc127e1120552136c753b10b0",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -1004,7 +1004,7 @@
     "status": 200
   },
   "teacher_page": {
-    "body": "sha256:1b660250fc6c2127272f4b36fbb0643e41773e180aba8bb4dcc14fe866cf390e",
+    "body": "sha256:b6f3ad957a8242a911e4d755832be2b23e1e101effdaf372e5444ab1cd56ddea",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},

@@ -11,7 +11,7 @@
                     class="flex-grow p-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-green-500 focus:border-green-500"
                     onkeyup="handleSearchFilter(event)">
                 
-                <button onclick="clearSearchFilter()" 
+                <button type="button" onclick="clearSearchFilter()" 
                         class="p-3 bg-gray-600 text-white rounded-lg hover:bg-gray-500 transition duration-200">
                     Clear
                 </button>
@@ -22,19 +22,19 @@
                 
                 <div class="flex flex-wrap sm:space-x-3 gap-2"> 
                     
-                    <button id="sort-date-newest" class="sort-btn bg-green-600 active-sort hover:bg-green-500 text-sm py-2 px-3 md:text-base md:py-2 md:px-4" data-sort="date-newest">
+                    <button type="button" id="sort-date-newest" class="sort-btn bg-green-600 active-sort hover:bg-green-500 text-sm py-2 px-3 md:text-base md:py-2 md:px-4" data-sort="date-newest">
                         Date (Newest)
                     </button>
                     
-                    <button id="sort-date-oldest" class="sort-btn bg-gray-600 hover:bg-gray-500 text-sm py-2 px-3 md:text-base md:py-2 md:px-4" data-sort="date-oldest">
+                    <button type="button" id="sort-date-oldest" class="sort-btn bg-gray-600 hover:bg-gray-500 text-sm py-2 px-3 md:text-base md:py-2 md:px-4" data-sort="date-oldest">
                         Date (Oldest)
                     </button>
                     
-                    <button id="sort-upvotes" class="sort-btn bg-gray-600 hover:bg-gray-500 text-sm py-2 px-3 md:text-base md:py-2 md:px-4" data-sort="upvotes">
+                    <button type="button" id="sort-upvotes" class="sort-btn bg-gray-600 hover:bg-gray-500 text-sm py-2 px-3 md:text-base md:py-2 md:px-4" data-sort="upvotes">
                         Upvotes
                     </button>
                     
-                    <button id="create-post-btn" class="sort-btn bg-indigo-600 hover:bg-indigo-700 text-sm py-2 px-3 md:text-base md:py-2 md:px-4" onclick="redirectTo('/forum/new')">
+                    <button type="button" id="create-post-btn" class="sort-btn bg-indigo-600 hover:bg-indigo-700 text-sm py-2 px-3 md:text-base md:py-2 md:px-4" onclick="redirectTo('/forum/new')">
                         + New Post
                     </button>
                 </div>
@@ -52,7 +52,7 @@
             </div>
 
             <div id="load-more-container" class="mt-8 text-center">
-                <button id="load-more-btn" onclick="loadMorePosts()" 
+                <button type="button" id="load-more-btn" onclick="loadMorePosts()" 
                         class="hidden px-8 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition duration-300">
                     Load 10 More Discussions
                 </button>

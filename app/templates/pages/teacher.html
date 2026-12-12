@@ -18,7 +18,7 @@
 
                 <div class="flex-shrink-0">
                     <img id="teacher-image" src="{{ image_url }}" alt="Photo of {{ teacher.name }}" class="w-48 h-48 object-cover rounded-full border-4 border-green-500 shadow-lg">
-                    <button id="updateImgBtn" class="{% if not can_edit %}hidden {% endif %}mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" onclick="updateImage()">Update Image</button>
+                    <button type="button" id="updateImgBtn" class="{% if not can_edit %}hidden {% endif %}mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" onclick="updateImage()">Update Image</button>
                 </div>
 
                 <div class="text-center">
@@ -47,7 +47,7 @@
         <div class="flex flex-col space-y-4 max-w-md mx-auto">
             <a id="editButton" href="/account/edit-page" class="{% if not can_edit %}hidden {% endif %}block text-center w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Edit Info</a>
             <a id="updateButton" href="/account/password" class="{% if not can_edit %}hidden {% endif %}block text-center w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md">Update Password</a>
-            <button id="shareButton" data-url="{{ share_url }}" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" onclick="shareTeacherPage(this)">Share Page</button>
+            <button type="button" id="shareButton" data-url="{{ share_url }}" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md" onclick="shareTeacherPage(this)">Share Page</button>
         </div>
 
     </main>
