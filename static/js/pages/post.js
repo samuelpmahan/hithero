@@ -184,7 +184,7 @@ async function deleteComment(id, card) {
     }
 }
 
-document.querySelectorAll('[data-vote]').forEach((b) => b.addEventListener('click', () => vote(Number(b.dataset.vote))));
+for (const b of document.querySelectorAll('[data-vote]')) b.addEventListener('click', () => vote(Number(b.dataset.vote)));
 document.getElementById('edit-post-btn')?.addEventListener('click', showPostEditForm);
 document.getElementById('delete-post-btn')?.addEventListener('click', () => showConfirmModal(
     'Confirm Post Deletion',

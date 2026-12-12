@@ -63,9 +63,9 @@ async function loadAuditLog() {
     const body = document.getElementById('auditTableBody');
     const teachersOnly = document.getElementById('auditTeachersOnly').checked;
     try {
-        const rows = await api.get('/admin/validation-log' + apiQuery({ teachers_only: teachersOnly ? 'true' : undefined }));
+        const rows = await api.get(`/admin/validation-log${apiQuery({ teachers_only: teachersOnly ? 'true' : undefined })}`);
         body.replaceChildren(...rows.map((r) => fromTemplate('audit-row', {
-            when: new Date(r.created_at + 'Z').toLocaleString(), action: ACTION_LABEL[r.action] || r.action,
+            when: new Date(`${r.created_at}Z`).toLocaleString(), action: ACTION_LABEL[r.action] || r.action,
             actor: r.actor_email, role: `(${r.actor_role})`, subject: r.subject_name || '', subject_email: r.subject_email,
             school: r.school || '', place: [r.district, r.state].filter(Boolean).join(', '),
         })));
@@ -105,7 +105,7 @@ async function fillAddLevel(level) {
     if (!aboveIsNew && above.every((l) => addValue(l))) {
         const params = Object.fromEntries(above.map((l) => [l, addValue(l)]));
         const plural = { state: 'states', county: 'counties', district: 'districts' }[level];
-        for (const name of await api.get(`/locations/${plural}` + apiQuery(params))) {
+        for (const name of await api.get(`/locations/${plural}${apiQuery(params)}`)) {
             select.appendChild(new Option(name, name));
         }
     }

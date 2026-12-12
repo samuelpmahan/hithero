@@ -34,7 +34,7 @@ function renderPosts(posts) {
     for (let i = 0; i < limit; i++) {
         const post = posts[i];
 
-        const content = post.content.length > 200 ? post.content.substring(0, 200) + '...' : post.content;
+        const content = post.content.length > 200 ? `${post.content.substring(0, 200)}...` : post.content;
         const card = fromTemplate('forum-post-card', {
             title: post.title, upvotes: post.upvote_count || 0, comments: post.comment_count || 0,
             author: post.user_id, date: formatDate(post.created_at), content,
@@ -90,7 +90,7 @@ function filterPostsBySearchTerm(searchTerm) {
  * Filters the displayed posts based on the text input value across ALL posts.
  * This is triggered on key up.
  */
-function handleSearchFilter(event) {
+function handleSearchFilter() {
     const input = document.getElementById('post-search-input');
     const searchTerm = input.value.trim();
     const noResultsMessage = document.getElementById('no-search-results');

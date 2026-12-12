@@ -18,9 +18,9 @@ async function fetchTeachers() {
     none.classList.add('hidden');
     const form = new FormData(document.getElementById('teacher-search-form'));
     try {
-        const teachers = await api.get('/teachers' + apiQuery({
+        const teachers = await api.get(`/teachers${apiQuery({
             state: form.get('state'), county: form.get('county'), district: form.get('district'), school: form.get('school'),
-        }));
+        })}`);
         // Shuffle, so no teacher is always listed first.
         for (let i = teachers.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
