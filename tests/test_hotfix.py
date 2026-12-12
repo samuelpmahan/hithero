@@ -10,6 +10,7 @@ From the repository root:
 """
 import json
 import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -213,23 +214,29 @@ def test_homepage_boxes_show_teacher_fields_as_text(box, loader, monkeypatch):
             return route.fulfill(status=404, content_type="application/json", body="{}")
         return route.fulfill(status=404, body="")  # images, ads, CDNs: not needed
 
-    with sync_playwright() as p:
-        try:
-            # PLAYWRIGHT_CHROMIUM_EXECUTABLE: optional, to use a Chromium that is already installed
-            browser = p.chromium.launch(executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE") or None)
-        except Exception as e:  # browser not installed
-            pytest.skip(f"Chromium not available ({e}); run: python -m playwright install chromium")
-        page = browser.new_page()
-        page.route("**/*", answer)
-        page.goto("https://test.invalid/")
-        if loader:
-            page.wait_for_function("typeof randomTeacher === 'function'")
-            page.evaluate(loader)
-        page.wait_for_function(f"document.querySelector('{box}').innerText.includes('Bold School')")
-        text = page.inner_text(box)
-        html = page.inner_html(box)
-        injected = page.evaluate(f"document.querySelectorAll('{box} b, {box} i, {box} .teacher-details img').length")
-        browser.close()
+    def render():
+        with sync_playwright() as p:
+            try:
+                # PLAYWRIGHT_CHROMIUM_EXECUTABLE: optional, to use a Chromium that is already installed
+                browser = p.chromium.launch(executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE") or None)
+            except Exception as e:  # browser not installed
+                pytest.skip(f"Chromium not available ({e}); run: python -m playwright install chromium")
+            page = browser.new_page()
+            page.route("**/*", answer)
+            page.goto("https://test.invalid/")
+            if loader:
+                page.wait_for_function("typeof randomTeacher === 'function'")
+                page.evaluate(loader)
+            page.wait_for_function(f"document.querySelector('{box}').innerText.includes('Bold School')")
+            seen = (page.inner_text(box), page.inner_html(box),
+                    page.evaluate(f"document.querySelectorAll('{box} b, {box} i, {box} .teacher-details img').length"))
+            browser.close()
+            return seen
+
+    # Own thread: after the browser tests in tests/e2e, pytest-playwright keeps an event loop
+    # running on the main thread, and Playwright's sync API refuses to start inside one.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        text, html, injected = pool.submit(render).result()
 
     assert HOSTILE_TEACHER["name"] in text   # shown to the visitor as typed
     assert "&lt;b&gt;Bold School&lt;/b&gt;" in html
