@@ -40,12 +40,15 @@ def test_find_a_teacher_and_open_their_page(page, issues, site_url):
         page.wait_for_selector(f"{select} option[value='{value}']", state="attached")
         page.select_option(select, value)
     page.click("#submitButton")
-    page.wait_for_selector("#teacherListGrid a", state="attached")
-    names = sorted(page.locator("#teacherListGrid a").all_inner_texts())
+    page.wait_for_selector('#teacherListGrid [data-link="page"]', state="attached")
+    names = sorted(page.locator('#teacherListGrid [data-link="page"]').all_inner_texts())
     assert names == ["Alice Adams", "Bob Brown"]
+    # Each result can go straight to the teacher's Amazon list.
+    wishlists = page.locator('#teacherListGrid [data-link="wishlist"]')
+    assert wishlists.count() == 2 and all("amazon.com" in (w.get_attribute("href") or "") for w in wishlists.all())
 
     with page.expect_navigation(wait_until="networkidle"):
-        page.locator("#teacherListGrid a", has_text="Alice Adams").click()
+        page.locator('#teacherListGrid [data-link="page"]', has_text="Alice Adams").click()
     assert page.url == site_url + "/teacher/alice1234"
     assert page.inner_text("#teacher-name").strip() == "Alice Adams"
     assert "Lincoln Elementary" in page.inner_text("#school-name")
@@ -174,4 +177,20 @@ def test_comment_text_stays_text_when_posted_and_edited(page, issues, site_url):
     page.wait_for_function("[...document.querySelectorAll('.comment-content')].some(e => e.textContent.endsWith(' edited'))")
     assert page.evaluate("document.querySelectorAll('.comment-content b, .comment-content img').length") == 0
     assert page.evaluate("window.__xss") is None
+    assert issues.unexpected(KNOWN) == []
+
+
+def test_new_teacher_gets_a_share_kit(page, issues, site_url):
+    """Right after creating a page (create.js adds ?welcome=1) the owner sees the share kit:
+    copy buttons that work, a QR code that loads and a flyer to print."""
+    login(page, site_url, "alice@example.com")
+    page.goto(site_url + "/teacher/alice1234?welcome=1", wait_until="networkidle")
+    assert page.is_visible("#welcomeBanner")
+    assert "/teacher/alice1234" in page.input_value("#familyMessage")
+    page.click("#share-kit button:has-text('Copy message')")
+    page.wait_for_selector("#share-kit button:has-text('Copied!')")
+    assert page.evaluate("document.getElementById('shareQr').naturalWidth") > 0
+    page.goto(site_url + "/teacher/alice1234/flyer", wait_until="networkidle")
+    assert "Alice Adams" in page.inner_text("#flyer")
+    assert page.evaluate("document.querySelector('#flyer img').naturalWidth") > 0
     assert issues.unexpected(KNOWN) == []

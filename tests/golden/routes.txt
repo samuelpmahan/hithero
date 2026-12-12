@@ -93,6 +93,8 @@ GET /reset-password
 GET /robots.txt
 GET /sitemap.xml
 GET /teacher/{url_id}
+GET /teacher/{url_id}/flyer
+GET /teacher/{url_id}/qr.svg
 GET /terms
 GET /validation
 GET /wishlist-setup

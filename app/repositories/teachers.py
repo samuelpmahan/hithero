@@ -143,8 +143,8 @@ def report_rows(db: Session, state, county=None, district=None, school=None):
 
 
 def cards(db: Session, state, county=None, district=None, school=None):
-    """Rows for a teacher list: url_id, name, location and has_image, without loading the photos."""
+    """Rows for a teacher list: url_id, name, location, wishlist and has_image, without loading the photos."""
     has_image = case((TeacherList.image_data.isnot(None), 1), else_=0).label("has_image")
     query = select(TeacherList.url_id, TeacherList.name, TeacherList.state, TeacherList.county,
-                   TeacherList.district, TeacherList.school, has_image)
+                   TeacherList.district, TeacherList.school, TeacherList.wishlist_url, has_image)
     return db.execute(_filtered(query, state, county, district, school)).fetchall()

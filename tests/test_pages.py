@@ -62,3 +62,47 @@ def test_error_pages():
     assert "404" in helpers.client().get("/no-such-page").text
     r = helpers.client().get("/api/v1/no-such-thing")
     assert r.status_code == 404 and r.json() == {"detail": "Not Found"}
+
+
+# --- Driving clicks: wishlist buttons and the teacher's share kit ---------------------------------
+
+def test_wishlist_button_is_honest_about_amazon():
+    """The button names Amazon's disclosure right under it and doesn't hide our site from
+    Amazon (Associates rules forbid obscuring where a click came from: no noreferrer)."""
+    html = helpers.client().get("/teacher/alice1234").text
+    button = re.search(r'<a id="wishlistLink"[^>]*>', html).group(0)
+    assert 'rel="noopener"' in button and "noreferrer" not in button
+    assert "As an Amazon Associate, Homeroom Heroes earns from qualifying purchases." in html
+
+
+def test_share_kit_is_for_the_owner_only():
+    visitor = helpers.client().get("/teacher/alice1234").text
+    assert 'id="share-kit"' not in visitor
+    own = helpers.client(ALICE).get("/teacher/alice1234").text
+    assert 'id="share-kit"' in own and 'id="welcomeBanner"' not in own
+    # The family message links to our page (never Amazon) and asks for nothing in exchange.
+    message = re.search(r'<textarea id="familyMessage"[^>]*>(.*?)</textarea>', own, re.S).group(1)
+    assert "https://www.helpteachers.net/teacher/alice1234" in message and "amazon" not in message.lower()
+    assert 'src="/teacher/alice1234/qr.svg"' in own and 'href="/teacher/alice1234/flyer"' in own
+    # Right after creating the page, create.js lands here with ?welcome=1.
+    assert 'id="welcomeBanner"' in helpers.client(ALICE).get("/teacher/alice1234?welcome=1").text
+
+
+def test_qr_code_and_flyer_point_at_the_teacher_page():
+    r = helpers.client().get("/teacher/alice1234/qr.svg")
+    assert r.status_code == 200 and r.headers["content-type"] == "image/svg+xml"
+    assert r.text.startswith("<svg") and "<path" in r.text
+    assert helpers.client().get("/teacher/nobody/qr.svg").status_code == 404
+    flyer = helpers.client().get("/teacher/alice1234/flyer").text
+    assert "Alice Adams" in flyer and 'src="/teacher/alice1234/qr.svg"' in flyer
+    assert "https://www.helpteachers.net/teacher/alice1234" in flyer
+    # Printed material must not carry a tagged Amazon link.
+    assert "tag=h0mer00mher0-20" not in flyer and 'name="robots" content="noindex"' in flyer
+
+
+def test_teacher_lists_carry_the_wishlist():
+    """The search results and the homepage Teacher of the Day card can go straight to the list."""
+    cards = helpers.client().get("/api/v1/teachers", params={"state": "Texas"}).json()
+    assert cards and all("wishlist_url" in card for card in cards)
+    assert helpers.client().get("/api/v1/teachers/featured").status_code == 200   # the seed has one
+    assert 'id="featuredWishlist"' in helpers.client().get("/").text

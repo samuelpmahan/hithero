@@ -29,7 +29,7 @@
     {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}bg-gray-800 text-gray-50{% endblock %}">
-    <header class="bg-gradient-to-r from-green-700 to-green-900 text-white shadow-lg py-4 md:py-6 relative">
+    <header class="print:hidden bg-gradient-to-r from-green-700 to-green-900 text-white shadow-lg py-4 md:py-6 relative">
         <div class="container mx-auto px-4 flex justify-between items-center">
             <div class="flex items-center">
                 <a href="/" class="flex items-center">
@@ -73,7 +73,7 @@
 
     {% block content %}{% endblock %}
 
-    <footer class="bg-gray-800 text-white py-6 {% block footer_margin %}mt-8{% endblock %} rounded-t-lg shadow-inner text-center">
+    <footer class="print:hidden bg-gray-800 text-white py-6 {% block footer_margin %}mt-8{% endblock %} rounded-t-lg shadow-inner text-center">
         <div class="container mx-auto px-4 text-sm">
             <p>&copy; {{ current_year }} Homeroom Heroes. All rights reserved.</p>
         </div>

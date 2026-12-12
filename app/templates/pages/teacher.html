@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/wishlist.html" import wishlist_button %}
 {#- FE3-2: drawn by the server from the url_id, so the name is in View Source,
     shared links and search engines get the right teacher, and two tabs can
     show two teachers. Context: teacher, image_url, region_image, share_url, can_edit. -#}
@@ -28,14 +29,48 @@
                 </div>
 
                 {% if teacher.wishlist_url and teacher.wishlist_url.lower().startswith(('https://', 'http://')) %}
-                <div class="text-center pt-6">
-                    <a id="wishlistLink" href="{{ teacher.wishlist_url }}" target="_blank" rel="noopener noreferrer" class="bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-bold py-3 px-8 rounded-full transition duration-300 ease-in-out transform hover:scale-105 shadow-lg text-xl">
-                        View Wishlist
-                    </a>
+                <div class="text-center pt-2">
+                    {{ wishlist_button(teacher.wishlist_url, "Shop " ~ teacher.name ~ "'s classroom wishlist", id="wishlistLink") }}
                 </div>
+                {% elif can_edit %}
+                <a id="addWishlistPrompt" href="/account/edit-page" class="block text-center bg-yellow-100 border border-yellow-400 text-gray-900 font-semibold rounded-lg px-6 py-3">Add your Amazon wishlist so families can help your class</a>
                 {% endif %}
             </div>
         </section>
+
+        {% if can_edit %}
+        <section id="share-kit" class="bg-white p-8 rounded-lg shadow-md text-gray-900 max-w-4xl mx-auto mb-8">
+            {% if welcome %}
+            <p id="welcomeBanner" class="bg-green-100 border border-green-500 text-green-900 rounded-lg px-4 py-3 mb-6 font-semibold">Your page is live! Families find it through you, so share it today.</p>
+            {% endif %}
+            <h2 class="text-3xl font-bold text-green-700 mb-2 text-center">Share your page</h2>
+            <p class="text-gray-700 text-center mb-6">Post your link where families already are: the class newsletter, the parent group chat, back-to-school night.</p>
+
+            <label for="shareLink" class="block font-semibold mb-1">Your page link</label>
+            <div class="flex gap-2 mb-6">
+                <input id="shareLink" type="text" readonly value="{{ share_url }}" class="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-md bg-gray-50">
+                <button type="button" class="bg-green-600 hover:bg-green-700 text-white font-bold px-4 rounded-lg" onclick="copyField('shareLink', this)">Copy</button>
+            </div>
+
+            <label for="familyMessage" class="block font-semibold mb-1">A message for families</label>
+            <textarea id="familyMessage" readonly rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 mb-2">{{ family_message }}</textarea>
+            <div class="flex flex-wrap gap-2 mb-6">
+                <button type="button" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg" onclick="copyField('familyMessage', this)">Copy message</button>
+                <a id="shareText" href="sms:?&body={{ family_message|urlencode }}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg">Text it</a>
+                <a id="shareEmail" href="mailto:?subject={{ 'Our classroom wishlist'|urlencode }}&body={{ family_message|urlencode }}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg">Email it</a>
+                <a id="shareFacebook" href="https://www.facebook.com/sharer/sharer.php?u={{ share_url|urlencode }}" target="_blank" rel="noopener" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg">Post on Facebook</a>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-center gap-6">
+                <img id="shareQr" src="/teacher/{{ teacher.url_id }}/qr.svg" alt="QR code for your page" class="w-40 h-40 border border-gray-300 rounded">
+                <div class="space-y-3">
+                    <p class="text-gray-700">Put the QR code on a slide, a newsletter or your classroom door. Phones scan it straight to your page.</p>
+                    <a id="downloadQr" href="/teacher/{{ teacher.url_id }}/qr.svg" download="homeroom-heroes-qr.svg" class="inline-block bg-gray-700 hover:bg-gray-800 text-white font-bold py-2 px-4 rounded-lg">Download QR code</a>
+                    <a id="printFlyer" href="/teacher/{{ teacher.url_id }}/flyer" target="_blank" rel="noopener" class="inline-block bg-gray-700 hover:bg-gray-800 text-white font-bold py-2 px-4 rounded-lg">Print a flyer</a>
+                </div>
+            </div>
+        </section>
+        {% endif %}
 
         <section class="bg-white p-8 rounded-lg shadow-md text-gray-900 max-w-4xl mx-auto mb-8 flex flex-col justify-between" id="about-me-section">
             <div>

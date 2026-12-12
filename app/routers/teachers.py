@@ -203,6 +203,7 @@ def _card(teacher, has_image: bool | None = None) -> dict:
         "district": teacher.district,
         "school": teacher.school,
         "image_url": f"/api/v1/teachers/{teacher.url_id}/image" if has_image else None,
+        "wishlist_url": teacher.wishlist_url,
     }
 
 

@@ -12,7 +12,8 @@ document.getElementById('create-form').addEventListener('submit', async (event) 
             district: form.get('district'), school: form.get('school'),
             about_me: form.get('aboutMe'), wishlist: form.get('wishlist'),
         });
-        location.href = `/teacher/${encodeURIComponent(page.url_id)}`;
+        // ?welcome=1 opens the page with the share kit's welcome note: the moment to share it.
+        location.href = `/teacher/${encodeURIComponent(page.url_id)}?welcome=1`;
     } catch (error) {
         alert(error.message || 'Profile creation failed. Please try again.');
     }
