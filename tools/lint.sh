@@ -32,10 +32,15 @@ run() { "$@" || status=1; }
 
 if [[ $# -eq 0 ]]; then
     need ruff && run ruff check --quiet .
+    need ast-grep && run ast-grep scan . && run ast-grep test --skip-snapshot-tests >/dev/null
 else
     for f in "$@"; do
         case "$f" in
             *.py) need ruff && run ruff check --quiet "$f" ;;
+        esac
+        case "$f" in
+            *.py|*.js|*.html) need ast-grep && run ast-grep scan "$f" ;;
+            tools/ast-grep/*|sgconfig.yml) need ast-grep && run ast-grep test --skip-snapshot-tests ;;
         esac
     done
 fi
