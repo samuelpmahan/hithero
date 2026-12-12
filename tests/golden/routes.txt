@@ -49,6 +49,7 @@ GET /api/v1/sgo/states
 GET /api/v1/teachers
 GET /api/v1/teachers/featured
 GET /api/v1/teachers/random
+GET /api/v1/teachers/search
 GET /api/v1/teachers/{url_id}
 GET /api/v1/teachers/{url_id}/image
 GET /api/validation_list/

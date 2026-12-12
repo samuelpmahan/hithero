@@ -1,7 +1,7 @@
 """Teacher pages (teacher_list)."""
 import datetime
 
-from sqlalchemy import String, case, cast, delete, desc, func, insert, select, update
+from sqlalchemy import String, case, cast, delete, desc, func, insert, or_, select, update
 from sqlalchemy.orm import Session
 
 from app.models import TeacherList
@@ -142,9 +142,33 @@ def report_rows(db: Session, state, county=None, district=None, school=None):
     return db.execute(query).fetchall()
 
 
-def cards(db: Session, state, county=None, district=None, school=None):
-    """Rows for a teacher list: url_id, name, location, wishlist and has_image, without loading the photos."""
+def _card_columns():
+    """url_id, name, location, wishlist and has_image, without loading the photos."""
     has_image = case((TeacherList.image_data.isnot(None), 1), else_=0).label("has_image")
-    query = select(TeacherList.url_id, TeacherList.name, TeacherList.state, TeacherList.county,
-                   TeacherList.district, TeacherList.school, TeacherList.wishlist_url, has_image)
-    return db.execute(_filtered(query, state, county, district, school)).fetchall()
+    return select(TeacherList.url_id, TeacherList.name, TeacherList.state, TeacherList.county,
+                  TeacherList.district, TeacherList.school, TeacherList.wishlist_url, has_image)
+
+
+def cards(db: Session, state, county=None, district=None, school=None):
+    """Rows for a teacher list (see _card_columns)."""
+    return db.execute(_filtered(_card_columns(), state, county, district, school)).fetchall()
+
+
+def _like_pattern(word: str) -> str:
+    """%word% with LIKE's wildcards escaped (SQL Server also treats [ as one), so typing
+    "100%" or "[" searches for that text instead of matching everything."""
+    for char in ("\\", "%", "_", "["):
+        word = word.replace(char, "\\" + char)
+    return f"%{word}%"
+
+
+def find_cards(db: Session, words: list[str], limit: int = 20):
+    """Cards for teachers whose name, school, district or county contains every word, in any case.
+    "smith lincoln" finds Ms. Smith at Lincoln Elementary."""
+    fields = [cast(column, String) for column in
+              (TeacherList.name, TeacherList.school, TeacherList.district, TeacherList.county, TeacherList.state)]
+    query = _card_columns()
+    for word in words:
+        pattern = _like_pattern(word.lower())
+        query = query.where(or_(*(func.lower(field).like(pattern, escape="\\") for field in fields)))
+    return db.execute(query.order_by(cast(TeacherList.name, String)).limit(limit)).fetchall()

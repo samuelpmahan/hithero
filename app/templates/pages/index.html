@@ -4,6 +4,10 @@
 <main class="container mx-auto px-4 py-8">
         <section class="bg-white p-8 rounded-lg shadow-md text-gray-800 max-w-2xl mx-auto">
             <h2 class="text-3xl font-bold text-green-800 mb-6 text-center">Find a Teacher</h2>
+            <label for="teacherSearch" class="block text-lg font-medium text-gray-700 mb-2">Search by teacher, school, district or county</label>
+            <input id="teacherSearch" type="search" autocomplete="off" placeholder="e.g. Smith Lincoln Elementary"
+                   class="block w-full px-4 py-3 text-lg border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 bg-gray-50 text-gray-900 mb-6">
+            <p class="text-center text-gray-500 mb-4">or browse by location</p>
             <form id="teacher-search-form" class="space-y-4">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
@@ -53,11 +57,12 @@
             <template id="teacher-card">
                 <div class="p-4 bg-white rounded-lg shadow-md text-center">
                     <a data-link="page" data-field="name" class="block text-blue-900 font-bold hover:underline"></a>
+                    <p data-field="where" class="text-sm text-gray-600"></p>
                     <a data-link="wishlist" target="_blank" rel="noopener" class="hidden mt-2 inline-block bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-bold rounded-full py-1 px-4 text-sm">Shop wishlist</a>
                 </div>
             </template>
             <p id="wishlistDisclosure" class="text-xs text-gray-600 text-center mt-4">Wishlist buttons open Amazon. As an Amazon Associate, Homeroom Heroes earns from qualifying purchases.</p>
-            <p id="noTeachersFound" class="hidden text-gray-600 text-center mt-4">No teachers found for your selection. Please try different criteria.</p>
+            <p id="noTeachersFound" class="hidden text-gray-600 text-center mt-4">No teachers found yet. Know a teacher who should be here? Send them helpteachers.net so they can make a page.</p>
         </section>
     </main>
 {% endblock %}
