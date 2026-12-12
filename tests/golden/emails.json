@@ -259,15 +259,7 @@
       "        </div>",
       "        <div class=\"content\">",
       "            <p>Dear Alice Adams,</p>",
-      "            <p style=\"white-space: pre-line\">Congratulations! You've been chosen as today's 'Teacher of the Day' at Homeroom Heroes! Your profile is featured on our homepage today, so this is the best day to share it.",
-      "",
-      "Copy this into your class newsletter or parent group:",
-      "",
-      "\"Our class is today's Teacher of the Day on Homeroom Heroes! If you'd like to help our classroom, you can see our wishlist here: https://www.helpteachers.net/teacher/alice1234\"",
-      "",
-      "Want a QR code for a slide or your classroom door? Print a flyer here: https://www.helpteachers.net/teacher/alice1234/flyer",
-      "",
-      "Your page: https://www.helpteachers.net/teacher/alice1234</p>",
+      "            <p style=\"white-space: pre-line\">Congratulations! You've been chosen as today's 'Teacher of the Day' at Homeroom Heroes! Your profile is now featured on our homepage, giving you extra visibility. Remember to share your unique page with your community. https://www.helpteachers.net/teacher/alice1234</p>",
       "            <p>Best regards,<br>Homeroom Heroes Team</p>",
       "        </div>",
       "        <div class=\"footer\">",
@@ -279,7 +271,7 @@
     ],
     "messages": [
       {
-        "plain_text": "Dear Alice Adams,\n\nCongratulations! You've been chosen as today's 'Teacher of the Day' at Homeroom Heroes! Your profile is featured on our homepage today, so this is the best day to share it.\n\nCopy this into your class newsletter or parent group:\n\n\"Our class is today's Teacher of the Day on Homeroom Heroes! If you'd like to help our classroom, you can see our wishlist here: https://www.helpteachers.net/teacher/alice1234\"\n\nWant a QR code for a slide or your classroom door? Print a flyer here: https://www.helpteachers.net/teacher/alice1234/flyer\n\nYour page: https://www.helpteachers.net/teacher/alice1234\n\nBest regards,\nHomeroom Heroes Team\nhomeroom.heroes.contact@gmail.com",
+        "plain_text": "Dear Alice Adams,\n\nCongratulations! You've been chosen as today's 'Teacher of the Day' at Homeroom Heroes! Your profile is now featured on our homepage, giving you extra visibility. Remember to share your unique page with your community. https://www.helpteachers.net/teacher/alice1234\n\nBest regards,\nHomeroom Heroes Team\nhomeroom.heroes.contact@gmail.com",
         "sender": "DoNotReply@test.invalid",
         "subject": "🎉 You're Today's Homeroom Hero!",
         "to": [
