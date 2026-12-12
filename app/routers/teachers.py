@@ -5,7 +5,6 @@ services/profiles.py and the queries in repositories/teachers.py.
 """
 import base64
 
-from fastapi.responses import RedirectResponse
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session

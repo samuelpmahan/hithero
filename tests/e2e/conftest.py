@@ -69,9 +69,9 @@ def site_url():
         try:
             urllib.request.urlopen(url + "/api/get_states/", timeout=1)
             break
-        except Exception:
+        except Exception as e:
             if proc.poll() is not None:
-                raise RuntimeError("local app failed to start")
+                raise RuntimeError("local app failed to start") from e
             time.sleep(0.2)
     yield url
     proc.terminate()

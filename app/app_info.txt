@@ -15,7 +15,7 @@ passwords.py       password hashing (argon2id if the columns fit, checked at sta
                    sha256_crypt hashes still verify and upgrade at login) and reset-token hashing
 dependencies.py    who is calling (CurrentUser, require_login, require_role,
                    require_admin, require_member), session getters, cron-secret check
-utils.py           site_url/teacher_url links, verify_recaptcha (5s timeout), model_to_dict
+utils.py           site_url/teacher_url links, utcnow() (naive UTC, what the DB holds), verify_recaptcha (5s timeout), model_to_dict
 __init__.py        ...it inits...what did you expect (also lets `uvicorn app:app` work)
 templates/         Jinja2, rendered by this same app (no Node, no second server)
   base.html        the one page layout: head, nav (chosen on the server from the login), footer
@@ -74,6 +74,7 @@ How a route is written now:
     anything unexpected reach the 500 handler in main.py, which logs it
   - read settings from app.config.settings, never os.getenv
   - no queries in the route: call a service (rules) or a repository (plain reads)
+  - tools/lint.sh passes (CI runs it; Claude Code runs it after each edit)
 
 Adding a feature, e.g. "teachers can hide their page":
   1. repositories/teachers.py   def set_hidden(db, user_id, hidden): db.execute(update(...))

@@ -222,7 +222,7 @@ def test_every_route_is_classified():
 # --- 2. Anonymous, wrong-role and cron-only routes refuse the wrong caller ----------
 
 @requires_db
-@pytest.mark.parametrize("key, method, route", _cases("login", "admin", "secret"))
+@pytest.mark.parametrize(("key", "method", "route"), _cases("login", "admin", "secret"))
 def test_logged_out_visitors_are_refused(key, method, route, fresh_db):
     """Catches: a route that forgot to check the login (or checks it after acting).
     The request is complete and valid, so the only thing that can stop it is the check."""
@@ -230,14 +230,14 @@ def test_logged_out_visitors_are_refused(key, method, route, fresh_db):
 
 
 @requires_db
-@pytest.mark.parametrize("key, method, route", _cases("admin", "secret"))
+@pytest.mark.parametrize(("key", "method", "route"), _cases("admin", "secret"))
 def test_teachers_are_refused_admin_routes(key, method, route, fresh_db):
     """Catches: an admin route that only checks "logged in", not "admin"."""
     _assert_refused(key, helpers.client(helpers.ALICE).request(method, **fake_request(route)))
 
 
 @requires_db
-@pytest.mark.parametrize("key, method, route", _cases("secret"))
+@pytest.mark.parametrize(("key", "method", "route"), _cases("secret"))
 @pytest.mark.parametrize("headers", [{}, {"x-secret-key": "wrong"}])
 def test_scheduler_routes_need_the_secret_even_for_admins(key, method, route, headers, fresh_db):
     """Catches: a job route that a logged-in admin (or anyone) can start without the secret."""
@@ -282,7 +282,7 @@ def _state_changing_cases():
             if method in {"POST", "PUT", "PATCH", "DELETE"}]
 
 
-@pytest.mark.parametrize("key, method, route", _state_changing_cases())
+@pytest.mark.parametrize(("key", "method", "route"), _state_changing_cases())
 @pytest.mark.parametrize("headers", [
     {"origin": "https://evil.example"},
     {"origin": "null"},                      # sandboxed frames and some redirects

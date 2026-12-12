@@ -12,7 +12,7 @@ from app.passwords import hash_password, verify_password
 from app.repositories import forum, teachers, users
 from app.services.emailer import send_password_reset_email, send_registration_email
 from app.services.errors import Forbidden, Invalid, NotFound
-from app.utils import site_url
+from app.utils import site_url, utcnow
 
 logger = logging.getLogger(__name__)
 
@@ -94,7 +94,7 @@ def request_password_reset(db: Session, email: str) -> bool:
     if not users.email_registered(db, email):
         return False
     token = secrets.token_urlsafe(32)
-    users.add_reset_token(db, email, token, datetime.datetime.utcnow() + RESET_TOKEN_LIFETIME)
+    users.add_reset_token(db, email, token, utcnow() + RESET_TOKEN_LIFETIME)
     db.commit()
     send_password_reset_email(email, site_url(f"/pages/reset_password.html?token={token}"))
     return True
@@ -105,7 +105,7 @@ def reset_password(db: Session, token: str, new_password: str, confirm_password:
     if new_password != confirm_password:
         raise Invalid("Passwords do not match.")
     check_new_password(new_password)
-    reset = users.get_usable_reset_token(db, token, datetime.datetime.utcnow())
+    reset = users.get_usable_reset_token(db, token, utcnow())
     if not reset:
         raise Invalid("Invalid or expired reset token.")
     users.set_password_by_email(db, reset.email, hash_password(new_password))

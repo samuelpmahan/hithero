@@ -67,8 +67,8 @@ jobs:
             sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18
           fi
 
-      - name: Lint
-        run: ruff check .
+      - name: Lint (every linter; see tools/lint.sh)
+        run: tools/lint.sh
 
       - name: Install Chromium for the browser test
         run: python -m playwright install --with-deps chromium

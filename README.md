@@ -9,3 +9,11 @@ Teacher Profiles: Teachers can create and manage a profile to share their story 
 User Authentication: Secure login and registration for teachers.
 
 District and County Spotlights: Weekly and monthly spotlights on schools and districts.
+
+## Checks
+
+`tools/lint.sh` runs every linter (CI runs it before the tests; a failure stops the
+deploy). Each message says what to write instead. `tools/lint.sh path/to/file` checks
+one file. Claude Code runs it after every edit through `.claude/settings.json`; other
+AI tools should be told to run it after editing. Install the linters with
+`pip install -r requirements-dev.txt`.

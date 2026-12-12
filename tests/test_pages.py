@@ -13,7 +13,8 @@ def test_teacher_page_is_in_the_html():
     """FE3-2: no JavaScript needed to see who the page is for, so shared links get a preview."""
     html = helpers.client().get("/teacher/alice1234").text
     assert re.search(r'<h1[^>]*id="teacher-name"[^>]*>\s*Alice Adams', html)
-    assert '<meta property="og:title"' in html and "Alice Adams" in html.split("<body")[0]
+    assert '<meta property="og:title"' in html
+    assert "Alice Adams" in html.split("<body")[0]
     assert '<link rel="canonical" href="https://www.helpteachers.net/teacher/alice1234">' in html
     # Owner-only buttons are hidden for visitors and shown to the owner.
     assert re.search(r'id="editButton"[^>]*hidden', html)
@@ -23,11 +24,15 @@ def test_teacher_page_is_in_the_html():
 
 def test_nav_follows_the_login():
     logged_out = helpers.client().get("/").text
-    assert 'href="/login"' in logged_out and "logout()" not in logged_out
+    assert 'href="/login"' in logged_out
+    assert "logout()" not in logged_out
     teacher = helpers.client(ALICE).get("/").text
-    assert 'href="/account/my-page"' in teacher and "logout()" in teacher and 'href="/admin"' not in teacher
+    assert 'href="/account/my-page"' in teacher
+    assert "logout()" in teacher
+    assert 'href="/admin"' not in teacher
     admin = helpers.client(ADMIN).get("/").text
-    assert 'href="/admin"' in admin and 'href="/account/my-page"' not in admin
+    assert 'href="/admin"' in admin
+    assert 'href="/account/my-page"' not in admin
 
 
 def test_who_is_logged_in_is_on_the_page():
@@ -40,7 +45,8 @@ def test_who_is_logged_in_is_on_the_page():
 
 def test_partner_link_shows_the_partner_banner():
     r = helpers.client().get("/seattlewolf", follow_redirects=True)
-    assert r.url.path == "/" and "1007TheWolf.png" in r.text
+    assert r.url.path == "/"
+    assert "1007TheWolf.png" in r.text
     assert "1007TheWolf.png" not in helpers.client().get("/").text
 
 
@@ -61,4 +67,5 @@ def test_sitemap_lists_every_teacher_page():
 def test_error_pages():
     assert "404" in helpers.client().get("/no-such-page").text
     r = helpers.client().get("/api/v1/no-such-thing")
-    assert r.status_code == 404 and r.json() == {"detail": "Not Found"}
+    assert r.status_code == 404
+    assert r.json() == {"detail": "Not Found"}

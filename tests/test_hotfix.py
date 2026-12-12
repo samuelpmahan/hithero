@@ -38,10 +38,11 @@ def test_session_cookie_is_samesite_lax():
     response = client.get("/seattlewolf", follow_redirects=False)
     cookie = response.headers["set-cookie"].lower()
     assert "samesite=lax" in cookie
-    assert "secure" in cookie and "httponly" in cookie
+    assert "secure" in cookie
+    assert "httponly" in cookie
 
 
-@pytest.mark.parametrize("headers, refused", [
+@pytest.mark.parametrize(("headers", "refused"), [
     ({"origin": "https://evil.example"}, True),
     ({"sec-fetch-site": "cross-site"}, True),
     ({"origin": "https://www.helpteachers.net", "sec-fetch-site": "same-origin"}, False),
@@ -62,7 +63,8 @@ def test_sgo_pages_call_the_api_on_their_own_domain():
     so the SGO pages must not call https://www.helpteachers.net from helpstudents.net."""
     for page in ("sgo_admin", "sgo_apply", "sgo_donate", "sgo_validation"):
         html = (ROOT / "pages" / f"{page}.html").read_text(encoding="utf-8")
-        assert "TEACHER_API_BASE" not in html and "helpteachers.net/api" not in html, page
+        assert "TEACHER_API_BASE" not in html, page
+        assert "helpteachers.net/api" not in html, page
         assert "fetch(`/api/sgo/" in html or "fetch(\"/api/sgo/" in html, page
 
 
@@ -124,7 +126,7 @@ def test_every_hardware_choice_on_the_form_is_accepted(sgo_db):
         assert response.status_code == 200, (choice, response.json())
 
 
-@pytest.mark.parametrize("select_id, enum_name", [("hardware_type", "HardwareType"), ("student_grade", "K12Grade")])
+@pytest.mark.parametrize(("select_id", "enum_name"), [("hardware_type", "HardwareType"), ("student_grade", "K12Grade")])
 def test_form_choices_and_server_enum_are_the_same_list(select_id, enum_name):
     """Both directions: no option the server would refuse, and no allowed value missing from
     the form. Changing either one alone fails here, before it can reach the live site."""
@@ -139,7 +141,8 @@ def test_school_check_matches_the_full_state_name(sgo_db):
     assert response.status_code == 200, response.json()
     with sgo_db() as db:
         saved = db.query(SgoApplication).one()
-        assert saved.state_code == "TX" and saved.school_name == "ALAMO ELEMENTARY"
+        assert saved.state_code == "TX"
+        assert saved.school_name == "ALAMO ELEMENTARY"
 
 
 # --- 3. The homepage shows teacher names as text, never as HTML -----------------------------------
@@ -185,7 +188,7 @@ def _homepage_html(monkeypatch):
         app.dependency_overrides.pop(get_db)
 
 
-@pytest.mark.parametrize("box, loader", [
+@pytest.mark.parametrize(("box", "loader"), [
     ("#randomTeacherInfo", "randomTeacher()"),   # filled by static/js/pages/homepage.js
     ("#teacherDay", None),                       # drawn by the server (Jinja escapes it)
 ])
@@ -235,7 +238,7 @@ def test_homepage_boxes_show_teacher_fields_as_text(box, loader, monkeypatch):
 
 # --- 4. Wishlist links must point at Amazon -------------------------------------------------------
 
-@pytest.mark.parametrize("link, saved", [
+@pytest.mark.parametrize(("link", "saved"), [
     ("https://www.amazon.com/hz/wishlist/ls/ABC123?ref_=wl_share",
      "https://www.amazon.com/hz/wishlist/ls/ABC123?ref_=wl_share&tag=h0mer00mher0-20"),
     ("  https://www.amazon.com/hz/wishlist/ls/ABC123  ",

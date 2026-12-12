@@ -3,6 +3,8 @@ calls they make answer there; every other page is sent to www.helpteachers.net
 and every other API call is refused. Default-deny, so a new route is safe
 until someone adds it to the list on purpose.
 """
+from pathlib import Path
+
 import pytest
 
 from app.hosts import SGO_PUBLIC_PAGES, SGO_PUBLIC_ROUTES
@@ -21,8 +23,9 @@ def admin_on_sgo_site():
 
 def test_sgo_home_is_the_root_of_helpstudents():
     r = helpers.client().get("/", headers=SGO)
-    assert r.status_code == 200 and "text/html" in r.headers["content-type"]
-    assert r.text == open("pages/sgo_home.html", encoding="utf-8").read()
+    assert r.status_code == 200
+    assert "text/html" in r.headers["content-type"]
+    assert r.text == Path("pages/sgo_home.html").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("page", sorted(SGO_PUBLIC_PAGES - {"/"}))
@@ -50,7 +53,7 @@ def test_other_pages_go_to_the_teacher_site(path):
     assert "set-cookie" not in r.headers
 
 
-@pytest.mark.parametrize("method, path", [
+@pytest.mark.parametrize(("method", "path"), [
     ("GET", "/api/sgo/admin/buckets/"),
     ("GET", "/api/sgo/admin/applications/"),
     ("GET", "/api/sgo/admin/applications/1/document/"),
@@ -109,8 +112,10 @@ def test_teacher_site_is_unchanged():
 def test_each_site_has_its_own_robots_txt():
     students = helpers.client().get("/robots.txt", headers={"host": "www.helpstudents.net"}).text
     teachers = helpers.client().get("/robots.txt", headers={"host": "www.helpteachers.net"}).text
-    assert "Allow: /" in students and "https://www.helpstudents.net/sitemap.xml" in students
-    assert "https://www.helpteachers.net/sitemap.xml" in teachers and "helpstudents" not in teachers
+    assert "Allow: /" in students
+    assert "https://www.helpstudents.net/sitemap.xml" in students
+    assert "https://www.helpteachers.net/sitemap.xml" in teachers
+    assert "helpstudents" not in teachers
 
 
 def test_helpstudents_pages_cannot_read_teacher_site_answers():
@@ -123,7 +128,8 @@ def test_helpstudents_pages_cannot_read_teacher_site_answers():
 @requires_db
 def test_public_sgo_calls_answer_on_helpstudents():
     r = helpers.client().get("/api/sgo/get_approved_states/", headers=SGO)
-    assert r.status_code == 200 and {"code": "IL", "name": "Illinois"} in r.json()
+    assert r.status_code == 200
+    assert {"code": "IL", "name": "Illinois"} in r.json()
     assert helpers.client().get("/api/v1/sgo/states", headers=SGO).status_code == 200
     # The apply form reaches its route (and is turned away by its own rules, not the wall).
     r = helpers.client().post("/api/sgo/apply/", headers=SGO, data={})

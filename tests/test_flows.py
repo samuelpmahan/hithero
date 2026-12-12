@@ -118,7 +118,8 @@ def test_create_profile_and_open_teacher_page(fresh_db):
 
     # FE3-2: the page is drawn from the url_id alone; no session, no redirect.
     r = helpers.client().get(f"/teacher/{url_id}")
-    assert r.status_code == 200 and "Erin Evans" in r.text
+    assert r.status_code == 200
+    assert "Erin Evans" in r.text
     assert "https://www.amazon.com/hz/wishlist/ls/ERIN?tag=h0mer00mher0-20" in r.text
 
     r = erin.get("/api/check_access_teacher/")
@@ -139,7 +140,8 @@ def test_forgot_and_reset_password(fresh_db, monkeypatch):
     from app.passwords import hash_reset_token
     with database.SessionLocal() as db:
         stored = [t.token for t in db.query(models.PasswordResetToken).all()]
-    assert token not in stored and hash_reset_token(token) in stored
+    assert token not in stored
+    assert hash_reset_token(token) in stored
 
     # Unknown address: same answer, no email.
     monkeypatch.setattr(auth.time, "sleep", lambda s: None)
@@ -277,16 +279,18 @@ def test_teacher_of_the_day_when_everyone_was_featured_recently(fresh_db):
 
     from app import database, models
     from app.services import jobs, teachers
+    from app.utils import utcnow
 
     TeacherList = models.TeacherList
-    now = datetime.datetime.utcnow()
+    now = utcnow()
     with database.SessionLocal() as db:
         for i, teacher in enumerate(db.query(TeacherList).order_by(TeacherList.id)):
             teacher.last_TOD = now - datetime.timedelta(days=1, hours=i)
         db.commit()
         oldest = db.query(TeacherList).order_by(TeacherList.last_TOD).first().url_id
         picked = teachers.fetch_teacher_for_tod(db)
-        assert picked is not None and picked.url_id == oldest
+        assert picked is not None
+        assert picked.url_id == oldest
 
     outbox = fresh_db
     assert jobs.run_job("teacher-of-the-day")
@@ -318,7 +322,7 @@ DENIED = [
 ]
 
 
-@pytest.mark.parametrize("who,method,path,data", DENIED, ids=[f"{d[0] or 'anon'} {d[2]}" for d in DENIED])
+@pytest.mark.parametrize(("who", "method", "path", "data"), DENIED, ids=[f"{d[0] or 'anon'} {d[2]}" for d in DENIED])
 def test_denied_calls_return_403(no_rate_limits, who, method, path, data):
     """BE3-1: every refused call answers 403, not 200 or 500."""
     c = helpers.client()

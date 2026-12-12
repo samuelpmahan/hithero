@@ -21,19 +21,27 @@ def scheme():
 
 
 def test_scheme_follows_the_column_length(scheme):
-    assert scheme(None) and scheme(-1) and scheme(passwords.ARGON2_HASH_LENGTH)
-    assert not scheme(passwords.ARGON2_HASH_LENGTH - 1) and not scheme(0)
+    assert scheme(None)
+    assert scheme(-1)
+    assert scheme(passwords.ARGON2_HASH_LENGTH)
+    assert not scheme(passwords.ARGON2_HASH_LENGTH - 1)
+    assert not scheme(0)
 
 
 def test_both_kinds_of_hash_verify(scheme):
     scheme(-1)
     new = passwords.hash_password("pw")
-    assert new.startswith("$argon2id$") and len(new) <= passwords.ARGON2_HASH_LENGTH
+    assert new.startswith("$argon2id$")
+    assert len(new) <= passwords.ARGON2_HASH_LENGTH
     old = sha256_crypt.hash("pw")
-    assert passwords.verify_password("pw", new) and passwords.verify_password("pw", old)
-    assert not passwords.verify_password("nope", new) and not passwords.verify_password("nope", old)
-    assert not passwords.verify_password("pw", "garbage") and not passwords.verify_password("pw", None)
-    assert passwords.needs_rehash(old) and not passwords.needs_rehash(new)
+    assert passwords.verify_password("pw", new)
+    assert passwords.verify_password("pw", old)
+    assert not passwords.verify_password("nope", new)
+    assert not passwords.verify_password("nope", old)
+    assert not passwords.verify_password("pw", "garbage")
+    assert not passwords.verify_password("pw", None)
+    assert passwords.needs_rehash(old)
+    assert not passwords.needs_rehash(new)
 
     scheme(77)  # a column that only fits sha256_crypt
     assert passwords.hash_password("pw").startswith("$5$")

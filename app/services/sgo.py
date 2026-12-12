@@ -140,7 +140,7 @@ def to_money(value, label, maximum, minimum=Decimal("0")):
             raise ValueError
         amount = Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     except (ValueError, ArithmeticError):
-        raise ValueError(f"{label} is not a valid amount.")
+        raise ValueError(f"{label} is not a valid amount.") from None
     if amount < minimum or amount > maximum:
         raise ValueError(f"{label} must be between ${minimum:,.2f} and ${maximum:,.2f}.")
     return amount
@@ -170,7 +170,7 @@ def _clean(rule, *args, **kwargs):
     try:
         return rule(*args, **kwargs)
     except ValueError as e:
-        raise Invalid(str(e))
+        raise Invalid(str(e)) from e
 
 
 def approved_states(db: Session) -> list[dict]:

@@ -86,7 +86,8 @@ def test_teacher_sees_pending_teachers_in_their_district(page, issues, site_url)
     page.goto(site_url + "/validation", wait_until="networkidle")
     page.wait_for_selector("#validationTableBody tr", state="attached")
     text = page.inner_text("#validationTableBody")
-    assert "Pat Pending" in text and "pending@example.com" in text
+    assert "Pat Pending" in text
+    assert "pending@example.com" in text
     assert issues.unexpected(KNOWN) == []
 
 
@@ -119,7 +120,8 @@ def test_forum_list_and_post(page, issues, site_url):
     page.goto(site_url + "/forum", wait_until="networkidle")
     page.wait_for_selector("#posts-container a[href^='/forum/posts/']", state="attached")
     text = page.inner_text("#posts-container")
-    assert "Classroom library ideas" in text and "Fundraising tips" in text
+    assert "Classroom library ideas" in text
+    assert "Fundraising tips" in text
 
     with page.expect_navigation(wait_until="networkidle"):
         page.locator("#posts-container a", has_text="Classroom library ideas").first.click()

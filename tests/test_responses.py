@@ -228,7 +228,7 @@ def normalize(name: str, result: dict) -> dict:
 
 
 @requires_db
-@pytest.mark.parametrize("name,session,paths", CASES, ids=[c[0] for c in CASES])
+@pytest.mark.parametrize(("name", "session", "paths"), CASES, ids=[c[0] for c in CASES])
 def test_get_response_matches_golden(name, session, paths):
     c = helpers.client(session)
     for path in paths:

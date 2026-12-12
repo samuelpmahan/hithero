@@ -10,3 +10,4 @@ sql_query/
 .vscode/
 venv/
 static/css/site.css
+.ruff_cache/

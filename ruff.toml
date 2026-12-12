@@ -1,6 +1,26 @@
-# Start with checks that catch real breakage only: syntax errors and
-# undefined names. Widen the rule set as the refactor cleans up app.py.
+# ruff is the Python linter. Every rule family here is a guard: when it fires,
+# fix the code (each message names the fix; `ruff rule <CODE>` explains it).
+# Don't silence a rule with `# noqa` unless the line says why it is safe.
 target-version = "py312"
 
 [lint]
-select = ["E9", "F63", "F7", "F82"]
+select = [
+    "E9", "F",  # syntax errors, undefined names, unused imports/variables (pyflakes)
+    "S",      # security (flake8-bandit): S704 Markup(f"..."), S608 SQL from strings, S105 secrets, ...
+    "B",      # likely bugs (flake8-bugbear)
+    "ASYNC",  # blocking calls inside async def (freezes every request on the worker)
+    "DTZ",    # naive/local datetimes; use app.utils.utcnow()
+    "FAST",   # FastAPI pitfalls
+    "UP",     # old syntax for the Python we run (3.12)
+    "SIM",    # needlessly complicated code
+    "PT",     # pytest style
+]
+ignore = [
+    "B008",     # Depends(...)/Form(...) in defaults is how FastAPI declares inputs
+    "FAST002",  # Annotated[...] dependencies: worth doing, but a 250-line churn of its own
+]
+
+[lint.per-file-ignores]
+# Tests: asserts are the point; fixed fake passwords and naive dates mirror the test database;
+# fixtures are imported by name into each test file (F811).
+"tests/**" = ["S101", "S105", "S106", "S310", "S603", "S404", "DTZ001", "F811"]

@@ -46,11 +46,12 @@ PUBLIC_PAGES = [
 @pytest.mark.parametrize("path", PUBLIC_PAGES)
 def test_public_page_loads_cleanly(page, issues, site_url, path):
     response = page.goto(site_url + path, wait_until="networkidle")
-    assert response is not None and response.status < 400, f"{path} answered {response and response.status}"
+    assert response is not None, f"{path} gave no response"
+    assert response.status < 400, f"{path} answered {response.status}"
     assert issues.unexpected(list(KNOWN_ISSUES)) == [], f"Problems on {path}"
 
 
-@pytest.mark.parametrize("old, new", [
+@pytest.mark.parametrize(("old", "new"), [
     ("/pages/homepage.html", "/"),
     ("/pages/index.html", "/donate"),
     ("/pages/login.html", "/login"),
