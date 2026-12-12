@@ -106,20 +106,3 @@ def test_teacher_lists_carry_the_wishlist():
     assert cards and all("wishlist_url" in card for card in cards)
     assert helpers.client().get("/api/v1/teachers/featured").status_code == 200   # the seed has one
     assert 'id="featuredWishlist"' in helpers.client().get("/").text
-
-
-def test_search_box_finds_teachers_by_any_part():
-    """A donor types what they know ("adams lincoln"), not the county and district."""
-    def names(q):
-        r = helpers.client().get("/api/v1/teachers/search", params={"q": q})
-        assert r.status_code == 200
-        return sorted(card["name"] for card in r.json())
-
-    assert names("adams lincoln") == ["Alice Adams"]          # words in any order, any field
-    assert names("LINCOLN") == ["Alice Adams", "Bob Brown"]   # any case
-    assert names("alamo") == ["Carol Cruz"]
-    assert names("bexar") == ["Carol Cruz"]                   # county
-    assert names("%%") == [] and names("_a") == []           # LIKE wildcards are plain text
-    assert helpers.client().get("/api/v1/teachers/search", params={"q": "a"}).status_code == 422
-    card = helpers.client().get("/api/v1/teachers/search", params={"q": "alice"}).json()[0]
-    assert card["url_id"] == "alice1234" and "amazon.com" in card["wishlist_url"]

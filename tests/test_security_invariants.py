@@ -130,7 +130,6 @@ ACCESS = {
     "GET /api/v1/locations/districts": "public",
     "GET /api/v1/locations/schools": "public",
     "GET /api/v1/teachers": "public",
-    "GET /api/v1/teachers/search": "public",
     "GET /api/v1/teachers/featured": "public",
     "GET /api/v1/teachers/random": "public",
     "GET /api/v1/teachers/{url_id}": "public",

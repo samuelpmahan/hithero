@@ -194,15 +194,3 @@ def test_new_teacher_gets_a_share_kit(page, issues, site_url):
     assert "Alice Adams" in page.inner_text("#flyer")
     assert page.evaluate("document.querySelector('#flyer img').naturalWidth") > 0
     assert issues.unexpected(KNOWN) == []
-
-
-def test_type_to_find_a_teacher(page, issues, site_url):
-    """Typing part of a name or school lists teachers at once, each with its wishlist button."""
-    page.goto(site_url + "/donate", wait_until="networkidle")
-    page.fill("#teacherSearch", "adams lincoln")
-    page.wait_for_selector('#teacherListGrid [data-link="page"]', state="attached")
-    assert page.locator('#teacherListGrid [data-link="page"]').all_inner_texts() == ["Alice Adams"]
-    assert "Lincoln Elementary" in page.inner_text("#teacherListGrid")
-    page.fill("#teacherSearch", "nobody-here")
-    page.wait_for_function("!document.getElementById('noTeachersFound').classList.contains('hidden')")
-    assert issues.unexpected(KNOWN) == []
