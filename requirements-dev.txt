@@ -12,23 +12,40 @@ anyio==4.16.0
     #   httpx
 ast-grep-cli==0.51.3
     # via -r requirements-dev.in
+boolean-py==5.0
+    # via license-expression
+cachecontrol==0.15.0
+    # via
+    #   cachecontrol
+    #   pip-audit
 certifi==2026.11.20
     # via
     #   -c requirements.txt
     #   httpcore
     #   httpx
+    #   requests
+charset-normalizer==3.5.2
+    # via
+    #   -c requirements.txt
+    #   requests
 click==8.5.1
     # via
     #   -c requirements.txt
     #   djlint
 cssbeautifier==2.0.3
     # via djlint
+cyclonedx-python-lib==11.14.0
+    # via pip-audit
+defusedxml==0.7.1
+    # via py-serializable
 djlint==1.54.8
     # via -r requirements-dev.in
 editorconfig==0.17.1
     # via
     #   cssbeautifier
     #   jsbeautifier
+filelock==4.5.1
+    # via cachecontrol
 greenlet==3.5.6
     # via
     #   -c requirements.txt
@@ -46,6 +63,7 @@ idna==3.20
     #   -c requirements.txt
     #   anyio
     #   httpx
+    #   requests
 iniconfig==2.3.1
     # via pytest
 jsbeautifier==2.0.3
@@ -54,18 +72,44 @@ jsbeautifier==2.0.3
     #   djlint
 json5==0.17.3
     # via djlint
+license-expression==30.4.4
+    # via cyclonedx-python-lib
+markdown-it-py==4.3.0
+    # via rich
+mdurl==0.1.2
+    # via markdown-it-py
+msgpack==1.2.4
+    # via cachecontrol
+packageurl-python==0.17.6
+    # via cyclonedx-python-lib
 packaging==26.3
     # via
     #   -c requirements.txt
+    #   pip-audit
+    #   pip-requirements-parser
     #   pytest
 pathspec==1.1.1
     # via djlint
+pip-api==0.0.35
+    # via pip-audit
+pip-audit==2.10.1
+    # via -r requirements-dev.in
+pip-requirements-parser==32.0.1
+    # via pip-audit
+platformdirs==4.14.10
+    # via pip-audit
 playwright==1.66.0
     # via pytest-playwright
 pluggy==1.7.0
     # via pytest
+py-serializable==2.2.0
+    # via cyclonedx-python-lib
 pygments==2.21.0
-    # via pytest
+    # via
+    #   pytest
+    #   rich
+pyparsing==3.3.3
+    # via pip-requirements-parser
 pytest==9.2.0
     # via
     #   -r requirements-dev.in
@@ -78,13 +122,33 @@ pyyaml==6.0.4
     # via djlint
 regex==2026.12.10
     # via djlint
+requests==2.34.2
+    # via
+    #   -c requirements.txt
+    #   cachecontrol
+    #   pip-audit
+rich==15.0.0
+    # via pip-audit
 ruff==0.17.7
     # via -r requirements-dev.in
+sortedcontainers==2.4.0
+    # via cyclonedx-python-lib
 text-unidecode==1.3
     # via python-slugify
+tomli==2.5.0
+    # via pip-audit
+tomli-w==1.2.0
+    # via pip-audit
 typing-extensions==4.16.0
     # via
     #   -c requirements.txt
     #   anyio
+urllib3==2.8.0
+    # via
+    #   -c requirements.txt
+    #   requests
 zizmor==1.33.1
     # via -r requirements-dev.in
+
+# The following packages are considered to be unsafe in a requirements file:
+# pip

@@ -8,4 +8,5 @@ ast-grep-cli
 zizmor
 actionlint-py
 djlint
+pip-audit
 pytest-playwright
