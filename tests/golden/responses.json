@@ -581,7 +581,7 @@
     "status": 200
   },
   "page_teacher_own": {
-    "body": "sha256:36ed19245c813c71fbfce5eed8b97c17948fe82c0595837fe7d235e75025a4d1",
+    "body": "sha256:78568833a4312fe7d9af25a231fe83539492cac00d132d6c751bd49c60adc28b",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {
@@ -1004,7 +1004,7 @@
     "status": 200
   },
   "teacher_page": {
-    "body": "sha256:c1ef19b3b1b62f878d9b476251697c714028c01449a06b77d41460229aa266a0",
+    "body": "sha256:1b660250fc6c2127272f4b36fbb0643e41773e180aba8bb4dcc14fe866cf390e",
     "content_type": "text/html; charset=utf-8",
     "location": null,
     "session": {},
