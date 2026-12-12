@@ -84,11 +84,11 @@ class TeacherCard(BaseModel):
     district: str | None
     school: str | None
     image_url: str | None
+    wishlist_url: str | None = None
 
 class Teacher(TeacherCard):
     """One teacher's page."""
     about_me: str | None
-    wishlist_url: str | None
     share_url: str
     can_edit: bool
 

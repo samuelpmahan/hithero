@@ -83,13 +83,19 @@ def send_validation_email(recipient_email: str):
 
 
 def send_teacher_of_the_day_email(recipient_email: str, recipient_name: str, url_id: str):
+    """Congratulations, plus a share kit: today is the day families are most likely to look.
+    The links go to the teacher's page on our site, never straight to Amazon (Amazon's
+    Associates rules don't allow our tagged links in email to people who haven't opted in)."""
     send_templated_email(
         recipient_email, "🎉 You're Today's Homeroom Hero!", recipient_name,
         "Congratulations! You've been chosen as today's 'Teacher of the Day' at Homeroom Heroes! "
-        "Your profile is now featured on our homepage, giving you extra visibility. "
-        "Remember to share your unique page with your community. "
-        "{link}",
-        link=teacher_url(url_id),
+        "Your profile is featured on our homepage today, so this is the best day to share it.\n\n"
+        "Copy this into your class newsletter or parent group:\n\n"
+        "\"Our class is today's Teacher of the Day on Homeroom Heroes! If you'd like to help "
+        "our classroom, you can see our wishlist here: {link}\"\n\n"
+        "Want a QR code for a slide or your classroom door? Print a flyer here: {flyer}\n\n"
+        "Your page: {link}",
+        link=teacher_url(url_id), flyer=teacher_url(url_id) + "/flyer",
     )
 
 

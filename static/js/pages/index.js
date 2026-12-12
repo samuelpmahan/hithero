@@ -1,4 +1,4 @@
-// Donate page: pick a place, list the teachers there, link to their pages.
+// Donate page: pick a place, list the teachers there, link to their pages and wishlists.
 
 initLocationPicker({ state: '#state', county: '#county', district: '#district', school: '#school' },
                    { onlyWithTeachers: true });
@@ -7,9 +7,6 @@ document.getElementById('teacher-search-form').addEventListener('submit', (event
     event.preventDefault();
     fetchTeachers();
 });
-
-const CARD_CLASSES = ['block', 'p-4', 'bg-white', 'hover:bg-gray-200', 'text-blue-900', 'font-bold', 'py-2', 'px-4',
-    'rounded-lg', 'transition', 'duration-300', 'ease-in-out', 'transform', 'hover:scale-105', 'shadow-md', 'text-center'];
 
 async function fetchTeachers() {
     const grid = document.getElementById('teacherListGrid');
@@ -31,12 +28,14 @@ async function fetchTeachers() {
             return;
         }
         for (const teacher of teachers) {
-            const card = document.createElement('a');
-            card.href = `/teacher/${encodeURIComponent(teacher.url_id)}`;
-            card.classList.add(...CARD_CLASSES);
-            const name = document.createElement('span');
-            name.textContent = teacher.name;
-            card.appendChild(name);
+            const card = fromTemplate('teacher-card', { name: teacher.name });
+            card.querySelector('[data-link="page"]').href = `/teacher/${encodeURIComponent(teacher.url_id)}`;
+            // Only an http(s) address goes in the href: a "javascript:" one would run on click.
+            if (/^https?:\/\//i.test(teacher.wishlist_url || '')) {
+                const wishlist = card.querySelector('[data-link="wishlist"]');
+                wishlist.href = teacher.wishlist_url;
+                wishlist.classList.remove('hidden');
+            }
             grid.appendChild(card);
         }
     } catch (error) {

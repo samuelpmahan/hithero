@@ -64,6 +64,10 @@ def test_teacher_of_the_day_email(outbox):
 
     emailer.send_teacher_of_the_day_email("alice@example.com", "Alice Adams", "alice1234")
     check_golden("teacher_of_the_day", outbox.sent)
+    # A share kit: our page and its flyer, never a tagged Amazon link (Amazon's email rule).
+    body = outbox.sent[0]["content"]["plainText"]
+    assert "https://www.helpteachers.net/teacher/alice1234/flyer" in body
+    assert "amazon" not in body.lower()
 
 
 def test_contact_us_email(outbox):

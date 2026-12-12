@@ -14,7 +14,7 @@ import hashlib
 import os
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
@@ -23,6 +23,7 @@ from app.database import get_db
 from app.dependencies import CurrentUser, current_user
 from app.repositories import forum as forum_repo
 from app.repositories import teachers
+from app.services.sharing import family_message, qr_svg
 from app.services.teachers import region_image
 from app.utils import teacher_url
 
@@ -66,6 +67,7 @@ def _card(teacher) -> dict:
         "url_id": teacher.url_id, "name": teacher.name, "school": teacher.school,
         "county": teacher.county, "state": teacher.state,
         "image_url": f"/api/v1/teachers/{teacher.url_id}/image" if teacher.image_data else None,
+        "wishlist_url": teacher.wishlist_url,
     }
 
 
@@ -157,7 +159,30 @@ def teacher_page(url_id: str, request: Request, user=Depends(current_user), db: 
                    if teacher.image_data else "/static/images/apple.jpg"),
         region_image=region_image(teacher.state), share_url=teacher_url(teacher.url_id),
         can_edit=user is not None and teacher.regUserID == user.id,
+        # The owner's share kit: a note to paste into parent groups, and ?welcome=1 right after creating the page.
+        family_message=family_message(teacher.name, teacher.school, teacher_url(teacher.url_id)),
+        welcome=request.query_params.get("welcome") == "1",
     )
+
+
+@router.get("/teacher/{url_id}/qr.svg")
+def teacher_qr_code(url_id: str, db: Session = Depends(get_db)):
+    """A QR code of the teacher's page link, for flyers, newsletters and slides."""
+    teacher = teachers.get_by_url_id(db, url_id)
+    if not teacher:
+        return Response(status_code=404)
+    return Response(qr_svg(teacher_url(teacher.url_id)), media_type="image/svg+xml",
+                    headers={"Cache-Control": "public, max-age=86400"})
+
+
+@router.get("/teacher/{url_id}/flyer")
+def teacher_flyer(url_id: str, request: Request, user=Depends(current_user), db: Session = Depends(get_db)):
+    """A one-page flyer to print for back-to-school night or the class newsletter: name, school
+    and a QR code to the teacher's page (never a tagged Amazon link: Amazon forbids those offline)."""
+    teacher = teachers.get_by_url_id(db, url_id)
+    if not teacher:
+        return render(request, "404", user, status_code=404)
+    return render(request, "flyer", user, teacher=teacher, share_url=teacher_url(teacher.url_id), noindex=True)
 
 
 # --- Pages that need a login -------------------------------------------------------

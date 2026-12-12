@@ -1,0 +1,10 @@
+{#- The one wishlist button, used wherever a teacher appears. It opens the teacher's
+    Amazon list in a new tab. rel has no "noreferrer": Amazon's Associates rules
+    forbid hiding which site a click came from. The disclosure line sits right
+    under the button, as the FTC and Amazon ask. -#}
+{% macro wishlist_button(url, label, id=None, note_class="text-gray-700", big=True) %}
+{% if url and url.lower().startswith(('https://', 'http://')) %}
+<a {% if id %}id="{{ id }}" {% endif %}href="{{ url }}" target="_blank" rel="noopener" class="inline-block bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-bold rounded-full transition duration-300 ease-in-out transform hover:scale-105 shadow-lg {% if big %}py-3 px-8 text-xl{% else %}py-2 px-5 text-base{% endif %}">{{ label }}</a>
+<p class="text-xs {{ note_class }} mt-2">Opens Amazon. As an Amazon Associate, Homeroom Heroes earns from qualifying purchases.</p>
+{% endif %}
+{% endmacro %}

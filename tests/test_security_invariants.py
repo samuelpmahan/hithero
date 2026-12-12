@@ -66,6 +66,8 @@ ACCESS = {
     "GET /api/random_teacher/": "public",
     "GET /api/teacher_of_the_day": "public",
     "GET /teacher/{url_id}": "public",
+    "GET /teacher/{url_id}/qr.svg": "public",
+    "GET /teacher/{url_id}/flyer": "public",
     "GET /api/get_teacher_info/": "public",  # the teacher page a visitor opened
     "GET /forum/get_posts": "public",
     "GET /forum/get_post": "public",

@@ -67,7 +67,7 @@ def test_every_page_is_covered():
 
     logged_in = {"admin", "create", "create_post", "edit_teacher", "update_password", "validation"}
     error_pages = {"403", "404"}
-    in_flow_tests = {"post", "teacher"}  # need the seed data, so local only
+    in_flow_tests = {"post", "teacher", "flyer"}  # need the seed data, so local only
     path_of = {"homepage": "/", "index": "/donate", "terms_conditions": "/terms", "wishlist_setup": "/wishlist-setup",
                "forgot": "/forgot-password", "reset_password": "/reset-password"}
     templates = {p.stem for p in (ROOT / "app" / "templates" / "pages").glob("*.html")}

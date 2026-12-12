@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/wishlist.html" import wishlist_button %}
 {% block title %}Homeroom Heroes - Support Teachers{% endblock %}
 {% block head %}
     <!-- GOOGLE ADSENSE -->
@@ -103,6 +104,9 @@
                             </div>
                         </div>
                         <a href="/teacher/{{ featured.url_id }}" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-md mt-4">View Teacher of the Day</a>
+                        {% if featured.wishlist_url %}
+                        <div id="featuredWishlist" class="mt-4">{{ wishlist_button(featured.wishlist_url, "Shop their classroom wishlist", note_class="text-white") }}</div>
+                        {% endif %}
                         {% else %}
                         <p class='text-red-500'>Unable to fetch teacher of the day. We are sorry.</p>
                         {% endif %}
